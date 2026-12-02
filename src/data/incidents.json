@@ -1,5 +1,34 @@
 [
   {
+    "id": "diversifi-vault-price-manipulation-nov-2026",
+    "title": "DiversiFi vault price-service compromise",
+    "date": "2026-11-27",
+    "category": "infrastructure",
+    "severity": "high",
+    "estimatedLossUsd": 353000,
+    "lossDescription": "DiversiFi reports that approximately $353,000 left 15 vaults. This is the reported gross amount withdrawn, not a verified final net loss after treasury refills or any recovery.",
+    "summary": "On November 27, 2026, an attacker compromised infrastructure used to submit prices for DiversiFi's Solana portfolio vaults and manipulated prices to withdraw more than their shares were worth. DiversiFi reports that 15 of 211 vaults were affected and about $353,000 left the vaults.",
+    "details": "DiversiFi's December 2 report attributes initial access to a vulnerable, outdated open-source image library used by its vault-creation image-upload feature. The attacker reached off-chain price-submission services and submitted manipulated prices. The project reports an attack start at 03:41 UTC and a protocol freeze at 07:46 UTC on November 27. It says the attacker subsequently swapped the proceeds, bridged to Ethereum and moved them through Tornado Cash. The dependency name, exploit transaction trail, and exact per-vault loss are not independently established here.",
+    "rootCause": "According to DiversiFi, a vulnerable image-upload dependency exposed critical off-chain price-submission infrastructure; manipulated price submissions then enabled excessive withdrawals. The precise dependency and vulnerability were not identified in the project report.",
+    "response": "DiversiFi says it removed the library, rebuilt off-chain services with new keys and signers, isolated critical services, and added vault price-movement safeguards reviewed by IronNode Security. On December 2 it said the protocol and secondary trading had resumed and 14 of 15 vaults had been refilled from its treasury as of 01:00 UTC. It retired MUSK4 and plans a claims process for eligible holders and affected sellers; claims may be paid proportionally if the dedicated pool is insufficient. The project says claims open December 8 and verified payments start January 8, 2027. These recovery and audit statements are project claims; refills and claim payments have not been independently verified. An on-chain message offers a 40% bounty, not evidence of returned funds.",
+    "tags": ["diversifi", "vault", "supply-chain", "oracle", "infrastructure", "price-manipulation"],
+    "sources": [
+      {"label": "DiversiFi — incident report and recovery plan, December 2", "url": "https://x.com/useDiversiFi/status/2127979384078209347"},
+      {"label": "DiversiFi — initial root-cause update, November 27", "url": "https://x.com/useDiversiFi/status/2126419522064437475"},
+      {"label": "SlowMist Hacked — DiversiFi", "url": "https://hacked.slowmist.io/en/?id=8e17eb70-9d20-46d6-8b3a-2e3c9b2f0c45"},
+      {"label": "Etherscan — on-chain bounty message", "url": "https://etherscan.io/tx/0x0cab3800aa8e27e20ff7e4d0f28ef50977928c7afaf733972e570d5f7dd61017"},
+      {"label": "Solscan — FRONTIER vault address listed by DiversiFi", "url": "https://solscan.io/account/Gvu8htuLei6NJWZbDXZdkW95Q68JBQCLFWZVgQcofZSk"}
+    ],
+    "lesson": "An untrusted upload path can become a route into price infrastructure: enforce isolation and constrain the effect of any single price update even when the signer is authorized.",
+    "mitigations": [
+      "Isolate image processing from services that hold keys or submit prices; restrict network access and service identities.",
+      "Patch and inventory third-party dependencies, and process untrusted uploads in a hardened sandbox.",
+      "Use independent price sources and bound price changes, withdrawal sizes, and aggregate outflows.",
+      "Monitor unusual price updates and vault withdrawals, and test an emergency pause and recovery process.",
+      "Rotate exposed keys in a clean environment and verify recovery transfers and claims independently."
+    ]
+  },
+  {
     "id": "cyber-layerzero-bridge-nov-2026",
     "title": "Cyber (CYBER) LayerZero bridge forged-message mint",
     "date": "2026-11-21",
