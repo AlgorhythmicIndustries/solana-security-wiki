@@ -1,5 +1,29 @@
 [
   {
+    "id": "gmx-solana-order-timing-dec-2026",
+    "title": "GMX Solana order-timing arbitrage losses",
+    "date": "2026-12-05",
+    "category": "application",
+    "severity": "high",
+    "estimatedLossUsd": 420067.30,
+    "lossDescription": "GMX reports $832,735.96 in gross pool losses and $412,668.66 in trading fees, for $420,067.30 net before its reported treasury redistribution and planned GT compensation. Final LP recovery is not independently verified.",
+    "summary": "On December 5 and 6, 2026 UTC, abnormal arbitrage exploited a timing gap between order execution and cancellation on GMX's Solana deployment, causing losses to liquidity pools in the BTC/USD, ETH/USD and SOL/USD markets, according to GMX.",
+    "details": "GMX's December 8 incident report identified 105 attacker addresses and reported $420,067.30 in net pool losses after trading fees. GMX said no private keys were compromised and no unauthorized asset transfers occurred. It did not publish a per-pool loss breakdown or identify the transactions in its report. The precise execution sequence and address attribution have not been independently verified here.",
+    "rootCause": "GMX attributed the activity to a timing gap between order execution and cancellation. Its investigation also identified a similar potential limit-order risk across Solana and EVM deployments; the report did not establish actual EVM losses from this incident.",
+    "response": "GMX said it temporarily paused the affected Solana markets and reopened them after disabling market-order cancellations. It introduced limit-order execution safeguards on Solana and EVM deployments, which may delay eligibility for some new orders. GMX said it redistributed 408,541.97 USDC of treasury trading fees to affected pools, froze GT rewards earned by the identified addresses and plans an equivalent GT airdrop to affected LPs. The airdrop date, token valuation and final net LP recovery were not established; the redistribution has not been independently verified on chain.",
+    "tags": ["gmx", "trading", "liquidity-pool", "order-execution", "arbitrage"],
+    "sources": [
+      {"label": "GMX — incident report and remediation, December 8", "url": "https://x.com/GMX_IO/status/2130336259910533240"},
+      {"label": "crypto.news — GMX Solana pool losses and response", "url": "https://crypto.news/gmx-solana-pool-loss-repayment/"}
+    ],
+    "lesson": "Order execution and cancellation must have consistent, race-resistant state transitions; liquidity providers bear the risk when timing gaps allow repeated unfavorable execution.",
+    "mitigations": [
+      "Design order execution and cancellation as mutually exclusive state transitions and test concurrent ordering and delayed keeper execution.",
+      "Apply execution safeguards consistently across market and limit orders and deployment environments.",
+      "Monitor unusual trading patterns, liquidity-pool losses and execution latency; rehearse market pauses and incident response."
+    ]
+  },
+  {
     "id": "diversifi-vault-price-manipulation-nov-2026",
     "title": "DiversiFi vault price-service compromise",
     "date": "2026-11-27",
