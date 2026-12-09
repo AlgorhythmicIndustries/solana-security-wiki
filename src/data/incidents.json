@@ -1877,9 +1877,9 @@
     "category": "application",
     "severity": "medium",
     "estimatedLossUsd": 580000,
-    "lossDescription": "Attacker extracted $580K from DeFiTuna's lending pools, leaving the USDC lending pool at a $580K deficit borne by depositors; recovery and reimbursement plans were undecided at time of reporting.",
-    "summary": "DeFiTuna, a Solana-native protocol combining concentrated-liquidity AMM, on-chain lending, and up to 5x leveraged positions, disclosed on July 16, 2026 that an attacker had exploited its lending pools roughly seven hours earlier, extracting $580,000 and leaving the USDC lending pool short by the same amount. The team said it had identified and mitigated the attack vector and was investigating and attempting to recover funds. No specific vector, post-mortem, or attacker attribution had been published at the time of reporting.",
-    "details": "The loss manifested as a lending-pool deficit (liabilities exceeding assets) rather than a treasury loss, creating a potential bank-run dynamic for USDC depositors. The protocol's bundling of concentrated-liquidity accounting, lending utilisation, and leverage/liquidation logic widens the attack surface at the seams where those components disagree on a position's value.",
+    "lossDescription": "Approximately $580K was reported drained from the USDC lending pool in July. CertiK estimated 569,601 USDC routed in the attack. In December the team said it had used runway funds to make affected users whole; the claim and final net loss have not been independently verified.",
+    "summary": "DeFiTuna, a Solana-native protocol combining concentrated-liquidity AMM, on-chain lending, and up to 5x leveraged positions, disclosed on July 16, 2026 that an attacker had exploited its lending pools roughly seven hours earlier, extracting $580,000 and leaving the USDC lending pool short by the same amount. The team said it had identified and mitigated the attack vector and was investigating and attempting to recover funds. No specific vector, post-mortem, or attacker attribution had been published at the time of reporting. On December 3, DeFiTuna said exploits of its lending vaults had consumed runway funds used to make affected users whole, and announced a wind-down. It asked users to close positions, cancel orders, and withdraw by December 31, 2026 at 15:00 UTC. The reimbursement claim has not been independently verified.",
+    "details": "The loss manifested as a lending-pool deficit (liabilities exceeding assets) rather than a treasury loss, creating a potential bank-run dynamic for USDC depositors. The protocol's bundling of concentrated-liquidity accounting, lending utilisation, and leverage/liquidation logic widens the attack surface at the seams where those components disagree on a position's value. CertiK and BlockSec independently analyzed the July attack: a position with debt was treated as healthy when its calculated asset value rounded down to zero after an attacker-routed swap through an illiquid pool.",
     "tags": [
       "defituna",
       "lending",
@@ -1896,6 +1896,18 @@
       {
         "label": "Crypto Times",
         "url": "https://www.cryptotimes.io/2026/07/17/solana-protocol-defituna-hit-by-580k-exploit-usdc-pool-left-short/"
+      },
+      {
+        "label": "DeFiTuna — wind-down and withdrawal announcement, December 3, 2026",
+        "url": "https://x.com/DeFiTuna/status/2128573541272424675"
+      },
+      {
+        "label": "CertiK — DeFiTuna incident analysis",
+        "url": "https://www.certik.com/blog/defituna-incident-analysis"
+      },
+      {
+        "label": "BlockSec — DeFiTuna exploit analysis",
+        "url": "https://blocksec.com/blog/web3-security-barnbridge-defituna-exploits"
       }
     ],
     "lesson": "Protocols that fuse AMM, lending, and leverage into one system multiply the seams where components can disagree on a position's value; each interface must be audited as an attack surface, and teams should pre-commit to how bad debt is absorbed rather than leaving it to socialize onto depositors.",
