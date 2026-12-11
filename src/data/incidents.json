@@ -1,5 +1,30 @@
 [
   {
+    "id": "latitude-sol-prime-validator-drain-dec-2026",
+    "title": "Latitude.sh incident and SOL Prime validator wallet drain",
+    "date": "2026-12-07",
+    "category": "infrastructure",
+    "severity": "high",
+    "estimatedLossUsd": null,
+    "lossDescription": "Gray Wolf traces 1,155.48 SOL and 1.41 JitoSOL from SOL Prime's validator identity. It estimates roughly $227,000 in four collector wallets as of December 9 at 00:59 UTC, including SOL Prime; this is a snapshot of a broader traced cluster, not a confirmed total loss attributable to Latitude.sh. Gray Wolf cannot confirm that all other victims were hosted by Latitude.sh.",
+    "summary": "From December 7 to 9, 2026, Solana wallets including SOL Prime's validator identity were drained amid a security incident at hosting provider Latitude.sh. Gray Wolf attributes the traced transfers to one operation; Latitude.sh has confirmed compromised servers but has not confirmed the cause of the wallet thefts. A causal link between the provider incident and every traced drain is not established.",
+    "details": "Gray Wolf reports three waves beginning December 7 at 13:40 UTC, December 7 at 17:52 UTC and December 8 at 23:49 UTC. It reports SOL Prime's identity key signed transfers totaling 1,147.281 SOL on December 7, including proceeds of a JitoSOL swap, and that another 8.20 SOL and 1.41 JitoSOL were taken on December 9. It links the first wave to the later waves through shared victims and methods rather than a direct transfer between collectors; other victim identities and hosting are unconfirmed. Gray Wolf says SOL Prime's vote-account withdraw authority was separate and the vote account was not drained. Delegated stake should not be equated with funds lost from a validator identity wallet. These on-chain findings are Gray Wolf's analysis, not an independently reproduced trace here.",
+    "rootCause": "Unknown. Gray Wolf says the use of SOL Prime's identity key is consistent with a key copied from its host, but that inference does not establish how the key was obtained. Latitude.sh has not confirmed how its systems were reached or established the cause of the wallet thefts.",
+    "response": "Latitude.sh took its API offline on December 7 at 15:16 UTC, suspended virtual-machine access and advised customers on December 8 to change root passwords, review SSH keys, rotate server secrets and monitor for suspicious activity. On December 9 it reported that, among approximately 13,000 server logs reviewed, 20 physical servers had been accessed and five compromised; it said affected customers were notified. On December 10 it reported restoration and a rebuild of the platform on new infrastructure. Gray Wolf reports that SOL Prime's identity was drained again after the provider's rotation advice; the identity's current status is not established here.",
+    "tags": ["latitude-sh", "sol-prime", "validator", "infrastructure", "hot-wallet", "key-compromise"],
+    "sources": [
+      {"label": "Gray Wolf — on-chain analysis, December 9", "url": "https://graywolfai.com/intelligence/latitude-sh-security-incident-solana-validators-hot-wallet-drains-ad03e366"},
+      {"label": "Latitude.sh — service disruption and investigation updates", "url": "https://status.latitude.sh/"}
+    ],
+    "lesson": "Separate validator identity and withdraw authority, minimize hot-wallet balances, and treat keys exposed to a potentially compromised host as at risk without assuming an unconfirmed intrusion path.",
+    "mitigations": [
+      "Investigate potentially affected hosts, preserve forensic evidence, and rotate server credentials and exposed secrets from a clean environment.",
+      "Keep vote-account withdraw authority separate from validator hosts and minimize funds held by validator identity and operational hot wallets.",
+      "Rotate potentially compromised validator identities and signing keys, and monitor old addresses for recurring sweeps or new deposits.",
+      "Review authorized SSH keys and alert on unexpected privileged access and unusual wallet outflows."
+    ]
+  },
+  {
     "id": "gmx-solana-order-timing-dec-2026",
     "title": "GMX Solana order-timing arbitrage losses",
     "date": "2026-12-05",
