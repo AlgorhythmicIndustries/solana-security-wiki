@@ -1,5 +1,30 @@
 [
   {
+    "id": "hylo-earn-pool-exploit-dec-2026",
+    "title": "Hylo Earn Pool exchange-rate divergence exploit",
+    "date": "2026-12-11",
+    "category": "application",
+    "severity": "high",
+    "estimatedLossUsd": null,
+    "lossDescription": "The Earn Pool lost approximately 9.86 million hyUSD; Bitquery counted 9,863,670 hyUSD burned. The $5.19 million figure is Hylo's preliminary estimate of the attacker's net gain, not the pool loss or final user recovery.",
+    "summary": "On December 11, 2026 at 22:16 UTC, an attacker exploited a divergence between live and stored hyloSOL exchange rates in Solana stablecoin protocol Hylo. Approximately 9.86 million hyUSD was burned from the Earn Pool; Hylo activated its emergency pause at 22:29 UTC.",
+    "details": "Hylo's preliminary report attributes the incident to an exchange-rate pricing divergence. Bitquery independently traced the pool burns and reports that they represented about 78% of the Earn Pool. Bitquery attributes the $5.19 million attacker net-gain estimate to Hylo and notes that the pool loss also included fees and value accruing elsewhere. hyUSD later traded below its peg; final user losses and recovery remain uncertain.",
+    "rootCause": "Hylo identified a divergence between the live and stored hyloSOL exchange rates. Bitquery reports that the live rate was manipulated while a stored rate updated less frequently, leading to inconsistent collateral valuation.",
+    "response": "Hylo reported activating its emergency pause at 22:29 UTC, 13 minutes after the incident. The project report was preliminary; a reopening schedule and final recovery for Earn Pool users were not established in the cited investigation.",
+    "tags": ["hylo", "stablecoin", "liquid-staking", "exchange-rate", "price-manipulation", "earn-pool"],
+    "sources": [
+      {"label": "Hylo — preliminary incident report, December 12", "url": "https://x.com/hylo_so/status/2131576253475946896"},
+      {"label": "Bitquery — Hylo exploit investigation, figures verified December 12", "url": "https://bitquery.io/investigations/hylo-exploit-solana-stablecoin"}
+    ],
+    "lesson": "Divergent or manipulable exchange rates can distort collateral valuation and transfer losses to first-loss depositors; consistent valuation and bounded changes are essential.",
+    "mitigations": [
+      "Use consistent, independently validated exchange rates across collateral valuation and settlement paths.",
+      "Bound exchange-rate changes and transaction exposure, and halt activity when valuation sources diverge materially.",
+      "Test pricing invariants under abrupt exchange-rate changes and stale stored values.",
+      "Monitor pool losses and price divergences, and rehearse emergency pauses and depositor communications."
+    ]
+  },
+  {
     "id": "gmx-solana-order-timing-dec-2026",
     "title": "GMX Solana order-timing arbitrage losses",
     "date": "2026-12-05",
