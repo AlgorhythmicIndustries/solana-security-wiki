@@ -1,5 +1,93 @@
 [
   {
+    "id": "omnipair-v1-pool-exploit-dec-2026",
+    "title": "Omnipair V1 pool pricing exploit",
+    "date": "2026-12-14",
+    "category": "application",
+    "severity": "high",
+    "estimatedLossUsd": null,
+    "lossDescription": "Omnipair estimated approximately $165,000 taken from 26 pools. CertiK separately estimated $155,000 across 27 pools; the estimates and affected-pool counts differ and final losses and recovery are not established.",
+    "summary": "Omnipair reported that its Solana V1 protocol was exploited on December 14, 2026, affecting liquidity pools. The team placed V1 pools in reduce-only mode.",
+    "details": "Omnipair estimated approximately $165,000 taken from 26 pools. CertiK estimated $155,000 across 27 pools and described self-liquidation of borrow positions followed by swaps at distorted prices. The project said a postmortem and LP recovery path were forthcoming. The transaction linked by CertiK has not been independently analyzed here.",
+    "rootCause": "CertiK reported that self-liquidation changed the reserves used to price swaps, allowing trades at distorted prices. This is a security-firm analysis, not a finalized project postmortem.",
+    "response": "Omnipair disabled new borrowing and LP deposits in V1 reduce-only mode. It said LPs could withdraw and borrowers could withdraw collateral after fully repaying, and reported the incident to SEAL 911.",
+    "tags": [
+      "omnipair",
+      "lending",
+      "liquidity-pool",
+      "liquidation",
+      "price-manipulation"
+    ],
+    "sources": [
+      {
+        "label": "Omnipair — incident announcement",
+        "url": "https://x.com/omnipair/status/2132701573134630996"
+      },
+      {
+        "label": "CertiK — preliminary loss estimate",
+        "url": "https://x.com/CertiKAlert/status/2132699293886898642"
+      },
+      {
+        "label": "CertiK — preliminary technical analysis",
+        "url": "https://x.com/CertiKAlert/status/2132700925043347774"
+      },
+      {
+        "label": "Solscan — transaction linked by CertiK",
+        "url": "https://solscan.io/tx/UeJjxPWWsjoqCdeXpCK8AfErdt5w2vJ55HRSE8Lnemd4PttfwY4a7CSuvY8qAo4AcxtgugJQmuY2dyuxFYE37p7"
+      }
+    ],
+    "lesson": "Liquidation and swap pricing interactions must preserve reserve and valuation invariants throughout adversarial transaction sequences.",
+    "mitigations": [
+      "Test liquidation and swap sequences together, including self-liquidation and within-transaction reserve changes.",
+      "Enforce reserve accounting and pricing invariants across lending and trading operations.",
+      "Monitor abnormal pool prices and losses and rehearse emergency restrictions."
+    ]
+  },
+  {
+    "id": "lavarage-staking-pool-exploit-dec-2026",
+    "title": "Lavarage SOL and USDC staking pool exploit",
+    "date": "2026-12-14",
+    "category": "application",
+    "severity": "high",
+    "estimatedLossUsd": null,
+    "lossDescription": "The project said the lending portion of its SOL and USDC staking pools was drained; an independently verified total and final user losses were not established in the sources reviewed.",
+    "summary": "At 21:12 UTC on December 14, 2026, the lending portion of Solana protocol Lavarage’s SOL and USDC staking pools was exploited and drained, according to the project.",
+    "details": "Lavarage said only stakers in the SOL and USDC pools were affected and open positions were not. It reported tracing stolen funds from Solana to Ethereum and said it was working with exchanges on potential freezes. These tracing and scope claims have not been independently verified on chain.",
+    "rootCause": "The project disclosed an exploit of the lending portion of the pools but did not establish a technical root cause in the cited statements.",
+    "response": "Lavarage paused the protocol while keeping selling and repayment available, and said it was investigating with SIRN. It promised to make affected stakers whole and offered the attacker a 10% bounty for returning 90% by December 17 at 02:00 UTC. Neither reimbursement nor asset recovery is confirmed.",
+    "tags": [
+      "lavarage",
+      "lending",
+      "staking-pool",
+      "sol",
+      "usdc"
+    ],
+    "sources": [
+      {
+        "label": "Lavarage — incident announcement",
+        "url": "https://x.com/Lavaragexyz/status/2132709558993002959"
+      },
+      {
+        "label": "Lavarage — tracing and scope update",
+        "url": "https://x.com/Lavaragexyz/status/2132765646178131995"
+      },
+      {
+        "label": "Lavarage — bounty offer",
+        "url": "https://x.com/Lavaragexyz/status/2132766514315231406"
+      },
+      {
+        "label": "PANews — incident report",
+        "url": "https://panews.io/articles/01a2787a-a72d-7777-9155-ae26bf35d918"
+      }
+    ],
+    "lesson": "Lending-pool incidents can directly expose staking depositors; incident controls and recovery communications are essential while the root cause is investigated.",
+    "mitigations": [
+      "Monitor lending pool balances and abnormal withdrawals and rehearse emergency pause procedures.",
+      "Design emergency controls that allow safe position reduction where possible.",
+      "Publish a technical postmortem and independently verifiable recovery and reimbursement updates."
+    ]
+  },
+  {
     "id": "hylo-earn-pool-exploit-dec-2026",
     "title": "Hylo Earn Pool exchange-rate divergence exploit",
     "date": "2026-12-11",
