@@ -1,0 +1,671 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f5f9" />
+    <script>
+      (function () {
+        var k = "solana-security-wiki-theme";
+        try {
+          var t = localStorage.getItem(k);
+          if (t !== "dark" && t !== "light") {
+            t = "light";
+          }
+          document.documentElement.setAttribute("data-theme", t);
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m)
+            m.setAttribute("content", t === "dark" ? "#0c0d10" : "#f4f5f9");
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+    <meta name="description" content="Investigation notes for the Hylo Earn Pool exploit, December 2026." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/investigations/investigation.css" />
+    <title>Hylo Earn Pool exploit — investigation</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <a href="#main-content" class="skip-link">Skip to content</a>
+      <aside class="sidebar">
+        <h1 class="brand">Solana Security Wiki</h1>
+        <p class="brand-sub">
+          A living timeline of documented incidents on Solana—apps, wallets,
+          libraries, and the L1 itself.
+        </p>
+        <div class="nav-section-title">Explore</div>
+        <ul class="nav-list">
+          <li><a href="/">Incident Timeline &amp; search</a></li>
+          <li><a href="/investigations">Investigations</a></li>
+        </ul>
+        <div class="nav-section-title">Articles</div>
+        <ul class="nav-list">
+          <li><a href="/trends">Exploitation trends &amp; defender focus</a></li>
+          <li><a href="/checklist">Defender checklist</a></li>
+          <li><a href="/videos">Video resources</a></li>
+          <li><a href="/resources">Miscellaneous resources</a></li>
+          <li><a href="/simds">SIMDs (security)</a></li>
+        </ul>
+        <div class="sidebar-secondary-wide">
+        <div class="nav-section-title">Jump to category</div>
+        <ul class="nav-list">
+          <li><a href="/?category=application">Application exploits</a></li>
+          <li><a href="/?category=supply-chain">Supply chain</a></li>
+          <li><a href="/?category=core-protocol">Core protocol</a></li>
+          <li><a href="/?category=network">Network / infra</a></li>
+        </ul>
+
+        <div class="nav-section-title">Core references</div>
+        <ul class="nav-list">
+          <li>
+            <a href="https://collinsdefipen.medium.com/history-of-solana-security-incidents-a-deep-dive-2332d17e6375" target="_blank" rel="noreferrer">
+              CollinsDeFiPen (Medium)
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@manuelpz.dev/a-not-so-brief-historical-review-of-solanas-major-security-incidents-ef09867cb6bf" target="_blank" rel="noreferrer">
+              Manuel Pena (Medium)
+            </a>
+          </li>
+          <li>
+            <a href="https://www.helius.dev/blog/solana-hacks" target="_blank" rel="noreferrer">
+              Helius incident catalog
+            </a>
+          </li>
+          <li>
+            <a href="https://hacked.slowmist.io/?c=Solana" target="_blank" rel="noreferrer">
+              SlowMist hacked DB (Solana)
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-section-title">Hackathon surveys (overlap)</div>
+        <p class="brand-sub" style="margin-top: 0.35rem">
+          Many entries recycle the same events; still useful for extra links &amp;
+          angles.
+        </p>
+        <ul class="nav-list">
+          <li>
+            <a href="https://pineanalytics.substack.com/p/the-history-of-solana-security-incidents" target="_blank" rel="noreferrer">
+              Pine Analytics (Substack)
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@i2032084/history-of-solana-security-incidents-hacks-halts-and-hard-lessons-13d3052297c9" target="_blank" rel="noreferrer">
+              Abdulmalik Abdulrashid (Medium)
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@nitin132/the-history-of-solana-security-incidents-a-comprehensive-analysis-8f217c6971e6" target="_blank" rel="noreferrer">
+              Nitin132 — wide source list
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@obemarton2004/raydium-exploit-1ecbf22cd682" target="_blank" rel="noreferrer">
+              Martin Obe — Raydium deep dive
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@samuelisaac1995/solana-security-incidents-mar-2020-apr-2025-2741069145f4" target="_blank" rel="noreferrer">
+              Zackmendel — data + Flipside
+            </a>
+          </li>
+        </ul>
+        </div>
+        <details class="sidebar-details">
+          <summary class="sidebar-details-summary">
+            Categories &amp; external sources
+          </summary>
+          <div class="sidebar-details-body">
+        <div class="nav-section-title">Jump to category</div>
+        <ul class="nav-list">
+          <li><a href="/?category=application">Application exploits</a></li>
+          <li><a href="/?category=supply-chain">Supply chain</a></li>
+          <li><a href="/?category=core-protocol">Core protocol</a></li>
+          <li><a href="/?category=network">Network / infra</a></li>
+        </ul>
+
+        <div class="nav-section-title">Core references</div>
+        <ul class="nav-list">
+          <li>
+            <a href="https://collinsdefipen.medium.com/history-of-solana-security-incidents-a-deep-dive-2332d17e6375" target="_blank" rel="noreferrer">
+              CollinsDeFiPen (Medium)
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@manuelpz.dev/a-not-so-brief-historical-review-of-solanas-major-security-incidents-ef09867cb6bf" target="_blank" rel="noreferrer">
+              Manuel Pena (Medium)
+            </a>
+          </li>
+          <li>
+            <a href="https://www.helius.dev/blog/solana-hacks" target="_blank" rel="noreferrer">
+              Helius incident catalog
+            </a>
+          </li>
+          <li>
+            <a href="https://hacked.slowmist.io/?c=Solana" target="_blank" rel="noreferrer">
+              SlowMist hacked DB (Solana)
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-section-title">Hackathon surveys (overlap)</div>
+        <p class="brand-sub" style="margin-top: 0.35rem">
+          Many entries recycle the same events; still useful for extra links &amp;
+          angles.
+        </p>
+        <ul class="nav-list">
+          <li>
+            <a href="https://pineanalytics.substack.com/p/the-history-of-solana-security-incidents" target="_blank" rel="noreferrer">
+              Pine Analytics (Substack)
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@i2032084/history-of-solana-security-incidents-hacks-halts-and-hard-lessons-13d3052297c9" target="_blank" rel="noreferrer">
+              Abdulmalik Abdulrashid (Medium)
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@nitin132/the-history-of-solana-security-incidents-a-comprehensive-analysis-8f217c6971e6" target="_blank" rel="noreferrer">
+              Nitin132 — wide source list
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@obemarton2004/raydium-exploit-1ecbf22cd682" target="_blank" rel="noreferrer">
+              Martin Obe — Raydium deep dive
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@samuelisaac1995/solana-security-incidents-mar-2020-apr-2025-2741069145f4" target="_blank" rel="noreferrer">
+              Zackmendel — data + Flipside
+            </a>
+          </li>
+        </ul>
+          </div>
+        </details>
+      </aside>
+      <main id="main-content" class="main" tabindex="-1">
+        <div class="main-top-bar">
+          <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Dark mode"></button>
+        </div>
+        <article class="article">
+          <p class="muted"><a href="/investigations">← Investigations</a></p>
+          <p class="muted">This investigation was AI generated.</p>
+          <div class="incident-meta">
+            <span class="pill">11 Dec 2026</span>
+          </div>
+          <h1>Hylo Earn Pool exploit</h1>
+          <p class="muted">
+            Wiki id <code>hylo-earn-pool-exploit-dec-2026</code>
+            · <a href="/incident/hylo-earn-pool-exploit-dec-2026">Live incident page</a>
+          </p>
+
+          <section class="article-section">
+            <h2>Summary</h2>
+            <p>
+              On 11 Dec 2026 a fresh wallet,
+              <a href="https://solscan.io/account/7FLVBYpdyw8oXjzRSjAGKwfzumE5GjY6y9WM5xqMFoXE"><code>7FLVBYpdyw8oXjzRSjAGKwfzumE5GjY6y9WM5xqMFoXE</code></a>,
+              inflated the live exchange rate of the hyloSOL liquid staking
+              token and then sold hyloSOL to Hylo at that rate in eleven
+              flash-loan rounds between <code>22:16:29Z</code> and
+              <code>22:16:41Z</code>. Hylo covered each round by burning
+              hyUSD from its Earn Pool (stability pool). Chain
+              reconstruction was read at ~<code>2026-12-16T12:10Z</code> through a
+              paid Solana RPC and an Ethereum RPC. Times are UTC ISO.
+            </p>
+            <p>
+              <strong>Rate move (hashed).</strong> In the prime transaction
+              <a href="https://solscan.io/tx/4dmEz8gnRSzfTBxCioZ7c1jwsA4jVkNqpgNGUPWJkQ2uxcpBhxTUtfmVg5a5dBg43xLJBhiLFCogD7XaeqRzzBtN"><code>4dmE…zBtN</code></a> the attacker deposited 192,485.975076213 SOL
+              into the hyloSOL stake pool for 176,683.330787375 hyloSOL
+              including the pool fee: <strong>1.08944 SOL per hyloSOL</strong>.
+              In the next transaction, same slot <code>480366615</code>, it
+              sent <strong>25,000 SOL</strong> straight to the pool reserve,
+              called <code>UpdateStakePoolBalance</code>, and deposited
+              297,231 SOL for 241,467.683663335 hyloSOL:
+              <strong>1.23094 SOL per hyloSOL</strong>, +13.0%.
+            </p>
+            <p>
+              <strong>Loss (hashed).</strong> The eleven Earn Pool burns sum
+              to <strong>9,863,669.983484 hyUSD</strong>, matching Hylo's
+              reported 9,863,670. The Earn Pool hyUSD token account went from
+              12,649,903.303687 to 2,795,621.207681 across the rounds
+              (78.0% burned). Over the attack window
+              Hylo's USDC vault fell 4,022,570.385141 USDC, its hyloSOL vault
+              27,782.277358 hyloSOL and a JitoSOL vault 42,801.001099 JitoSOL.
+              Hylo fee accounts gained 789,895.269248 hyUSD and
+              29,970.826074 hyloSOL.
+            </p>
+            <p>
+              <strong>Money trail (hashed).</strong> Ethereum wallet
+              <a href="https://etherscan.io/address/0x076e8513e62c7779f0d6a97b59e6ae10d418b4a3"><code>0x076e8513e62c7779f0d6a97b59e6ae10d418b4a3</code></a> paid
+              875,000 DAI → 875,653.660213 USDT into Relay in three legs that
+              match three Solana fills to the attacker one-for-one. After the
+              attack the wallet bridged 105,556.186 SOL out in
+              36 Relay deposits plus one 1,111 SOL Mayan order;
+              37 ETH fills totalling 4,169.364774 ETH landed at
+              <a href="https://etherscan.io/address/0x151355702244245a88d00ae2ce6c9d2d1d6b31ae"><code>0x151355702244245a88d00ae2ce6c9d2d1d6b31ae</code></a>, which
+              forwarded 4,169.364710 ETH to the same 0x076e wallet within
+              four minutes. At the read time 0x076e held 2,741.374577 ETH and
+              67,220.625768 DAI, and second wallet
+              <a href="https://etherscan.io/address/0x22280a2c4e20d3c70b934dc37f38e5359cb2e138"><code>0x22280a2c4e20d3c70b934dc37f38e5359cb2e138</code></a> held
+              2,073,233.983110 USDS after leaving Sky's sUSDS vault on 14 Dec.
+            </p>
+            <p>
+              <strong>Not in other write-ups.</strong> About four hours before
+              the attack the attacker deployed its own small program,
+              <a href="https://solscan.io/account/3vbBHRPS4mib1Y7DWCV5Y1mDxzSe47Vr7Cqu3snhU7Gc"><code>3vbBHRPS4mib1Y7DWCV5Y1mDxzSe47Vr7Cqu3snhU7Gc</code></a>
+              (upgrade authority: the attacker wallet), and invoked it as the
+              first instruction of the prime transaction.
+            </p>
+          </section>
+
+
+          <section class="article-section">
+            <h2>Timeline</h2>
+            <p>Times are UTC ISO. X posts are pointers. Chain facts are separated from reported claims and inference.</p>
+            <div class="table-scroll">
+            <table class="hash-table">
+              <thead><tr><th>Time (UTC)</th><th>Event</th></tr></thead>
+              <tbody>
+                <tr><td><code>2026-09-20</code></td><td>0x076e received ~942,269 DAI (Bitquery, reported; pre-Dec history not re-traced here).</td></tr>
+                <tr><td><code>2026-12-11T17:56:47Z</code></td><td>0x076e → <a href="https://etherscan.io/address/0x4cd00e387622c35bddb9b4c962c136462338bc31"><code>0x4cd0…bc31</code></a> 50 DAI (<a href="https://etherscan.io/tx/0xfde3bca2aef9a5c80db3777d2d80653193ae2c7b08f20b23c2996007d238c30e"><code>0xfde3…c30e</code></a>).</td></tr>
+                <tr><td><code>2026-12-11T17:56:48Z</code></td><td>First attacker Solana tx: +0.8737 SOL from <a href="https://solscan.io/account/F7p3dFrjRTbtRp8FRF6qHLomXbKRBzpvBLjtQcfcgmNe"><code>F7p3dFrj…</code></a> with a 0x request-id memo (<a href="https://solscan.io/tx/3MdarjtsWrWz2H9g1FaGv5ZLPYXTKquv8253PQ5rNjK2nLwb3f1afK8TMZuihbd2kiKEfzwF5n7d5n1inYGxgYa3"><code>3Mda…gYa3</code></a>). Wallet has no earlier history.</td></tr>
+                <tr><td><code>2026-12-11T18:03:39Z–18:09:10Z</code></td><td>Attacker deploys program <code>3vbBHRPS…</code> via BPF upgradeable loader; program-data deploy slot 480297498 (18:09:03Z). Token accounts created.</td></tr>
+                <tr><td><code>2026-12-11T18:13:03Z–18:19:41Z</code></td><td>Stake-account setup txs and three calls to the attacker program.</td></tr>
+                <tr><td><code>2026-12-11T19:11:35Z–19:15:47Z</code></td><td>0x076e swaps 25,000 / 200,000 / 650,000 DAI to 875,653.660213 USDT through CoW Protocol settlement <code>0x9008d19f…</code> and sends each leg to <code>0x4cd00e…</code>.</td></tr>
+                <tr><td><code>2026-12-11T19:13:02Z–19:16:13Z</code></td><td>Matching Solana fills from <code>F7p3dF…</code>: 440 SOL, 3,516 SOL and 649,257.75 USDC (swapped to 11,467 SOL). Wallet then holds ~15,424 SOL.</td></tr>
+                <tr><td><code>2026-12-11T22:16:29Z</code></td><td>Prime: Kamino flash loan, DepositSol, then three WithdrawStake + Sanctum unstake legs (<a href="https://solscan.io/tx/4dmEz8gnRSzfTBxCioZ7c1jwsA4jVkNqpgNGUPWJkQ2uxcpBhxTUtfmVg5a5dBg43xLJBhiLFCogD7XaeqRzzBtN"><code>4dmE…zBtN</code></a>).</td></tr>
+                <tr><td><code>2026-12-11T22:16:29Z</code></td><td>Same slot: 25,000 SOL to the hyloSOL reserve, <code>UpdateStakePoolBalance</code>, round 1 (<a href="https://solscan.io/tx/2WqFMpXzFYpkFyEaimmNz9ZCEhwP5swWQWt63Zs3ftkbvud6BM8XQehZ3a6yVjTrXCD3Vhi4ipgR39QcQQmjtXsk"><code>2WqF…tXsk</code></a>). Rate 1.08944 → 1.23094.</td></tr>
+                <tr><td><code>2026-12-11T22:16:29Z–22:16:41Z</code></td><td>Eleven rounds burn 9,863,669.983484 hyUSD from the Earn Pool. Three Jupiter swaps each sell 637,567 USDC for SOL between rounds.</td></tr>
+                <tr><td><code>2026-12-11T22:16:42Z</code></td><td>A twelfth redeem fails with <code>insufficient funds</code> (<a href="https://solscan.io/tx/3EhdErjWAVNXL6GCMLdnWB1tJYVfVhMNEAynArzkT9agbYuZve1jKgcEGNNL8QSCNqSb6YQQfYSYWgfMk1xj1vzp"><code>3Ehd…1vzp</code></a>). Not a pause.</td></tr>
+                <tr><td><code>2026-12-11T22:17:38Z–22:18:40Z</code></td><td>Attacker converts JitoSOL, USDC, hyUSD, xSOL and hyloSOL to SOL.</td></tr>
+                <tr><td><code>2026-12-11T22:21:08Z–22:39:24Z</code></td><td>36 Relay deposits totalling 105,556.186258987 SOL to depository <a href="https://solscan.io/account/7uTT8Xi5RWXzy7h9XL244GRgEycDYDhLjr3ZyNdXi8pZ"><code>7uTT8Xi5…</code></a>. A 1,111 SOL Mayan order at 22:23:30Z; an 85,528 PYUSD send at 22:30:12Z is sold back to SOL at 22:31:06Z.</td></tr>
+                <tr><td><code>2026-12-11T22:21:11Z–22:39:35Z</code></td><td>37 ETH fills into 0x1513 totalling 4,169.364774 ETH.</td></tr>
+                <tr><td><code>2026-12-11T22:29Z</code></td><td>Hylo reports its emergency pause activated (Hylo, reported).</td></tr>
+                <tr><td><code>2026-12-11T22:40:59Z–22:42:35Z</code></td><td>0x1513 forwards 4,169.364710 ETH to 0x076e in three transfers (<a href="https://etherscan.io/tx/0xc1a6fa66c426727ca74f3b83e1dbf9c0e96a409268129016f1baa059326101e7"><code>0xc1a6…01e7</code></a>, <a href="https://etherscan.io/tx/0xca80c5c2026d7ac5fbe826a0a869af72489987d96fe67dbb380e2b3ac939b061"><code>0xca80…b061</code></a>, <a href="https://etherscan.io/tx/0xda156db115241830bb44117f8d7219bd4ef0286c2d729e6c0fbe48a3bafba238"><code>0xda15…a238</code></a>).</td></tr>
+                <tr><td><code>2026-12-11T22:41:35Z onward</code></td><td>Zero-value transfers and fake “ETH” tokens from lookalikes of 0x1513, 0x076e and 0x2228 (address poisoning). Excluded from all totals.</td></tr>
+                <tr><td><code>2026-12-11T22:57:19Z</code></td><td>Attacker-signed memo “gg no re see you on x.com” (<a href="https://solscan.io/tx/3DEcbUPGQogaxopQGkbJxK5r3xW8dSEkDKSaJRXzLGMyKU2s4ReqrA36youFdDzGCXJXaXuxiuTxoqsTxxund5w9"><code>3DEc…d5w9</code></a>).</td></tr>
+                <tr><td><code>2026-12-11T23:05:26Z</code></td><td>Hylo (X): unusual activity detected; emergency pause activated.</td></tr>
+                <tr><td><code>2026-12-12T02:25:56Z</code></td><td>Hylo preliminary incident report (X): root cause, $5.19M / $2.68M / $1.61M / $0.38M split, fund tracing. Reported.</td></tr>
+                <tr><td><code>2026-12-12T03:22:07Z</code></td><td>Hylo 10% bounty memo to the attacker via a Squads vault transaction (<a href="https://solscan.io/tx/RmJ5AgSZvZArboS8oSzopDXuQF3QsaLDdL4hdJwJ2zx5kJDvc2a747N4NKNLWqNz1GiyPgMGfapdMBZwEfz4T2b"><code>RmJ5…4T2b</code></a>).</td></tr>
+                <tr><td><code>2026-12-12T07:58:11Z / 08:03:23Z</code></td><td>0x076e → 0x2228: 1 ETH (<a href="https://etherscan.io/tx/0x3a8764bc27e46ee1b09b79e07f39bc322cae541479250ccb65ac1407a82aa3a5"><code>0x3a87…a3a5</code></a>) then 1,427 ETH (<a href="https://etherscan.io/tx/0xb69f3799d12958112e9fdd3d70545ecde15a5fa542e7b5731e7a5b288a3d2891"><code>0xb69f…2891</code></a>).</td></tr>
+                <tr><td><code>2026-12-12T13:07:35Z–13:15:11Z</code></td><td>0x2228 sends 1,428.019993 ETH to <code>0x0000000000bbf5c5…</code> and receives 2,082,804.394214 USDS (<a href="https://etherscan.io/tx/0x5d1a29f3b823f2c5a4b1c6e43bf0dce4138a4f1dccffcb58fcd1d934d6f889ff"><code>0x5d1a…89ff</code></a>).</td></tr>
+                <tr><td><code>2026-12-12T14:00:35Z</code></td><td>0x2228 deposits the USDS into sUSDS for 1,860,449.074129 shares (<a href="https://etherscan.io/tx/0xb9fb3bc6181f8af57b3be17201948f47438cdddadc5754beb532683fa0a04d4e"><code>0xb9fb…4d4e</code></a>).</td></tr>
+                <tr><td><code>2026-12-13T18:46:09Z</code></td><td>Hylo (X): Pyth-priced markets (xBTC, xHYPE, xZEC, xONYC) to unpause one at a time; xSOL and eHYUSD stay paused.</td></tr>
+                <tr><td><code>2026-12-14T14:26:59Z</code></td><td>0x2228 redeems all sUSDS for 2,083,233.983110 USDS (<a href="https://etherscan.io/tx/0xbde46225056ec6820c7883d3d1be40f67c130d9717210b6c405fd55f00c1fe5f"><code>0xbde4…fe5f</code></a>).</td></tr>
+                <tr><td><code>2026-12-14T14:30:35Z–14:44:11Z</code></td><td>0x2228 swaps 10,000 USDS for 6.860398 ETH and sends 6.859835 ETH to <a href="https://etherscan.io/address/0xc3c54deb984e847949cb0400e0bada8103e1f069"><code>0xc3c5…f069</code></a> (<a href="https://etherscan.io/tx/0x67a06075c990775c9c3e7cdcff70a7316f5935ddec3906ab6d57f5b2b7e245ef"><code>0x67a0…45ef</code></a>).</td></tr>
+                <tr><td><code>2026-12-15T22:57:38Z</code></td><td>Hylo (X): xZEC market unpaused with volume safeguards.</td></tr>
+                <tr><td><code>~2026-12-16T12:10Z</code></td><td>Read: 0x076e 2,741.374577 ETH + 67,220.625768 DAI; 0x2228 2,073,233.983110 USDS; 0x1513 empty; attacker Solana wallet 0.0016 SOL.</td></tr>
+              </tbody>
+            </table>
+            </div>
+          </section>
+
+          <section class="article-section">
+            <h2>Impact</h2>
+            <p>
+              Earn Pool loss: <strong>9,863,669.983484 hyUSD</strong> burned
+              from token account
+              <a href="https://solscan.io/account/EqozKyMj7FVnLHc2cJj3VC25aBr4AhVh1cGM2WDajGe9"><code>EqozKyMj7FVnLHc2cJj3VC25aBr4AhVh1cGM2WDajGe9</code></a>
+              (owner <a href="https://solscan.io/account/5YrRAQag9BbJkauDtJkd1vsTquXT6N46oU8rJ66GDxHd"><code>5YrRAQag…</code></a>), in eleven burns of
+              795,536 to 1,054,412 hyUSD.
+              eHYUSD holders bear this as first-loss depositors.
+            </p>
+            <p>
+              Gross outflow from Hylo vaults during the attack window:
+              4,022,570.385141 USDC, 42,801.001099 JitoSOL and
+              27,782.277358 hyloSOL. This is gross: part came back to Hylo as
+              fees (789,895.269248 hyUSD and 29,970.826074 hyloSOL to Hylo fee
+              accounts) and part paid for the attack.
+            </p>
+            <p>
+              Hylo's preliminary split of the economic loss — $5.19M to the
+              attacker, $2.68M in protocol fees retained, $1.61M to hyloSOL
+              holders, $0.38M in fees, costs and price impact — is reported
+              and not recomputed here. This entry does not convert SOL to USD.
+              Hylo says xSOL, xBTC, xHYPE, xZEC, xONYC and hyUSD remained
+              fully collateralized (reported).
+            </p>
+          </section>
+
+          <section class="article-section">
+            <h2>On-chain evidence</h2>
+            <h3>Wallets and program accounts</h3>
+            <div class="table-scroll">
+            <table class="hash-table">
+              <thead><tr><th>Role</th><th>Address</th></tr></thead>
+              <tbody>
+                <tr><td>Attacker (Solana)</td><td><a href="https://solscan.io/account/7FLVBYpdyw8oXjzRSjAGKwfzumE5GjY6y9WM5xqMFoXE"><code>7FLVBYpdyw8oXjzRSjAGKwfzumE5GjY6y9WM5xqMFoXE</code></a></td></tr>
+                <tr><td>Attacker program (upgrade authority = attacker)</td><td><a href="https://solscan.io/account/3vbBHRPS4mib1Y7DWCV5Y1mDxzSe47Vr7Cqu3snhU7Gc"><code>3vbBHRPS4mib1Y7DWCV5Y1mDxzSe47Vr7Cqu3snhU7Gc</code></a></td></tr>
+                <tr><td>Hylo exchange program</td><td><a href="https://solscan.io/account/HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn"><code>HYEXCHtHkBagdStcJCp3xbbb9B7sdMdWXFNj6mdsG4hn</code></a></td></tr>
+                <tr><td>Hylo stability pool program</td><td><a href="https://solscan.io/account/HysTabVUfmQBFcmzu1ctRd1Y1fxd66RBpboy1bmtDSQQ"><code>HysTabVUfmQBFcmzu1ctRd1Y1fxd66RBpboy1bmtDSQQ</code></a></td></tr>
+                <tr><td>hyloSOL stake pool program</td><td><a href="https://solscan.io/account/SPMBzsVUuoHA4Jm6KunbsotaahvVikZs1JyTW6iJvbn"><code>SPMBzsVUuoHA4Jm6KunbsotaahvVikZs1JyTW6iJvbn</code></a></td></tr>
+                <tr><td>hyloSOL mint</td><td><a href="https://solscan.io/account/hy1oXYgrBW6PVcJ4s6s2FKavRdwgWTXdfE69AxT7kPT"><code>hy1oXYgrBW6PVcJ4s6s2FKavRdwgWTXdfE69AxT7kPT</code></a></td></tr>
+                <tr><td>hyUSD mint</td><td><a href="https://solscan.io/account/5YMkXAYccHSGnHn9nob9xEvv6Pvka9DZWH7nTbotTu9E"><code>5YMkXAYccHSGnHn9nob9xEvv6Pvka9DZWH7nTbotTu9E</code></a></td></tr>
+                <tr><td>xSOL mint</td><td><a href="https://solscan.io/account/4sWNB8zGWHkh6UnmwiEtzNxL4XrN7uK9tosbESbJFfVs"><code>4sWNB8zGWHkh6UnmwiEtzNxL4XrN7uK9tosbESbJFfVs</code></a></td></tr>
+                <tr><td>hyloSOL pool reserve (Bitquery label)</td><td><a href="https://solscan.io/account/rz5G8P4tMbUS9NjwJbbbWMZqrCWEZGV3VmkNdNSn7s9"><code>rz5G8P4tMbUS9NjwJbbbWMZqrCWEZGV3VmkNdNSn7s9</code></a></td></tr>
+                <tr><td>Earn Pool hyUSD token account</td><td><a href="https://solscan.io/account/EqozKyMj7FVnLHc2cJj3VC25aBr4AhVh1cGM2WDajGe9"><code>EqozKyMj7FVnLHc2cJj3VC25aBr4AhVh1cGM2WDajGe9</code></a></td></tr>
+                <tr><td>Earn Pool authority (owner)</td><td><a href="https://solscan.io/account/5YrRAQag9BbJkauDtJkd1vsTquXT6N46oU8rJ66GDxHd"><code>5YrRAQag9BbJkauDtJkd1vsTquXT6N46oU8rJ66GDxHd</code></a></td></tr>
+                <tr><td>Hylo USDC vault token account</td><td><a href="https://solscan.io/account/5ykRvDpEXwKEdoE6yfZ45zeuZ62CcRQRUoZoye4tTJd7"><code>5ykRvDpEXwKEdoE6yfZ45zeuZ62CcRQRUoZoye4tTJd7</code></a></td></tr>
+                <tr><td>Hylo hyloSOL vault token account</td><td><a href="https://solscan.io/account/7VNBQCDKt4cxLWW51suV8a6VAYC4R66CfyySiYJek7Rj"><code>7VNBQCDKt4cxLWW51suV8a6VAYC4R66CfyySiYJek7Rj</code></a></td></tr>
+                <tr><td>Relay fill sender (Solana, inferred from memos)</td><td><a href="https://solscan.io/account/F7p3dFrjRTbtRp8FRF6qHLomXbKRBzpvBLjtQcfcgmNe"><code>F7p3dFrjRTbtRp8FRF6qHLomXbKRBzpvBLjtQcfcgmNe</code></a></td></tr>
+                <tr><td>Relay depository (Solana, inferred)</td><td><a href="https://solscan.io/account/7uTT8Xi5RWXzy7h9XL244GRgEycDYDhLjr3ZyNdXi8pZ"><code>7uTT8Xi5RWXzy7h9XL244GRgEycDYDhLjr3ZyNdXi8pZ</code></a></td></tr>
+                <tr><td>Funder / collector (Ethereum)</td><td><a href="https://etherscan.io/address/0x076e8513e62c7779f0d6a97b59e6ae10d418b4a3"><code>0x076e8513e62c7779f0d6a97b59e6ae10d418b4a3</code></a></td></tr>
+                <tr><td>Bridge receiver (Ethereum)</td><td><a href="https://etherscan.io/address/0x151355702244245a88d00ae2ce6c9d2d1d6b31ae"><code>0x151355702244245a88d00ae2ce6c9d2d1d6b31ae</code></a></td></tr>
+                <tr><td>Second wallet (Ethereum)</td><td><a href="https://etherscan.io/address/0x22280a2c4e20d3c70b934dc37f38e5359cb2e138"><code>0x22280a2c4e20d3c70b934dc37f38e5359cb2e138</code></a></td></tr>
+                <tr><td>Next hop of 6.86 ETH (Ethereum)</td><td><a href="https://etherscan.io/address/0xc3c54deb984e847949cb0400e0bada8103e1f069"><code>0xc3c54deb984e847949cb0400e0bada8103e1f069</code></a></td></tr>
+              </tbody>
+            </table>
+            </div>
+            <h3>Attack rounds (chain)</h3>
+            <p>
+              Each round: Kamino and Solend flash loans → <code>DepositSol</code>
+              into the hyloSOL pool → <code>MintStablecoinUsdc</code>,
+              <code>MintLevercoinLst</code> → <code>SwapLstToUsdc</code>, which
+              triggers <code>AbsorbLoss</code> in the stability pool and burns
+              Earn Pool hyUSD → <code>RedeemLevercoinLst</code> /
+              <code>ConvertStableToLeverLst</code> → hyloSOL withdrawn from the
+              pool reserve as SOL → loans repaid. Burns and USDC vault deltas
+              below are pre/post token balances from each transaction.
+            </p>
+            <div class="table-scroll">
+            <table class="hash-table">
+              <thead><tr><th>#</th><th>Time (UTC)</th><th>Signature</th><th>Earn Pool hyUSD</th><th>USDC vault</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td><code>2026-12-11T22:16:29Z</code></td><td><a href="https://solscan.io/tx/2WqFMpXzFYpkFyEaimmNz9ZCEhwP5swWQWt63Zs3ftkbvud6BM8XQehZ3a6yVjTrXCD3Vhi4ipgR39QcQQmjtXsk"><code>2WqF…tXsk</code></a></td><td>-1,045,920.659716</td><td>-6,223.998212</td></tr>
+                <tr><td>2</td><td><code>2026-12-11T22:16:29Z</code></td><td><a href="https://solscan.io/tx/3BCbeeAGc67uvAvqsQCAW6wcZqziV2kRMUoWWSNmTjA2jYPp2tuht1HkrH4P8d1haJtNsV23hng7qW5MY3QRnwxJ"><code>3BCb…nwxJ</code></a></td><td>-1,045,312.191886</td><td>-14,141.643013</td></tr>
+                <tr><td>3</td><td><code>2026-12-11T22:16:29Z</code></td><td><a href="https://solscan.io/tx/3Ed1g9PhqSkuA9w1JnQQLJNDK6EH4ehxm2bpzLnUrADKDgZy16CCWwaxy5NXDjm5BRq46edxhAk6emtR6e2bBUvh"><code>3Ed1…BUvh</code></a></td><td>-1,054,412.437961</td><td>-1,028,457.856990</td></tr>
+                <tr><td>4</td><td><code>2026-12-11T22:16:29Z</code></td><td><a href="https://solscan.io/tx/51S34kQyDsbYHUWDb3TTdxoNoymUVQRPPtHr8hSTFFR8bMqiybCJ7XXHbfrCRheqpUZcUNEEpHUzt5AMonzdzZZz"><code>51S3…zZZz</code></a></td><td>-1,046,910.223065</td><td>-954,229.633917</td></tr>
+                <tr><td>5</td><td><code>2026-12-11T22:16:38Z</code></td><td><a href="https://solscan.io/tx/3zxZ6EsWWVj9iD3QfatUCKbS4T8j2REn52iYakfLE1xdaBigFpHPMzeJfBQMUtRERgkSiXTGurhcoR5ccT4WUHDf"><code>3zxZ…UHDf</code></a></td><td>-819,250.783651</td><td>-855,565.163314</td></tr>
+                <tr><td>6</td><td><code>2026-12-11T22:16:38Z</code></td><td><a href="https://solscan.io/tx/4ZhwDX9QgmW55E7E6k79zv5Mi5qXFVG6n6bn8e9UTxnjCJeEXwR4jVE4WySsar2s7RgP5xRNff2eoMxZKpAXCcPg"><code>4Zhw…CcPg</code></a></td><td>-812,707.333471</td><td>-745,648.619886</td></tr>
+                <tr><td>7</td><td><code>2026-12-11T22:16:38Z</code></td><td><a href="https://solscan.io/tx/tsVXc2qiVUJJ51gL74fQv6pnGi9qhnpVv6twUqjTiW78bTnFoyRGLpuvoMAFTMiWpJDP8f1F3dBCqF6U8GMbtxr"><code>tsVX…btxr</code></a></td><td>-808,064.157551</td><td>-623,853.177266</td></tr>
+                <tr><td>8</td><td><code>2026-12-11T22:16:38Z</code></td><td><a href="https://solscan.io/tx/W8ECW4qmveCfXjksMMYWkXSBaTytFbSKrs3XnzebXxa4wibptKwq4L4KQtfQaaNuco6p9c7LFTnVt1mARvACBHS"><code>W8EC…CBHS</code></a></td><td>-806,625.516048</td><td>-5,259.797909</td></tr>
+                <tr><td>9</td><td><code>2026-12-11T22:16:38Z</code></td><td><a href="https://solscan.io/tx/32YMqYcZ6ddCWnRkxr9Wk2258VQeioDL3XkX6vcyH1W7dx121wf7uUsA125f5gFDByFbYJ18QB2X6mR9MKGbtwRC"><code>32YM…twRC</code></a></td><td>-814,212.462562</td><td>-10,303.070001</td></tr>
+                <tr><td>10</td><td><code>2026-12-11T22:16:41Z</code></td><td><a href="https://solscan.io/tx/2qYDTj1dNNsxGfh8eviXC5dbXxvzv4VJn2vnVx3k6uFxQKAPv3Emz9Pt9jkWSo99LdzZP2zhAKUvAHnG1RLNAKyt"><code>2qYD…AKyt</code></a></td><td>-814,718.590856</td><td>+221,435.576654</td></tr>
+                <tr><td>11</td><td><code>2026-12-11T22:16:41Z</code></td><td><a href="https://solscan.io/tx/2USagfZ1PiXx6LG7auzC1vnrdYF9GtqSekVHKH5gyhEu2eSo6A57kG6SDpf92p1zUa1MQK9RB3BLXu2qhed8Ztao"><code>2USa…Ztao</code></a></td><td>-795,535.626717</td><td>-323.001287</td></tr>
+                <tr><td></td><td></td><td><strong>Total</strong></td><td><strong>-9,863,669.983484</strong></td><td><strong>-4,022,570.385141</strong></td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p>
+              Other attack-window transactions: prime <a href="https://solscan.io/tx/4dmEz8gnRSzfTBxCioZ7c1jwsA4jVkNqpgNGUPWJkQ2uxcpBhxTUtfmVg5a5dBg43xLJBhiLFCogD7XaeqRzzBtN"><code>4dmE…zBtN</code></a>;
+              USDC→SOL swaps <a href="https://solscan.io/tx/5VkPYKzb2VnvnGZroEn2gcG5U5zYGcPrFsMbBqAsHQCK7kaHSjW6HJ4XWeq75uij9tfAeGRNzfru5xK7sJX8CHMR"><code>5VkP…CHMR</code></a>, <a href="https://solscan.io/tx/ijwZb1CWhqLun5wiT6pYPnQHuiNd8W3n3ceH8WcL134rYozdGAzjt1VR1E11THpTNAzVnGZA1oDqu6ib5c1Rznj"><code>ijwZ…Rznj</code></a>, <a href="https://solscan.io/tx/63Lkc7DJ3NQ8Cr7F7VqtWJLfenmZy7t7CB1v2ezoRFUtVKxc18xhWVcXg2AkW3y49uqJxuzXkWZSA4bynCJyaMMn"><code>63Lk…aMMn</code></a>;
+              final redeem <a href="https://solscan.io/tx/2oLNieib7eyYipNS49xQvapfHN5DzusMCovVtZDhGwxmUKmhKCx8uEqWHf5gKusBTPDRNPAr76oZ6Qo1djUVkTaJ"><code>2oLN…kTaJ</code></a> (384,449,658.835555 xSOL
+              redeemed for 42,372.991088 JitoSOL and 1,048.697674 SOL); failed
+              redeem <a href="https://solscan.io/tx/3EhdErjWAVNXL6GCMLdnWB1tJYVfVhMNEAynArzkT9agbYuZve1jKgcEGNNL8QSCNqSb6YQQfYSYWgfMk1xj1vzp"><code>3Ehd…1vzp</code></a>. Full signatures are in Appendix A.
+            </p>
+          </section>
+
+          <section class="article-section">
+            <h2>Flow of funds</h2>
+            <h3>Funding — Ethereum to Solana</h3>
+            <div class="table-scroll">
+            <table class="hash-table">
+              <thead><tr><th>Ethereum (0x076e)</th><th>Solana (attacker)</th></tr></thead>
+              <tbody>
+                <tr><td><code>17:56:47Z</code> 50 DAI → <code>0x4cd00e…</code> <a href="https://etherscan.io/tx/0xfde3bca2aef9a5c80db3777d2d80653193ae2c7b08f20b23c2996007d238c30e"><code>0xfde3…c30e</code></a></td><td><code>17:56:48Z</code> +0.8737 SOL <a href="https://solscan.io/tx/3MdarjtsWrWz2H9g1FaGv5ZLPYXTKquv8253PQ5rNjK2nLwb3f1afK8TMZuihbd2kiKEfzwF5n7d5n1inYGxgYa3"><code>3Mda…gYa3</code></a></td></tr>
+                <tr><td><code>19:12:23Z</code> 25,018.896091 USDT <a href="https://etherscan.io/tx/0x13651584c58d1657e2ed2d838c89e10e96de8a12f5a936342816f1a27ea5a2c0"><code>0x1365…a2c0</code></a></td><td><code>19:13:02Z</code> +440 SOL <a href="https://solscan.io/tx/3VS1nagBCTKgKjnNcm4mWW8xXk5w89pqwVwHZePQu5W6HoPAfiVnKr9kSFKd1f8zuPAbj1qt52RwHsEDLCsith2e"><code>3VS1…th2e</code></a></td></tr>
+                <tr><td><code>19:14:11Z</code> 200,150.690681 USDT <a href="https://etherscan.io/tx/0x1d9bbe63907199a8a1b3a1273274863a471d24891780d7f6dd5a4d85336e78bd"><code>0x1d9b…78bd</code></a></td><td><code>19:14:49Z</code> +3,516 SOL <a href="https://solscan.io/tx/67MsxTN6JajyLqBxbQ3q4X8obdzcXUnTsi9AdKMadkEeMbGKBHXb8z24ijuwsNVcJA1dpP9nUmfk75UEseEzoEvN"><code>67Ms…oEvN</code></a></td></tr>
+                <tr><td><code>19:15:47Z</code> 650,484.073441 USDT <a href="https://etherscan.io/tx/0xb0139c7e997c185f70e3a808d2f09023d6411dfe1af83a65b1a6563d54bf26e7"><code>0xb013…26e7</code></a></td><td><code>19:16:13Z</code> +649,257.75 USDC, swapped to 11,467 SOL <a href="https://solscan.io/tx/5rK71znBdjuqomRocCzcdbhcWgqR2NZCoFkGd9CVGcdPCx47km7xbox2uHPZAe4BwaJfHHZGaDLQZoJRFcB5sLL6"><code>5rK7…sLL6</code></a></td></tr>
+              </tbody>
+            </table>
+            </div>
+            <p>
+              The USDT came from three CoW Protocol swaps of 875,000 DAI
+              (<a href="https://etherscan.io/tx/0x0cc281e6c04f176b53652e8aebe9549625f6177d8e112fb75ae99465d16cf640"><code>0x0cc2…f640</code></a>, <a href="https://etherscan.io/tx/0x6a26fc2816c3a662d20bac08f9f9a7540398ce75d36b62e7025e5fd5752aad6e"><code>0x6a26…ad6e</code></a>, <a href="https://etherscan.io/tx/0x0a681fa3e1c570eb4739ef8fe94ad33f074bb12724608d01adb12ff237ea325c"><code>0x0a68…325c</code></a>).
+              Relay is the bridge named by Hylo and Bitquery; on-chain the
+              Solana fills carry 0x request-id memos and arrive 30–60 seconds
+              after each Ethereum leg. Relay's status API returned
+              <code>unknown</code> for the request id checked, so the Relay
+              attribution is reported plus pattern, not confirmed from Relay.
+            </p>
+            <h3>Exit — Solana to Ethereum</h3>
+            <p>
+              36 SOL deposits to <a href="https://solscan.io/account/7uTT8Xi5RWXzy7h9XL244GRgEycDYDhLjr3ZyNdXi8pZ"><code>7uTT8Xi5…</code></a> via
+              program <a href="https://solscan.io/account/99vQwtBwYtrqqD9YSXbdum3KBdxPAVxYTaQ3cfnJSrN2"><code>99vQwtBw…</code></a>
+              (2026-12-11T22:21:08Z–22:39:24Z), totalling
+              <strong>105,556.186258987 SOL</strong>. One further 1,111 SOL
+              order went through Mayan at 22:23:30Z
+              (<a href="https://solscan.io/tx/4Q8YuFG241guzDtcq96V61Z959guNa68e2MKPCytjeRPQ6sC8Q9D2S7Y63ywKBbaJvEJeqBtZx6oJfzcnnxBcsWw"><code>4Q8Y…csWw</code></a>),
+              matched by a 43.888352 ETH fill from <code>0xd78d199f…</code> at
+              22:23:35Z. On Ethereum, 0x1513 received 37 fills from
+              <code>0x0729e2a4…</code>, <code>0xf70da978…</code>,
+              <code>0x331d9a04…</code> and <code>0xd78d199f…</code>, totalling
+              <strong>4,169.364774 ETH</strong>, and forwarded
+              <strong>4,169.364710 ETH</strong> to 0x076e by 22:42:35Z.
+            </p>
+            <h3>After 12 Dec</h3>
+            <p>
+              0x076e sent 1,428 ETH to 0x2228 on 12 Dec. 0x2228 swapped it for
+              2,082,804.394214 USDS, deposited into sUSDS, then redeemed all of
+              it on 14 Dec for 2,083,233.983110 USDS. It swapped 10,000 USDS to
+              6.860398 ETH and sent 6.859835 ETH to
+              <a href="https://etherscan.io/address/0xc3c54deb984e847949cb0400e0bada8103e1f069"><code>0xc3c54deb984e847949cb0400e0bada8103e1f069</code></a>; that
+              hop is not traced further here. Hylo's 12 Dec update stopped at
+              the sUSDS deposit.
+            </p>
+          </section>
+
+          <section class="article-section">
+            <h2>Root cause</h2>
+            <h3>Hylo's statement (reported)</h3>
+            <p>
+              Hylo uses two hyloSOL exchange rates: the live stake-pool rate and
+              a stored rate updated at the start of each epoch. The attacker
+              manipulated the live stake-pool rate, creating a ~13% gap, and
+              extracted value through a series of transactions. The protocol
+              recognized the losses as rebalancing losses and settled them
+              automatically against the Earn Pool.
+            </p>
+            <h3>What the chain shows</h3>
+            <p>
+              The live rate is moveable by anyone in one transaction: a direct
+              SOL transfer to the reserve followed by the permissionless
+              <code>UpdateStakePoolBalance</code> repriced hyloSOL from 1.08944
+              to 1.23094 SOL in the same slot. Every round invokes
+              <code>SwapLstToUsdc</code> and <code>AbsorbLoss</code> together,
+              and every Earn Pool burn occurs inside that step.
+            </p>
+            <h3>Inference</h3>
+            <p>
+              The prime transaction moved the pool's delegated stake into the
+              reserve (deposit 192,486 SOL, then three WithdrawStake + Sanctum
+              unstake legs). Each round later burns hyloSOL and withdraws SOL
+              straight from the reserve stake account, so our reading is that
+              the prime made the reserve liquid enough for instant exits each
+              round. Medium confidence. The exact Hylo code path that mixed the
+              live and stored rates was not read; that part rests on Hylo's
+              statement. The attacker program's role is not decoded beyond its
+              bytecode shape (a ~2.4 KB ELF that reads account data, divides by
+              1e6, compares and fails with custom errors 1–3), consistent with
+              a guard that aborts if conditions are not met. Low-medium
+              confidence.
+            </p>
+          </section>
+
+          <section class="article-section">
+            <h2>Response</h2>
+            <p>
+              Hylo reports the emergency pause at 22:29Z, 13 minutes after the
+              first attack transaction, and posted publicly at 23:05Z. It
+              offered a 10% bounty on-chain at 03:22Z on 12 Dec with a 48-hour
+              window. On 13 Dec it said Pyth-priced markets would unpause one
+              at a time; xSOL and eHYUSD stay paused pending engineering work
+              and a plan for affected holders. It is adding volume limits
+              under external audit (14 Dec) and unpaused xZEC on 15 Dec. No
+              return of funds was seen on-chain at the read time.
+            </p>
+          </section>
+
+          <section class="article-section">
+            <h2>Lessons</h2>
+            <p>
+              An LST's live exchange rate is a price anyone can move with a
+              donation and a permissionless balance update. Pricing the same
+              asset with a live rate on one path and a stored rate on another
+              creates a gap the protocol pays for. Automatic loss settlement
+              against a first-loss pool needs bounds (per transaction, per
+              slot, per epoch) and a divergence halt, not only a manual pause.
+              On the detection side, a wallet funded by bridge minutes earlier
+              that deploys its own program and opens stake accounts hours
+              before touching a protocol is a monitorable signal.
+            </p>
+          </section>
+
+          <section class="article-section">
+            <h2>Coverage gaps</h2>
+            <ul>
+              <li>Hylo program code was not read. The live-vs-stored rate mix is Hylo's statement; the chain shows the rate move and the burns.</li>
+              <li>The attacker program's logic is not decompiled; its guard role is inference.</li>
+              <li>Relay attribution rests on Hylo, Bitquery and the memo/timing pattern. Relay's status API returned <code>unknown</code>; explorer labels were not retrievable (Cloudflare challenge).</li>
+              <li>Roles of the JitoSOL vault owner <code>82MNhUCh…</code>, the fee accounts and the flash-loan fee receivers are inferred from flows.</li>
+              <li>The 85,528 PYUSD send at 22:30:12Z and its return before 22:31:06Z are not fully traced; the return likely reached a token account rather than the wallet.</li>
+              <li>The funder's history before 11 Dec (Sep 20 DAI funding, linked DAI wallets, Poloniex deposit) is Bitquery's and Zarv's work, not re-traced here.</li>
+              <li>The 6.859835 ETH sent to <code>0xc3c54deb…</code> on 14 Dec is not traced further.</li>
+              <li>USD figures are Hylo's preliminary estimates. This entry does not convert SOL to USD.</li>
+            </ul>
+          </section>
+
+          <section class="article-section">
+            <h2>References</h2>
+            <p class="muted">X posts are pointers. Hashes come from chain unless labeled reported.</p>
+            <ul>
+              <li><a href="https://x.com/hylo_so/status/2131576253475946896">Hylo — preliminary incident report (X thread, 12 Dec)</a></li>
+              <li><a href="https://x.com/hylo_so/status/2131594786154881122">Hylo — bounty offer (X, 12 Dec)</a></li>
+              <li><a href="https://x.com/hylo_so/status/2131783639587340650">Hylo — investigation update (X, 12 Dec)</a></li>
+              <li><a href="https://x.com/hylo_so/status/2131825879240335670">Hylo — losses confined to Earn Pool (X, 12 Dec)</a></li>
+              <li><a href="https://x.com/hylo_so/status/2132185322440315248">Hylo — market status and next steps (X, 13 Dec)</a></li>
+              <li><a href="https://x.com/hylo_so/status/2132973385911062693">Hylo — xZEC unpaused (X, 15 Dec)</a></li>
+              <li><a href="https://bitquery.io/investigations/hylo-exploit-solana-stablecoin">Bitquery — Hylo exploit investigation</a></li>
+              <li><a href="https://x.com/zarvxbt/status/2131627544780657041">Zarv — funder wallet links (X)</a></li>
+              <li><a href="https://solscan.io/account/7FLVBYpdyw8oXjzRSjAGKwfzumE5GjY6y9WM5xqMFoXE">Solscan — attacker wallet</a></li>
+              <li><a href="https://etherscan.io/address/0x076e8513e62c7779f0d6a97b59e6ae10d418b4a3">Etherscan — 0x076e</a></li>
+              <li><a href="https://etherscan.io/address/0x22280a2c4e20d3c70b934dc37f38e5359cb2e138">Etherscan — 0x2228</a></li>
+            </ul>
+          </section>
+
+          <section class="article-section">
+            <h2>Appendix A — full hashes</h2>
+            <div class="table-scroll">
+            <table class="hash-table">
+              <thead><tr><th>Item</th><th>Signature / hash</th></tr></thead>
+              <tbody>
+                <tr><td>Prime</td><td><code>4dmEz8gnRSzfTBxCioZ7c1jwsA4jVkNqpgNGUPWJkQ2uxcpBhxTUtfmVg5a5dBg43xLJBhiLFCogD7XaeqRzzBtN</code></td></tr>
+                <tr><td>Round 1</td><td><code>2WqFMpXzFYpkFyEaimmNz9ZCEhwP5swWQWt63Zs3ftkbvud6BM8XQehZ3a6yVjTrXCD3Vhi4ipgR39QcQQmjtXsk</code></td></tr>
+                <tr><td>Round 2</td><td><code>3BCbeeAGc67uvAvqsQCAW6wcZqziV2kRMUoWWSNmTjA2jYPp2tuht1HkrH4P8d1haJtNsV23hng7qW5MY3QRnwxJ</code></td></tr>
+                <tr><td>Round 3</td><td><code>3Ed1g9PhqSkuA9w1JnQQLJNDK6EH4ehxm2bpzLnUrADKDgZy16CCWwaxy5NXDjm5BRq46edxhAk6emtR6e2bBUvh</code></td></tr>
+                <tr><td>Round 4</td><td><code>51S34kQyDsbYHUWDb3TTdxoNoymUVQRPPtHr8hSTFFR8bMqiybCJ7XXHbfrCRheqpUZcUNEEpHUzt5AMonzdzZZz</code></td></tr>
+                <tr><td>Round 5</td><td><code>3zxZ6EsWWVj9iD3QfatUCKbS4T8j2REn52iYakfLE1xdaBigFpHPMzeJfBQMUtRERgkSiXTGurhcoR5ccT4WUHDf</code></td></tr>
+                <tr><td>Round 6</td><td><code>4ZhwDX9QgmW55E7E6k79zv5Mi5qXFVG6n6bn8e9UTxnjCJeEXwR4jVE4WySsar2s7RgP5xRNff2eoMxZKpAXCcPg</code></td></tr>
+                <tr><td>Round 7</td><td><code>tsVXc2qiVUJJ51gL74fQv6pnGi9qhnpVv6twUqjTiW78bTnFoyRGLpuvoMAFTMiWpJDP8f1F3dBCqF6U8GMbtxr</code></td></tr>
+                <tr><td>Round 8</td><td><code>W8ECW4qmveCfXjksMMYWkXSBaTytFbSKrs3XnzebXxa4wibptKwq4L4KQtfQaaNuco6p9c7LFTnVt1mARvACBHS</code></td></tr>
+                <tr><td>Round 9</td><td><code>32YMqYcZ6ddCWnRkxr9Wk2258VQeioDL3XkX6vcyH1W7dx121wf7uUsA125f5gFDByFbYJ18QB2X6mR9MKGbtwRC</code></td></tr>
+                <tr><td>Round 10</td><td><code>2qYDTj1dNNsxGfh8eviXC5dbXxvzv4VJn2vnVx3k6uFxQKAPv3Emz9Pt9jkWSo99LdzZP2zhAKUvAHnG1RLNAKyt</code></td></tr>
+                <tr><td>Round 11</td><td><code>2USagfZ1PiXx6LG7auzC1vnrdYF9GtqSekVHKH5gyhEu2eSo6A57kG6SDpf92p1zUa1MQK9RB3BLXu2qhed8Ztao</code></td></tr>
+                <tr><td>USDC→SOL swap 1</td><td><code>5VkPYKzb2VnvnGZroEn2gcG5U5zYGcPrFsMbBqAsHQCK7kaHSjW6HJ4XWeq75uij9tfAeGRNzfru5xK7sJX8CHMR</code></td></tr>
+                <tr><td>USDC→SOL swap 2</td><td><code>ijwZb1CWhqLun5wiT6pYPnQHuiNd8W3n3ceH8WcL134rYozdGAzjt1VR1E11THpTNAzVnGZA1oDqu6ib5c1Rznj</code></td></tr>
+                <tr><td>USDC→SOL swap 3</td><td><code>63Lkc7DJ3NQ8Cr7F7VqtWJLfenmZy7t7CB1v2ezoRFUtVKxc18xhWVcXg2AkW3y49uqJxuzXkWZSA4bynCJyaMMn</code></td></tr>
+                <tr><td>Final redeem</td><td><code>2oLNieib7eyYipNS49xQvapfHN5DzusMCovVtZDhGwxmUKmhKCx8uEqWHf5gKusBTPDRNPAr76oZ6Qo1djUVkTaJ</code></td></tr>
+                <tr><td>Failed redeem</td><td><code>3EhdErjWAVNXL6GCMLdnWB1tJYVfVhMNEAynArzkT9agbYuZve1jKgcEGNNL8QSCNqSb6YQQfYSYWgfMk1xj1vzp</code></td></tr>
+                <tr><td>Attacker memo</td><td><code>3DEcbUPGQogaxopQGkbJxK5r3xW8dSEkDKSaJRXzLGMyKU2s4ReqrA36youFdDzGCXJXaXuxiuTxoqsTxxund5w9</code></td></tr>
+                <tr><td>Hylo bounty memo</td><td><code>RmJ5AgSZvZArboS8oSzopDXuQF3QsaLDdL4hdJwJ2zx5kJDvc2a747N4NKNLWqNz1GiyPgMGfapdMBZwEfz4T2b</code></td></tr>
+                <tr><td>Mayan order</td><td><code>4Q8YuFG241guzDtcq96V61Z959guNa68e2MKPCytjeRPQ6sC8Q9D2S7Y63ywKBbaJvEJeqBtZx6oJfzcnnxBcsWw</code></td></tr>
+                <tr><td>Relay deposit 1 (4,000.000000000 SOL)</td><td><code>2hB3rtVM8ue7xLpQjGvJQgcbkymWGS7rM9HcjWVKi5xiAGxJdpojXMZStx2ttndc77dYZoruoJv3T5ECX1JvH2VN</code></td></tr>
+                <tr><td>Relay deposit 2 (4,000.000000000 SOL)</td><td><code>2bnkbJXdSVovqQivmEQuSXLLKkXDnQd8m6XL1civ74vcmEUHiHjNAuMrPLMmGqNHvEZEsztn5M7wMrdwwjPwhxLQ</code></td></tr>
+                <tr><td>Relay deposit 3 (4,000.000000000 SOL)</td><td><code>mWynf4jCtLuvB3B3Bs8yiHgLEPj38Sy9FH4V1xLuKjayjNTU8un3bXxdLk7ZGWxVguVnPGAWWo4kUstDCnDfn68</code></td></tr>
+                <tr><td>Relay deposit 4 (4,000.000000000 SOL)</td><td><code>64wrDj5PTibPM36RqVnS3sVVBpnQXcCo6EMctcYtZgaFFWZMrhvzyujwZTyphadeLwrTgxue6JHnxo6iVb3oNEdf</code></td></tr>
+                <tr><td>Relay deposit 5 (4,000.000000000 SOL)</td><td><code>2gvcvxamhpjLjozmYmibiDtNC1mfMRGchSJZwXYxr5QmssX4zRUw87QMgkZP8ZL3DXXNzceTeA4YmSKDyWhnbC1Z</code></td></tr>
+                <tr><td>Relay deposit 6 (4,000.000000000 SOL)</td><td><code>5eAQVTQvGgfBE62tdHQ5aB1DpZkfKj31nGEqSr2XdqTzKt3NbxEtE3FNHpWhHhXoyg5EvEf7kXVo95q2X52pA48E</code></td></tr>
+                <tr><td>Relay deposit 7 (4,000.000000000 SOL)</td><td><code>47GNN9sFi5tJKGigQ9aoT1SEuksXQkUecGwUwBJE3rJKSiMCdu3LE66C2QFdaGr8X6iYvt4qRDWFki9bZmEE9L6H</code></td></tr>
+                <tr><td>Relay deposit 8 (4,000.000000000 SOL)</td><td><code>3bqUbBpkFVLD3j5dhk6KzmnUVyckaSXg7v6ZwtDZcPCgh52fRwEGorQDd4s654eEub3Pf1GefTbaz9PWpuuWWR6v</code></td></tr>
+                <tr><td>Relay deposit 9 (1,000.000000000 SOL)</td><td><code>mrTm6jJCN1paGWoYKXYmz7cmxV9NF8N2bXBvDLn3Nt6ps6jYGhpreGCMHReaq6XrMcBb7A95HrkT7YY8U41PT8w</code></td></tr>
+                <tr><td>Relay deposit 10 (2,000.000000000 SOL)</td><td><code>5uTgwhrUidxUyAs21EJTMEjKh9iVNEdnh2ToL3V9Fo5Nt6kPPVXxECjNsQbSHHtqNNGzY4aNkM1s7JX22fMVKSVT</code></td></tr>
+                <tr><td>Relay deposit 11 (4,000.000000000 SOL)</td><td><code>59ktyaEKHzMNRq78A7FZ93aXP7YsfKJQHpHCTPcr2msgMJ5FFs4R9PMZxVx2QWvMiwiC3QocyJLVqBZkwDyzRCAg</code></td></tr>
+                <tr><td>Relay deposit 12 (4,000.000000000 SOL)</td><td><code>4iv6GiAbEKpvCZKZUssLrpZ59nQ1q1xoSL42ddttbJ739xSEzBykD6GMmGLWQXg7tZm8So4Bkh2aSYteM1iSZWSM</code></td></tr>
+                <tr><td>Relay deposit 13 (4,000.000000000 SOL)</td><td><code>36zziiu7niLHgxiFs3Yeiz6o65X8oDZpv6DGzXQYhaTD9kbCoH8jVPfRsv3gPQ7GGux1KtyYFUYnNve4goX1dGCH</code></td></tr>
+                <tr><td>Relay deposit 14 (4,000.000000000 SOL)</td><td><code>27DFP3RBRRSze721m8LGQuzArP6Qf3tx6MwPKAhqz57T7zNgJ6ndh6X6EULBARC9WzKwURxTyNvTEiHddgdFVTXH</code></td></tr>
+                <tr><td>Relay deposit 15 (4,000.000000000 SOL)</td><td><code>5MuAWLFwJgi9eMMGsif4zRzKRyyNZ9CdckGRUGc2pLFo2F7yJ2hj9aEiDkmXZRh3FCp2F2rbeSP4ys48VFbDHLZV</code></td></tr>
+                <tr><td>Relay deposit 16 (1,500.000000000 SOL)</td><td><code>mLi1rH8NS8uiSzvWq1oCyUXnK34FmAe2mFxvq87DPxXJzUgC5ktkhafEVkeRXFNUmqGX2VyovbjQ3Y99copqtDr</code></td></tr>
+                <tr><td>Relay deposit 17 (1,000.000000000 SOL)</td><td><code>2zXeBTWx6XzqQfVmgHouFnKP9RwZbQzTh8uDHaWQmdaRCdhDiexRdnkf78p1S9pUF1ZLJFAu9YUeU4rnCXcbA6Dw</code></td></tr>
+                <tr><td>Relay deposit 18 (3,000.000000000 SOL)</td><td><code>2eMt6ebjdDrfF6hkqPbyWyRzLJg4Adp2ghL2ZfuSJuZN8sWvzK6AFBy1b9jjuc7NMDmjhqHikVTVpkjmkd5hXCna</code></td></tr>
+                <tr><td>Relay deposit 19 (4,000.000000000 SOL)</td><td><code>cYv7ZXiLZ6LoeiYAwHP5WjEHZVS3X4N5LehGxSFrasyvpzE3ZUEfq35WfHwMuD4HJHJyTCufyDZSfmgVgLabd5F</code></td></tr>
+                <tr><td>Relay deposit 20 (4,000.000000000 SOL)</td><td><code>5N4dPgmkU3ZUGTNPWV3sFgN4jCY1xoG9kmErVuYti1FjbJvEZXJmNVUAYoc7wguGZAK9W5JbwUFu6s6i1nR1sKo8</code></td></tr>
+                <tr><td>Relay deposit 21 (4,000.000000000 SOL)</td><td><code>61kkyrtPv9ycfH8xYhGmNsF15KpZFaGRAw7oi73srAEsKzffEfuBgHDiBpfmiUSiE7QbhcP83psrBDVzbs3xTbzG</code></td></tr>
+                <tr><td>Relay deposit 22 (4,000.000000000 SOL)</td><td><code>4KJVzUVwAfHFegKH9pxsBShzoWCwYGxhvnsCntWJ6WC4ix8MQubSFjRpnm4UPUxBTPnvQhfYQxxTPksjh8tmWx2d</code></td></tr>
+                <tr><td>Relay deposit 23 (1,500.000000000 SOL)</td><td><code>23rtNHmYgDWvfhxdGjvoxQFwSAUpuwf2JynbUWhFdSDn2mJXgUFthmdJEqrJ8APVQTFQFeQXKPWsQiJno277hQKM</code></td></tr>
+                <tr><td>Relay deposit 24 (1,500.000000000 SOL)</td><td><code>4Ma6objvRLuTMvGJvAZNBGaVKKBEBEmi21ZYU31tubik9c2JWoKNTrXmxcThSR3r5cbMzHERZM4XaswL7FtiGn7D</code></td></tr>
+                <tr><td>Relay deposit 25 (2,000.000000000 SOL)</td><td><code>3PS9CS6Z4iv74zF5Qpeozn36EWWkjxG67PiQfa5c3x53bGjf9vyCPLLh9RFEWSkdGukV9mu6rd4KffZ9WpxT1ton</code></td></tr>
+                <tr><td>Relay deposit 26 (3,333.000000000 SOL)</td><td><code>43fGvMV5LZYLG6dVQK7EtbjY4v8ruvK72Dq9MGGBKh7tE9NsaBAGAxB2A6wJUdVZKAogBYGyR8C5oVVSD6nWYw2f</code></td></tr>
+                <tr><td>Relay deposit 27 (4,000.000000000 SOL)</td><td><code>4KKTRg3prfa3sPL7pDBGeDFber7GV1MnmWyzwkdHPogkcBoEyxrH5NWDK6hkrJ5qmS3NaicDcqmVX7yKBPw4Tf1v</code></td></tr>
+                <tr><td>Relay deposit 28 (4,000.000000000 SOL)</td><td><code>3d4nQLGyDubHhaFnxGMG6ijCARtyhuHmGsyF4sUJ3nZXhZM7DK5BpjsQgG4VLp1nfoJb6WJKtRVQsGnZjupHD4du</code></td></tr>
+                <tr><td>Relay deposit 29 (1,500.000000000 SOL)</td><td><code>2gCsgJ3GHP5gcmz7HUtfWodJFMBCXrQ1ppA95ZjP7cXyKENGjSuKti9qwSyo39USUBuiFZPsPktV9vp9DRL32giR</code></td></tr>
+                <tr><td>Relay deposit 30 (2,000.000000000 SOL)</td><td><code>5jps2E6YJKapmgTGvp9xFNXsVA9Tz1CqcUBLVXz4bapfwAAa5ey2nCaYuffgtR5VwVTCECrZhGWio1AvgNQy5rJ7</code></td></tr>
+                <tr><td>Relay deposit 31 (1,500.000000000 SOL)</td><td><code>32zeqZdXz8k5kJmp1RAeR2SKPFmJTL9pgNbkYR5XNc9g1ZXEjH2b5hPNcz5kpgiPAVsM33M5oNXicL8JdJk3PbM</code></td></tr>
+                <tr><td>Relay deposit 32 (1,500.000000000 SOL)</td><td><code>44nXYbsyv1oZ8diu1pBvLhwnhevS5YqoL6qwoPrCg2gbukMMBdQSm24ScFjhZWPMNMM8asXrycX9LJDcP1YJQ1qZ</code></td></tr>
+                <tr><td>Relay deposit 33 (2,000.000000000 SOL)</td><td><code>3RFBK4iBH8sSNry8g4XcgSq85JVecC4tbCDcWcsLejRHyo8JnUFSZQ4wPRWAnqjp41hsbZA7TH8Rd1Fbp455vdjp</code></td></tr>
+                <tr><td>Relay deposit 34 (3,000.000000000 SOL)</td><td><code>Rq6XEvMm8uaWXDjBUf5fMUPjKS4Fr418NjZNiYAVRYTL2uTxmxQFPC3kLZPcNvo6deo1zadT8vxMdAAYpWedQ36</code></td></tr>
+                <tr><td>Relay deposit 35 (1,221.964299682 SOL)</td><td><code>53PUP3rzwMNWLpq536fYmgHn9hR7PQx62o9nzc4iXhQ1edgkDBUf19f9fqPcGCG8Mvh9uUvx6TYjtwtKbWuGf4ga</code></td></tr>
+                <tr><td>Relay deposit 36 (1.221959305 SOL)</td><td><code>38WsJdzb8DfJaoKCTYTJQhe3wvDc27GokTbUf2yKWw3o2rfr2CDhiJs1Y59hYmgKZjcjC5Dd1ro9qbF8gv3mLkhw</code></td></tr>
+                <tr><td>ETH fill 1 (156.859747 ETH from 0x0729e2a4…)</td><td><code>0x61cb69764195f37946fa07c543da9ffd21ef393410446949b4b9030320974bed</code></td></tr>
+                <tr><td>ETH fill 2 (156.128187 ETH from 0x0729e2a4…)</td><td><code>0x6d0fd2ce479027719c9d24419f02ed780671db1ccbfc0fb3d05d1bdd8ccc6e7a</code></td></tr>
+                <tr><td>ETH fill 3 (156.221152 ETH from 0x0729e2a4…)</td><td><code>0xf873be12519c9131b3c590d72c59df8ff79318a370a5f117cc5e8f88870c9d8e</code></td></tr>
+                <tr><td>ETH fill 4 (156.662312 ETH from 0x0729e2a4…)</td><td><code>0xee5f96cb44775bb8b606fb0290f2d335ae5dc744f74674506b718dba927a7b04</code></td></tr>
+                <tr><td>ETH fill 5 (43.888352 ETH from 0xd78d199f…)</td><td><code>0x776d8970358406487ffb27137a017b64bfea2e1ffc1b3f08a8d892543b47ccdb</code></td></tr>
+                <tr><td>ETH fill 6 (156.758916 ETH from 0x0729e2a4…)</td><td><code>0x319b6bc86abdfc7322ac2719e1d5fd8e7269afb77c70e1c9810fc7fc558779d5</code></td></tr>
+                <tr><td>ETH fill 7 (156.911906 ETH from 0x0729e2a4…)</td><td><code>0xb4a9fd8bd67184f9c8f2090042f5c45a9a33a7880660e619f7b59cacc43c64d6</code></td></tr>
+                <tr><td>ETH fill 8 (156.412676 ETH from 0x0729e2a4…)</td><td><code>0x376587bb559383306a4df922e73ac19c49b466852618815d68764ad5c5e2294c</code></td></tr>
+                <tr><td>ETH fill 9 (156.635394 ETH from 0x0729e2a4…)</td><td><code>0x02b4f2e0204636037eba6e088be2e756f60dc819da4a25da2ce088ae908d95b7</code></td></tr>
+                <tr><td>ETH fill 10 (39.243741 ETH from 0xf70da978…)</td><td><code>0x954ad7f77deff6b73295f7b0382eceaa00317e5ce14134b04e6c9f74a9bba1c2</code></td></tr>
+                <tr><td>ETH fill 11 (78.446768 ETH from 0x0729e2a4…)</td><td><code>0x000011fa187230e564c482761909ec77212a27db8bd5323853a1b06cb053434b</code></td></tr>
+                <tr><td>ETH fill 12 (156.886742 ETH from 0x0729e2a4…)</td><td><code>0x3a347639ff4deb8d84389de67a4d74635273f372bf593f1c80232b0e0698ccda</code></td></tr>
+                <tr><td>ETH fill 13 (156.120400 ETH from 0x0729e2a4…)</td><td><code>0x65487a7810480ee532cb1b5d4e277e6cac09393cbe8947b315a49f907eac6f34</code></td></tr>
+                <tr><td>ETH fill 14 (156.748860 ETH from 0x0729e2a4…)</td><td><code>0x6f83babd3aea33cd3531a5b0d5c218f8e74248c044f9e89fa4d2d44dd7001f92</code></td></tr>
+                <tr><td>ETH fill 15 (155.928430 ETH from 0x0729e2a4…)</td><td><code>0xb612429c6b3d3d692856b27786c92728b3610d07f17b275407910cf9e922e2db</code></td></tr>
+                <tr><td>ETH fill 16 (156.415470 ETH from 0x0729e2a4…)</td><td><code>0x984f1af59736b3c4cd2a7a6ea9b3a6e89f377894bf6ac4a54d7e4cef4f692c33</code></td></tr>
+                <tr><td>ETH fill 17 (58.813048 ETH from 0xf70da978…)</td><td><code>0x29f376aaea3cfb0dbc73dd100d4de95c9619356d434862c6a2190feadfc76d5a</code></td></tr>
+                <tr><td>ETH fill 18 (39.249408 ETH from 0xf70da978…)</td><td><code>0xdf73401dcbf3f0b7adc50abc5080c15cb8838f13bdffc2deb93990fd0544c1d9</code></td></tr>
+                <tr><td>ETH fill 19 (117.353502 ETH from 0x0729e2a4…)</td><td><code>0x3d3ce52a8faac21f5646973f58e7a4c1a38258c7b4f3e6d846a95a305ae75918</code></td></tr>
+                <tr><td>ETH fill 20 (154.516930 ETH from 0x0729e2a4…)</td><td><code>0x4aa24512c4bec09e44380df2e8a508e2f1b5c89fcb1208a7e82f2c9cdff0f814</code></td></tr>
+                <tr><td>ETH fill 21 (156.992316 ETH from 0x0729e2a4…)</td><td><code>0xd421a0ee295c373676e1411ae00e402229aa06dbbf1ab9faa3e80081bb2da021</code></td></tr>
+                <tr><td>ETH fill 22 (156.898026 ETH from 0x0729e2a4…)</td><td><code>0xdda73ceeab808de5e680bef194b3d86dfa9cc6716be3b245d62885f24424afdc</code></td></tr>
+                <tr><td>ETH fill 23 (156.704459 ETH from 0x0729e2a4…)</td><td><code>0x8611e6001265f252e6a4bd62580e712143625264d5708903c0aa3d7d7e1044dc</code></td></tr>
+                <tr><td>ETH fill 24 (58.158859 ETH from 0x0729e2a4…)</td><td><code>0xf6bb1678cdff9e6318f693d336b05c2661338b046bc3f32e089547f769868d28</code></td></tr>
+                <tr><td>ETH fill 25 (58.746892 ETH from 0x0729e2a4…)</td><td><code>0x3f536201f40a3cee1020b20e984c9e7cb17f3e4978bb6ac74a37bd60f31279c5</code></td></tr>
+                <tr><td>ETH fill 26 (77.535251 ETH from 0x0729e2a4…)</td><td><code>0x37c6a0228571d4693723a067a5a0ab84846a5bca9083610d202962a4c6c421f6</code></td></tr>
+                <tr><td>ETH fill 27 (130.443768 ETH from 0x0729e2a4…)</td><td><code>0xe45732ac2a9e24b084d6bd2edce27c50d91f3b3358c8c8c5b1ea4416ab872661</code></td></tr>
+                <tr><td>ETH fill 28 (156.558818 ETH from 0x0729e2a4…)</td><td><code>0xfeb37e13882810c3f2326e62e0c49b17d20a83bf155ca7e0b8247e657ca9b376</code></td></tr>
+                <tr><td>ETH fill 29 (155.306886 ETH from 0x0729e2a4…)</td><td><code>0xa302e8b28ef93f99c9292e27c1a60b0265ab08b0efc1f17f53c3a19590e235fa</code></td></tr>
+                <tr><td>ETH fill 30 (58.693209 ETH from 0x0729e2a4…)</td><td><code>0x2682c5dfbb77ae57ab449cb1ad6a6f5085a1be0850e882ef4e15ba4646200842</code></td></tr>
+                <tr><td>ETH fill 31 (77.471325 ETH from 0x0729e2a4…)</td><td><code>0xf0a928bc84e655811f0d98f2217cc8c9b7c6ce2d1eeb014e8f46a6885d6affb4</code></td></tr>
+                <tr><td>ETH fill 32 (58.727268 ETH from 0x0729e2a4…)</td><td><code>0xd16fd588c14f1c7ed561baefb9c469f95fa6f5fcc8d1930643418e12ada10274</code></td></tr>
+                <tr><td>ETH fill 33 (58.202921 ETH from 0x0729e2a4…)</td><td><code>0xc4cda7fc37d271ae85d8b1ca01e4010ca1fcc96e8e35b713e395ff3ad9219fd1</code></td></tr>
+                <tr><td>ETH fill 34 (77.412407 ETH from 0x0729e2a4…)</td><td><code>0xc1afb2a08c9644bc4c1bc05af0a9150df17fadfe4900c4f7fe4c62e434963cd7</code></td></tr>
+                <tr><td>ETH fill 35 (117.467092 ETH from 0x0729e2a4…)</td><td><code>0x2919c15554c1a73a059c10932dfce681b91a58adf27c019d0ed5aed7100de0de</code></td></tr>
+                <tr><td>ETH fill 36 (47.795424 ETH from 0xf70da978…)</td><td><code>0x02d347ba92fb9b467592ba6cbe7447f3b407a274db7f723b7fc9e3e8db8415de</code></td></tr>
+                <tr><td>ETH fill 37 (0.047916 ETH from 0x331d9a04…)</td><td><code>0xdcadfc185d37ffe4feef040d6ce318cdd3762e1503e419572476011ece07a2c1</code></td></tr>
+                <tr><td>0x1513 → 0x076e (10.000000 ETH)</td><td><code>0xc1a6fa66c426727ca74f3b83e1dbf9c0e96a409268129016f1baa059326101e7</code></td></tr>
+                <tr><td>0x1513 → 0x076e (1,000.000000 ETH)</td><td><code>0xca80c5c2026d7ac5fbe826a0a869af72489987d96fe67dbb380e2b3ac939b061</code></td></tr>
+                <tr><td>0x1513 → 0x076e (3,159.364710 ETH)</td><td><code>0xda156db115241830bb44117f8d7219bd4ef0286c2d729e6c0fbe48a3bafba238</code></td></tr>
+              </tbody>
+            </table>
+            </div>
+          </section>
+
+          <p class="footer-note">
+            On-chain claims without a full hash are labeled as coverage gaps.
+            Reported claims and inference are labeled as such.
+          </p>
+        </article>
+      </main>
+    </div>
+    <script src="/investigations/investigation.js"></script>
+  </body>
+</html>
