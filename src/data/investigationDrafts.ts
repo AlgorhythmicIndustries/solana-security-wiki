@@ -10,6 +10,14 @@ export interface InvestigationDraft {
 /** Static HTML IR notes served from /investigations/. Not live wiki articles. */
 export const investigationDrafts: InvestigationDraft[] = [
   {
+    incidentId: "latitude-sol-prime-validator-drain-dec-2026",
+    title: "Latitude.sh incident and SOL Prime validator wallet drain",
+    date: "2026-12-07",
+    href: "/investigations/latitude-sol-prime-validator-drain-investigation.html",
+    status: "draft",
+    published: false,
+  },
+  {
     incidentId: "lavarage-staking-pool-exploit-dec-2026",
     title: "Lavarage SOL/USDC lending pool exploit",
     date: "2026-12-14",
