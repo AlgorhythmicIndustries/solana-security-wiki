@@ -50,6 +50,14 @@ export const investigationDrafts: InvestigationDraft[] = [
     published: false,
   },
   {
+    incidentId: "cyber-layerzero-bridge-nov-2026",
+    title: "Cyber CYBER LayerZero bridge incident",
+    date: "2026-11-21",
+    href: "/investigations/cyber-layerzero-bridge-investigation.html",
+    status: "draft",
+    published: false,
+  },
+  {
     incidentId: "solana-validator-key-compromise-oct-2026",
     title: "Solana validator key compromise (five operators)",
     date: "2026-10-26",
