@@ -1886,6 +1886,72 @@
     ]
   },
   {
+    "id": "aquifer-amm-aug-2026",
+    "title": "Aquifer AMM fake token-program swap exploit",
+    "date": "2026-08-31",
+    "category": "application",
+    "severity": "high",
+    "estimatedLossUsd": 2470000,
+    "lossDescription": "Bitquery values the drain at $2,469,729 across 18 token vaults and 212 swaps at September 1 prices, about 70% of it stablecoins; SonarX estimates roughly $2.45M net. These are reported valuations, not on-chain USD totals. The attacker's Ethereum address received about 1,000.80 ETH on August 31.",
+    "summary": "On August 31, 2026, an attacker drained Aquifer, a Solana AMM, by swapping against its vaults while paying with a fake token program and forged token accounts. Aquifer paid out real tokens through SPL Token roughly two hundred times without receiving anything back. Reported losses are about $2.47M.",
+    "details": "The attacker wallet 7fTe9pvrwXJRBHq9MaSyVPR4PgEuhqLiA93Dxf4gRk7J was funded at 01:21:22 UTC with an exchange-style memo. At 03:35:56 UTC an immutable program, DMBpPMaMpGM2mWiUMaqcHx9FwhPg9Ys7qg1X59NRgb68, was deployed. From 03:41:27 to 04:21:19 UTC the wallet sent 220 transactions to Aquifer's program, AQU1FRd7papthgdrwPTTq5JacJh8YtwEXaBfKU3bTz45, and 216 succeeded. In the first drain, Aquifer's swap made a real SPL Token transfer of 195,849.433667 KMNO to the attacker and then invoked DMBpPMaM… as the token program for the incoming leg. The account presented as the attacker's USDC source, 9gsKJcUazXVNVinmuBuoHDkw95H7QND3ojd91HndhoPn, is a 165-byte account owned by that fake program with a balance field of u64::MAX. Proceeds were swapped to SOL and bridged to Ethereum, mainly through Rango; the Ethereum address 0x2Dfe9e969796e2797278b02761dd9Ad6aE922746 received about 1,000.80 ETH between 04:16 and 04:32 UTC. On September 1 at 20:37:23 UTC it sent 1,000.7955 ETH in one transaction to 0x200e52350fbc579c96bad87b6ef782c1f962dffd, which dispersed it in transfers of about 100 ETH. Later hops are not traced here.",
+    "rootCause": "Aquifer's swap path accepted a caller-supplied token program and token accounts without checking them. BlockSec reports that Aquifer had written a token-program allowlist but its swap entry point never called it. The program therefore treated a transfer through an attacker-controlled program, and a forged balance in an account it did not own, as payment, and did not check its vault balances after the swap. The transaction structure on chain matches this account. Aquifer's first statements attributed the incident to compromised wallet access, which later analysis does not support.",
+    "response": "At 16:43:27 UTC on August 31, Aquifer's upgrade authority, a Squads multisig at 8pJhHxPQRiUGdtVSCNPyP9AH994zeyYEBGb5yZRzheSA, sent the attacker an on-chain memo. It offered a 20% bounty and no civil claims if at least 80% was returned to named Solana and Ethereum recovery addresses by September 3 at 14:00 UTC. As of a December 16 read, neither recovery address had received funds after the offer. The program data was rewritten on October 1 and October 22, 2026 and the program remains in use; whether those upgrades fix the validation flaw is not established. No official postmortem was found.",
+    "tags": [
+      "aquifer",
+      "amm",
+      "dex",
+      "token-program",
+      "cpi",
+      "account-validation",
+      "fake-account",
+      "whitehat",
+      "cross-chain"
+    ],
+    "sources": [
+      {
+        "label": "Bitquery — Aquifer investigation",
+        "url": "https://bitquery.io/investigations/aquifer-solana-hack-2-5-million"
+      },
+      {
+        "label": "SonarX — Inside the Aquifer drain",
+        "url": "https://www.sonarx.com/blog/aquifer-solana-exploit-data-quality"
+      },
+      {
+        "label": "BlockSec — weekly incident review (Aquifer)",
+        "url": "https://blocksec.com/blog/web3-security-injective-aquifer-exploits"
+      },
+      {
+        "label": "crypto.news — 20% bounty offer",
+        "url": "https://crypto.news/solana-amm-aquifer-hit-by-2-5-million-exploit-offers-20-bounty/"
+      },
+      {
+        "label": "Solscan — first drain transaction",
+        "url": "https://solscan.io/tx/4pBV1GSbzNJLFtCEDeTEjZFxQhd3k6YUqto4Hw6Q4cw1Xz3yeivqGZyoyHVpxVLzLx9zXXQHf6jYPQvCS2QCT3bf"
+      },
+      {
+        "label": "Solscan — attacker's fake token program",
+        "url": "https://solscan.io/account/DMBpPMaMpGM2mWiUMaqcHx9FwhPg9Ys7qg1X59NRgb68"
+      },
+      {
+        "label": "Solscan — on-chain whitehat offer",
+        "url": "https://solscan.io/tx/u1hoSUTzhe3hhnGiUiwvjtzd9Ji8EQPxjnTSKtW2hHDqY9ukYySftNp9eMHsBHsYezBKFcNyoZapYHYu4XaaZbQ"
+      },
+      {
+        "label": "Etherscan — attacker consolidation, September 1",
+        "url": "https://etherscan.io/tx/0x728294f756bf1f2f35fb32d9c5a18b5f65f9e78cdc2fae72544a64ffb8004800"
+      }
+    ],
+    "lesson": "Verify the owner and identity of every program and account a caller passes in, on every entry point: a check that exists but is not called on the swap path protects nothing.",
+    "mitigations": [
+      "Pin the token program to SPL Token or Token-2022 IDs and reject any other program passed for a transfer.",
+      "Check that token accounts are owned by the expected token program and match the expected mint before reading balances.",
+      "Reconcile vault balances before and after each swap and fail if the incoming leg did not arrive.",
+      "Route every entry point through the same validation helpers and test them with adversarial account sets.",
+      "Monitor for one-sided vault outflows and pause automatically when they exceed a threshold."
+    ]
+  },
+  {
     "id": "avici-rain-card-contract-aug-2026",
     "title": "Avici / Rain card contract authorization exploit",
     "date": "2026-08-28",
