@@ -108,3 +108,48 @@
     });
   }
 })();
+
+/* ---- Funds-flow figure (figure.flowmap): stage stepper + tooltips ---- */
+(function () {
+  document.querySelectorAll("figure.flowmap").forEach(function (fig) {
+    var tipsEl = fig.querySelector("script.fm-tips"), capsEl = fig.querySelector("script.fm-caps");
+    if (!tipsEl || !capsEl) return;
+    var tips = JSON.parse(tipsEl.textContent), caps = JSON.parse(capsEl.textContent);
+    var box = fig.querySelector(".fm-scroll"), cap = fig.querySelector(".fm-cap");
+    var tt = document.createElement("div"), pinned = null;
+    tt.className = "fm-tt"; tt.hidden = true; box.appendChild(tt);
+    function place(el, ev) {
+      var b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
+      var x = ev && ev.clientX ? ev.clientX : r.left + r.width / 2, y = ev && ev.clientY ? ev.clientY : r.top + r.height / 2;
+      var left = x - b.left + box.scrollLeft + 14, top = y - b.top + 14;
+      if (left + 340 > box.scrollLeft + box.clientWidth) left = x - b.left + box.scrollLeft - 344;
+      tt.style.left = Math.max(4, left) + "px"; tt.style.top = Math.min(top, box.clientHeight - 40) + "px";
+    }
+    function show(el, ev) { tt.innerHTML = tips[+el.dataset.i]; tt.hidden = false; place(el, ev); }
+    function unpin() { if (pinned) pinned.classList.remove("fm-pin"); pinned = null; tt.classList.remove("fm-pinned"); tt.hidden = true; }
+    fig.querySelectorAll("[data-i]").forEach(function (el) {
+      function pin(e) { e.stopPropagation(); unpin(); pinned = el; el.classList.add("fm-pin"); show(el, e); tt.classList.add("fm-pinned"); }
+      el.addEventListener("mousemove", function (e) { if (!pinned) show(el, e); });
+      el.addEventListener("mouseleave", function () { if (!pinned) tt.hidden = true; });
+      el.addEventListener("focus", function () { if (!pinned) show(el); });
+      el.addEventListener("blur", function () { if (!pinned) tt.hidden = true; });
+      el.addEventListener("click", pin);
+      el.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pin(e); }
+        if (e.key === "Escape") unpin();
+      });
+    });
+    document.addEventListener("click", function (e) { if (pinned && !tt.contains(e.target)) unpin(); });
+    fig.querySelectorAll(".fm-steps button").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var s = b.dataset.s;
+        fig.querySelectorAll(".fm-steps button").forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        fig.classList.toggle("fm-focus", s !== "0");
+        fig.querySelectorAll("svg [data-stage]").forEach(function (el) {
+          el.classList.toggle("fm-on", s === "0" || el.dataset.stage.split(" ").indexOf(s) >= 0);
+        });
+        cap.textContent = caps[s]; unpin();
+      });
+    });
+  });
+})();
