@@ -34,6 +34,14 @@ export const investigationDrafts: InvestigationDraft[] = [
     published: false,
   },
   {
+    incidentId: "solana-validator-key-compromise-oct-2026",
+    title: "Solana validator key compromise (five operators)",
+    date: "2026-10-26",
+    href: "/investigations/solana-validator-key-compromise-investigation.html",
+    status: "draft",
+    published: false,
+  },
+  {
     incidentId: "binance-hot-wallet-drain-oct-2026",
     title: "Binance hot-wallet drain",
     date: "2026-10-29",
