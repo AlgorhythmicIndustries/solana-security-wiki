@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f5f9" />
+    <script>
+      (function () {
+        var k = "solana-security-wiki-theme";
+        try {
+          var t = localStorage.getItem(k);
+          if (t !== "dark" && t !== "light") {
+            t = "light";
+          }
+          document.documentElement.setAttribute("data-theme", t);
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m)
+            m.setAttribute("content", t === "dark" ? "#0c0d10" : "#f4f5f9");
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+    <meta name="description" content="DiversiFi vault price-service compromise defensive incident summary." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/investigations/investigation.css" />
+    <title>DiversiFi vault price-service compromise — investigation · Solana Security Wiki</title>
+
+    <style>
+      .code-figure { margin: 1rem 0 1.25rem; }
+      .code-figure figcaption { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.35rem; }
+      pre.code { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; background: var(--bg-elevated); border: 1px solid var(--border);
+                 border-radius: var(--radius); font-size: 0.8rem; line-height: 1.5; }
+      pre.code code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; white-space: pre; }
+      details.section-fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.65rem;
+                                       min-height: var(--touch-min); }
+      details.section-fold > summary::-webkit-details-marker { display: none; }
+      details.section-fold > summary::before { content: ""; flex: none; width: 0.5em; height: 0.5em; margin-left: 0.15em;
+                                               border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
+                                               transform: rotate(-45deg); transition: transform 0.15s ease; }
+      details.section-fold[open] > summary::before { transform: rotate(45deg); }
+      details.section-fold > summary h2 { margin: 0; }
+      details.section-fold > summary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+      details.section-fold[open] > summary { margin-bottom: 0.5rem; }
+      .article-section { border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; margin-top: 0.6rem; }
+      .fold-toolbar { display: flex; gap: 0.5rem; margin: 1.25rem 0 0; }
+      .fold-toolbar button, .download-link { font: inherit; font-size: 0.85rem; padding: 0.4rem 0.9rem; border: 1px solid var(--border);
+                                             border-radius: 999px; background: var(--bg-elevated); color: var(--text); cursor: pointer;
+                                             display: inline-block; }
+      .fold-toolbar button:hover, .download-link:hover { border-color: var(--accent); text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <a href="#main-content" class="skip-link">Skip to content</a>
+      <aside class="sidebar">
+        <h1 class="brand">Solana Security Wiki</h1>
+        <p class="brand-sub">
+          A living timeline of documented incidents on Solana—apps, wallets,
+          libraries, and the L1 itself.
+        </p>
+        <div class="nav-section-title">Explore</div>
+        <ul class="nav-list">
+          <li><a href="/">Incident Timeline &amp; search</a></li>
+          <li><a href="/investigations">Investigations</a></li>
+        </ul>
+        <div class="nav-section-title">Articles</div>
+        <ul class="nav-list">
+          <li><a href="/trends">Exploitation trends &amp; defender focus</a></li>
+          <li><a href="/checklist">Defender checklist</a></li>
+          <li><a href="/videos">Video resources</a></li>
+          <li><a href="/resources">Miscellaneous resources</a></li>
+          <li><a href="/simds">SIMDs (security)</a></li>
+        </ul>
+        <div class="sidebar-secondary-wide">
+        <div class="nav-section-title">Jump to category</div>
+        <ul class="nav-list">
+          <li><a href="/?category=application">Application exploits</a></li>
+          <li><a href="/?category=supply-chain">Supply chain</a></li>
+          <li><a href="/?category=core-protocol">Core protocol</a></li>
+          <li><a href="/?category=network">Network / infra</a></li>
+        </ul>
+
+        <div class="nav-section-title">Core references</div>
+        <ul class="nav-list">
+          <li>
+            <a href="https://collinsdefipen.medium.com/history-of-solana-security-incidents-a-deep-dive-2332d17e6375" target="_blank" rel="noreferrer">
+              CollinsDeFiPen (Medium)
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@manuelpz.dev/a-not-so-brief-historical-review-of-solanas-major-security-incidents-ef09867cb6bf" target="_blank" rel="noreferrer">
+              Manuel Pena (Medium)
+            </a>
+          </li>
+          <li>
+            <a href="https://www.helius.dev/blog/solana-hacks" target="_blank" rel="noreferrer">
+              Helius incident catalog
+            </a>
+          </li>
+          <li>
+            <a href="https://hacked.slowmist.io/?c=Solana" target="_blank" rel="noreferrer">
+              SlowMist hacked DB (Solana)
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-section-title">Hackathon surveys (overlap)</div>
+        <p class="brand-sub" style="margin-top: 0.35rem">
+          Many entries recycle the same events; still useful for extra links &amp;
+          angles.
+        </p>
+        <ul class="nav-list">
+          <li>
+            <a href="https://pineanalytics.substack.com/p/the-history-of-solana-security-incidents" target="_blank" rel="noreferrer">
+              Pine Analytics (Substack)
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@i2032084/history-of-solana-security-incidents-hacks-halts-and-hard-lessons-13d3052297c9" target="_blank" rel="noreferrer">
+              Abdulmalik Abdulrashid (Medium)
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@nitin132/the-history-of-solana-security-incidents-a-comprehensive-analysis-8f217c6971e6" target="_blank" rel="noreferrer">
+              Nitin132 — wide source list
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@obemarton2004/raydium-exploit-1ecbf22cd682" target="_blank" rel="noreferrer">
+              Martin Obe — Raydium deep dive
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@samuelisaac1995/solana-security-incidents-mar-2020-apr-2025-2741069145f4" target="_blank" rel="noreferrer">
+              Zackmendel — data + Flipside
+            </a>
+          </li>
+        </ul>
+        </div>
+        <details class="sidebar-details">
+          <summary class="sidebar-details-summary">
+            Categories &amp; external sources
+          </summary>
+          <div class="sidebar-details-body">
+        <div class="nav-section-title">Jump to category</div>
+        <ul class="nav-list">
+          <li><a href="/?category=application">Application exploits</a></li>
+          <li><a href="/?category=supply-chain">Supply chain</a></li>
+          <li><a href="/?category=core-protocol">Core protocol</a></li>
+          <li><a href="/?category=network">Network / infra</a></li>
+        </ul>
+
+        <div class="nav-section-title">Core references</div>
+        <ul class="nav-list">
+          <li>
+            <a href="https://collinsdefipen.medium.com/history-of-solana-security-incidents-a-deep-dive-2332d17e6375" target="_blank" rel="noreferrer">
+              CollinsDeFiPen (Medium)
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@manuelpz.dev/a-not-so-brief-historical-review-of-solanas-major-security-incidents-ef09867cb6bf" target="_blank" rel="noreferrer">
+              Manuel Pena (Medium)
+            </a>
+          </li>
+          <li>
+            <a href="https://www.helius.dev/blog/solana-hacks" target="_blank" rel="noreferrer">
+              Helius incident catalog
+            </a>
+          </li>
+          <li>
+            <a href="https://hacked.slowmist.io/?c=Solana" target="_blank" rel="noreferrer">
+              SlowMist hacked DB (Solana)
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-section-title">Hackathon surveys (overlap)</div>
+        <p class="brand-sub" style="margin-top: 0.35rem">
+          Many entries recycle the same events; still useful for extra links &amp;
+          angles.
+        </p>
+        <ul class="nav-list">
+          <li>
+            <a href="https://pineanalytics.substack.com/p/the-history-of-solana-security-incidents" target="_blank" rel="noreferrer">
+              Pine Analytics (Substack)
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@i2032084/history-of-solana-security-incidents-hacks-halts-and-hard-lessons-13d3052297c9" target="_blank" rel="noreferrer">
+              Abdulmalik Abdulrashid (Medium)
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@nitin132/the-history-of-solana-security-incidents-a-comprehensive-analysis-8f217c6971e6" target="_blank" rel="noreferrer">
+              Nitin132 — wide source list
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@obemarton2004/raydium-exploit-1ecbf22cd682" target="_blank" rel="noreferrer">
+              Martin Obe — Raydium deep dive
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@samuelisaac1995/solana-security-incidents-mar-2020-apr-2025-2741069145f4" target="_blank" rel="noreferrer">
+              Zackmendel — data + Flipside
+            </a>
+          </li>
+        </ul>
+          </div>
+        </details>
+      </aside>
+      <main id="main-content" class="main" tabindex="-1">
+        <div class="main-top-bar">
+          <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Dark mode"></button>
+        </div>
+        <article class="article"><h1>DiversiFi vault price-service compromise</h1><p>This investigation was AI generated. Times are UTC. Sources are attributed; this is a defensive summary.</p><div class="fold-toolbar"><button type="button" data-fold="open">Expand all</button><button type="button" data-fold="collapse">Collapse all</button></div><section class="article-section" id="summary"><details class="section-fold" open><summary><h2>Summary</h2></summary><p>In its <a href='https://x.com/useDiversiFi/status/2127979384078209347'>December 2 incident report</a>, DiversiFi said its price-submission infrastructure was compromised on November 27, 2026. It reported that manipulated prices enabled excessive withdrawals from 15 of 211 vaults. This account is a defensive summary of the project's report and <a href='https://itokenly.com/hacks/diversifi-solana-vaults-november-2026'>iTokenly's incident account</a>.</p></details></section><section class="article-section" id="timeline"><details class="section-fold"><summary><h2>Timeline</h2></summary><p>DiversiFi reports activity beginning at 03:41 UTC on November 27 and a protocol freeze at 07:46 UTC. On December 2 it reported that the protocol and secondary trading had resumed. <a href='https://x.com/useDiversiFi/status/2127979384078209347'>Source: DiversiFi</a>.</p></details></section><section class="article-section" id="impact"><details class="section-fold"><summary><h2>Impact</h2></summary><p>DiversiFi reported approximately $353,000 left 15 vaults. This is a reported gross amount, not a verified final net loss after recovery or treasury refills. <a href='https://x.com/useDiversiFi/status/2127979384078209347'>Source: DiversiFi</a>; <a href='https://itokenly.com/hacks/diversifi-solana-vaults-november-2026'>iTokenly</a> also reports the figure.</p></details></section><section class="article-section" id="cause-and-response"><details class="section-fold"><summary><h2>Cause and response</h2></summary><p>DiversiFi attributed initial access to an outdated image-upload library and said the attacker reached services that submit vault prices. The project said it removed the library, rebuilt off-chain services with new keys and signers, isolated critical services and added price-movement safeguards. It reported 14 vaults refilled from treasury and said MUSK4 was retired with a claims process planned. These are project statements, not independent confirmation of implementation or payments. <a href='https://x.com/useDiversiFi/status/2127979384078209347'>Source: DiversiFi</a>.</p></details></section><section class="article-section" id="defensive-lessons"><details class="section-fold"><summary><h2>Defensive lessons</h2></summary><p>Isolate untrusted upload processing from sensitive price services, inventory and patch dependencies, and limit abnormal price changes and aggregate outflows. Maintain and test a response plan for suspending affected functions and rotating potentially exposed credentials.</p></details></section><section class="article-section" id="coverage-gaps"><details class="section-fold"><summary><h2>Coverage gaps</h2></summary><p>The library and vulnerability were not named in the project report. Per-vault loss, a complete independent Solana-to-Ethereum attribution, completed claims and final net loss are not established by this summary. A bounty offer is not evidence of returned funds. For reported fund movement see <a href='https://itokenly.com/hacks/diversifi-solana-vaults-november-2026'>iTokenly</a>.</p></details></section></article>
+      </main>
+    </div>
+    <script src="/investigations/investigation.js"></script>
+    <script>
+      (function () {
+        function openTo(id) {
+          var el = id && document.getElementById(id);
+          if (!el) return;
+          var own = el.querySelector(':scope > details.section-fold');
+          if (own) own.open = true;
+          for (var d = el.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+          el.scrollIntoView();
+        }
+        document.addEventListener('click', function (e) {
+          var a = e.target.closest('a[href^="#"]');
+          if (a) { e.preventDefault(); history.pushState(null, '', a.getAttribute('href')); openTo(a.getAttribute('href').slice(1)); }
+          var b = e.target.closest('[data-fold]');
+          if (b) document.querySelectorAll('details.section-fold').forEach(function (d) { d.open = b.dataset.fold === 'open'; });
+        });
+        window.addEventListener('hashchange', function () { openTo(location.hash.slice(1)); });
+        if (location.hash) openTo(location.hash.slice(1));
+      })();
+    </script>
+  </body>
+</html>

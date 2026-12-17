@@ -50,6 +50,14 @@ export const investigationDrafts: InvestigationDraft[] = [
     published: false,
   },
   {
+    incidentId: "diversifi-vault-price-manipulation-nov-2026",
+    title: "DiversiFi vault price-service compromise",
+    date: "2026-11-27",
+    href: "/investigations/diversifi-vault-price-manipulation-investigation.html",
+    status: "draft",
+    published: false,
+  },
+  {
     incidentId: "loopscale-genesis-vault-nov-2026",
     title: "Loopscale Genesis Vault exploits",
     date: "2026-11-01",
