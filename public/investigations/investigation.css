@@ -464,3 +464,57 @@ html[data-theme="dark"] .fund-flow {
   font-size: 0.85rem;
   color: var(--text-muted);
 }
+
+/* ---- Funds-flow figure (figure.flowmap) ---- */
+.flowmap { --fm-sol: var(--accent); --fm-eth: #b45309; --fm-drain: var(--danger); --fm-fund: var(--text-muted);
+  margin: 1.15rem 0 1.4rem; padding: 1rem 0.9rem 0.9rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius); }
+html[data-theme="dark"] .flowmap { --fm-eth: #fb923c; }
+.flowmap figcaption { font-size: 0.82rem; color: var(--text-muted); margin: 0 0 0.75rem; }
+.fm-steps { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.6rem; }
+.fm-steps button { font: inherit; font-size: 0.8rem; padding: 0.35rem 0.8rem; min-height: 2.2rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg-elevated); color: var(--text); }
+.fm-steps button[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.fm-steps button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.fm-cap { font-size: 0.88rem; min-height: 2.7em; margin: 0 0 0.5rem; color: var(--text); }
+.fm-scroll { overflow-x: auto; position: relative; }
+.flowmap svg { display: block; min-width: 900px; width: 100%; height: auto; font-family: var(--font-sans); }
+.fm-corr { fill: color-mix(in srgb, var(--text-muted) 7%, transparent); stroke: var(--border); stroke-dasharray: 3 4; }
+.fm-lane, .fm-chain { font-size: 10px; letter-spacing: 0.12em; fill: var(--text-muted); font-weight: 600; }
+.fm-chain-sol { fill: var(--fm-sol); } .fm-chain-eth { fill: var(--fm-eth); }
+.fm-seg { stroke: var(--text-muted); stroke-width: 1; }
+.fm-seg-l { font-size: 11px; font-weight: 600; fill: var(--text); } .fm-seg-s { font-size: 9.5px; fill: var(--text-muted); font-family: var(--font-mono); }
+.fm-gap { stroke: var(--border); stroke-dasharray: 2 5; } .fm-read { stroke: var(--text-muted); stroke-dasharray: none; opacity: .5; }
+.fm-break { fill: none; stroke: var(--text-muted); } .fm-gap-l { font-size: 9.5px; fill: var(--text-muted); font-family: var(--font-mono); }
+.fm-rail { stroke-width: 1; opacity: .55; } .fm-rail-sol { stroke: var(--fm-sol); } .fm-rail-eth { stroke: var(--fm-eth); }
+.fm-rail-n { font-size: 11px; font-family: var(--font-mono); fill: var(--text); } .fm-rail-r { font-size: 9.5px; fill: var(--text-muted); }
+.fm-band { stroke: none; cursor: pointer; } .fm-band.fm-sol { fill: color-mix(in srgb, var(--fm-sol) 55%, transparent); }
+.fm-band.fm-eth { fill: color-mix(in srgb, var(--fm-eth) 55%, transparent); } .fm-band.fm-stable { fill: color-mix(in srgb, var(--fm-eth) 35%, transparent); }
+.fm-rib { fill: none; cursor: pointer; stroke-linecap: butt; }
+.fm-fund { stroke: color-mix(in srgb, var(--fm-fund) 70%, transparent); }
+.fm-drain { stroke: color-mix(in srgb, var(--fm-drain) 70%, transparent); }
+.fm-bridge { stroke: var(--fm-sol); opacity: .8; } /* gradient set per figure inline */ .fm-mayan { stroke-dasharray: 3 2; }
+.fm-eth-r { stroke: color-mix(in srgb, var(--fm-eth) 70%, transparent); } .fm-out { stroke-dasharray: 3 2; }
+.fm-sol-s { stroke: color-mix(in srgb, var(--fm-sol) 55%, transparent); }
+.fm-pool { fill: color-mix(in srgb, var(--fm-drain) 14%, transparent); stroke: var(--fm-drain); }
+.fm-pool-l { font-size: 11px; font-weight: 600; fill: var(--fm-drain); } .fm-bundle { font-size: 10px; font-weight: 700; fill: var(--fm-drain); }
+.flowmap svg text { paint-order: stroke; stroke: var(--bg-card); stroke-width: 3px; stroke-linejoin: round; }
+.fm-dot { cursor: pointer; } .fm-dot-eth { fill: var(--bg-card); stroke: var(--fm-eth); stroke-width: 1.5; }
+.fm-note { font-size: 10.5px; fill: var(--text-muted); } .fm-note-sol { fill: var(--fm-sol); font-weight: 600; }
+.fm-note-eth { fill: var(--fm-eth); font-weight: 600; } .fm-note-drain { fill: var(--fm-drain); font-weight: 600; } .fm-strong { font-size: 11.5px; }
+.fm-tag { font-size: 9.5px; font-family: var(--font-mono); fill: var(--fm-eth); }
+.fm-end { font-size: 11.5px; font-weight: 700; font-family: var(--font-mono); } .fm-end.fm-eth { fill: var(--fm-eth); } .fm-end.fm-muted { fill: var(--text-muted); }
+.fm-end-s { font-size: 9.5px; fill: var(--text-muted); } .fm-leg { font-size: 10px; fill: var(--text-muted); }
+.flowmap [data-stage] { transition: opacity .2s ease; }
+.flowmap.fm-focus [data-stage]:not(.fm-on) { opacity: .12; }
+.fm-rib:hover, .fm-rib:focus-visible, .fm-band:hover, .fm-band:focus-visible, .fm-rib.fm-pin, .fm-band.fm-pin { filter: brightness(1.25); opacity: 1 !important; outline: none; }
+.fm-rib:focus-visible { stroke: var(--link); }
+.fm-tt { position: absolute; z-index: 5; max-width: 330px; padding: 0.6rem 0.75rem; font-size: 0.78rem; line-height: 1.35;
+  background: var(--bg-elevated); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); color: var(--text); pointer-events: none; }
+.fm-tt.fm-pinned { pointer-events: auto; border-color: var(--accent); }
+.fm-tt p { margin: 0; } .fm-tt-h { font-weight: 700; margin-bottom: 0.35rem !important; }
+.fm-tt-rows div { display: flex; justify-content: space-between; gap: 0.8rem; } .fm-tt-rows span { color: var(--text-muted); }
+.fm-tt-rows b { font-weight: 600; font-family: var(--font-mono); font-size: 0.74rem; text-align: right; }
+.fm-tt-k { margin-top: 0.4rem !important; font-size: 0.7rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ok); }
+.fm-tt-l { margin-top: 0.35rem !important; display: flex; flex-wrap: wrap; gap: 0.3rem 0.7rem; }
+.fm-hint { font-size: 0.76rem; color: var(--text-muted); margin: 0.45rem 0 0; }
+@media (prefers-reduced-motion: reduce) { .flowmap [data-stage] { transition: none; } }
