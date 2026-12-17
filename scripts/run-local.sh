@@ -1,5 +1,11 @@
 #!/usr/bin/env bash
 # Run the incident watcher from a repo-local venv. Used by cron/systemd or by hand.
+#
+# INCIDENT_WATCHER_PUBLISH=0 (default): updates src/data/incidents.json in this
+#   checkout for manual review. Nothing is committed or pushed.
+# INCIDENT_WATCHER_PUBLISH=1: runs against a dedicated git worktree reset to
+#   origin/master (never your working checkout), then publish-if-changed.sh
+#   commits any additions to a new dated branch and opens a PR.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -22,9 +28,27 @@ else
   exit 1
 fi
 
-"$VENV/bin/python" "$ROOT/scripts/watch.py"
-
-# Optional: commit + push + PR when incidents.json changes (needs gh auth login).
-if [[ "${INCIDENT_WATCHER_PUBLISH:-0}" == "1" ]]; then
-  "$ROOT/scripts/publish-if-changed.sh"
+if [[ "${INCIDENT_WATCHER_PUBLISH:-0}" != "1" ]]; then
+  "$VENV/bin/python" "$ROOT/scripts/watch.py"
+  exit 0
 fi
+
+# Publish mode: work in a throwaway worktree based on the latest origin/master so
+# new entries are compared against what is actually live, and the user's own
+# checkout (branch, uncommitted work) is never touched.
+BASE="${INCIDENT_WATCHER_BASE:-origin/master}"
+WT="${INCIDENT_WATCHER_WORKTREE:-${XDG_CACHE_HOME:-$HOME/.cache}/incident-watcher/worktree}"
+
+git fetch --quiet origin
+git worktree prune
+if [[ -e "$WT/.git" ]]; then
+  git -C "$WT" checkout --quiet --force --detach "$BASE"
+  git -C "$WT" clean --quiet -fd
+else
+  mkdir -p "$(dirname "$WT")"
+  git worktree add --quiet --force --detach "$WT" "$BASE"
+fi
+echo "Watcher worktree: $WT at $(git -C "$WT" rev-parse --short HEAD) ($BASE)"
+
+INCIDENT_WATCHER_REPO_ROOT="$WT" "$VENV/bin/python" "$ROOT/scripts/watch.py"
+INCIDENT_WATCHER_REPO_ROOT="$WT" "$ROOT/scripts/publish-if-changed.sh"
