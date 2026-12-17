@@ -24,12 +24,43 @@ from fetcher import fetch_all
 from extractor import triage_candidates, extract_incidents
 from report import RunReport
 
-# Resolve repo root from this script's location: scripts/watch.py → repo/
-REPO_ROOT = Path(__file__).resolve().parent.parent
+# Resolve repo root from this script's location: scripts/watch.py → repo/.
+# INCIDENT_WATCHER_REPO_ROOT points the run at another checkout (run-local.sh
+# uses a dedicated worktree synced to origin/master when publishing).
+REPO_ROOT = Path(
+    os.environ.get("INCIDENT_WATCHER_REPO_ROOT") or Path(__file__).resolve().parent.parent
+).resolve()
 INCIDENTS_PATH = REPO_ROOT / "src" / "data" / "incidents.json"
-SEEN_URLS_PATH = REPO_ROOT / "scripts" / "seen_urls.json"
+# Run state stays next to this script so it persists across worktree resets.
+SEEN_URLS_PATH = Path(__file__).resolve().parent / "seen_urls.json"
 OUTPUT_DIR = Path(__file__).resolve().parent / "output"
 LOG_DIR = Path(__file__).resolve().parent / "logs"
+
+# Same project within this many days counts as the same incident.
+PROJECT_DATE_WINDOW_DAYS = 7
+# Leading title words that do not identify a project.
+GENERIC_TITLE_WORDS = {
+    "a", "an", "the", "solana", "multiple", "several", "fake", "suspected",
+    "new", "unknown", "major", "large", "coordinated", "malicious",
+}
+
+
+def _project_key(title: str) -> str:
+    """First identifying word of a title, e.g. 'hylo' or 'bloom'."""
+    for word in title.lower().replace("—", " ").replace("-", " ").split():
+        word = word.strip(".,:;'\"()[]")
+        if len(word) >= 3 and word not in GENERIC_TITLE_WORDS:
+            return word
+    return ""
+
+
+def _days_apart(a: str | None, b: str | None) -> int | None:
+    try:
+        da = datetime.strptime((a or "")[:10], "%Y-%m-%d")
+        db = datetime.strptime((b or "")[:10], "%Y-%m-%d")
+    except ValueError:
+        return None
+    return abs((da - db).days)
 
 
 def setup_logging() -> None:
@@ -102,12 +133,16 @@ def merge_incident(
       - `id` exact match (primary)
       - (normalized title prefix, date) — catches the case where Claude picked
         a different `id` for the same underlying incident
+      - (project word, date within PROJECT_DATE_WINDOW_DAYS) — catches the
+        same incident described differently, e.g. "Hylo hyloSOL stale-rate
+        exploit" vs "Hylo Earn Pool exchange-rate divergence exploit"
 
     Returns True if added, False if skipped as duplicate.
     """
     new_id = new_record.get("id")
     new_title = (new_record.get("title") or "").lower().strip()
     new_date = new_record.get("date")
+    new_project = _project_key(new_title)
 
     # Take the first 4 words of the title as a fuzzy match key — protocol name
     # typically appears at the start, so "Drift Protocol multisig / durable nonce
@@ -136,6 +171,23 @@ def merge_incident(
                 report.record_merge(
                     new_id or "?", title, "duplicate",
                     f"title prefix + date ({new_title_key}, {new_date})",
+                )
+            return False
+        days = _days_apart(inc.get("date"), new_date)
+        if (
+            new_project
+            and _project_key(existing_title) == new_project
+            and days is not None
+            and days <= PROJECT_DATE_WINDOW_DAYS
+        ):
+            logging.info(
+                "Duplicate by (project, date window) (%s, %s ~ %s, existing id %s); skipping",
+                new_project, new_date, inc.get("date"), inc.get("id"),
+            )
+            if report:
+                report.record_merge(
+                    new_id or "?", title, "duplicate",
+                    f"same project '{new_project}' within {PROJECT_DATE_WINDOW_DAYS} days of {inc.get('id')}",
                 )
             return False
 
