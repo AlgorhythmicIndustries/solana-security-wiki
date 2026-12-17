@@ -3063,6 +3063,73 @@
     ]
   },
   {
+    "id": "flash-trade-pull-oracle-latency-may-2024",
+    "title": "Flash Trade pull-oracle latency arbitrage drains FLP liquidity providers",
+    "date": "2024-05-21",
+    "category": "application",
+    "severity": "medium",
+    "estimatedLossUsd": 815966,
+    "lossDescription": "Reported estimate of the two traders' combined net trading profit, taken from Flash Trade's liquidity pools between 20 May and 12 July 2024. 4ky4… netted about $570,280 and 4Zfc… about $245,686, after their losing trades. They also paid about $1.25M in fees, much of which went to the same liquidity providers. Flash Trade put 4ky4…'s profit at $550k+ on a 12 July community call. These are not on-chain totals.",
+    "summary": "From May 21 to July 12, 2024, two traders on Flash Trade, a Solana pool-to-peer perpetuals exchange, consistently profited at its liquidity providers' expense. They traded on price information fresher than the exchange's own oracle prices. The pattern began the day after Flash Trade moved to Pyth's pull oracle, which its team said added latency. Together the two wallets made up more than half of Flash Trade's volume in that period.",
+    "details": "Flash Trade's FLP.1 pool holds USDC, SOL, BTC and ETH. Its LP token fell from 1.20842 to 0.90226 over the period, about 25%. A basket-only estimate implies a fall of roughly 11%, so the traders' gains account for a large part of the difference. The first trader, 4ky4Tkz8dHWqXKb9AbWGEQ2vHCraNSPPJkBpfmsosH4z, began with small, very short high-leverage trades on May 21. On chain, its first cited pair turned 1,453 USDC into 1,631.304175 USDC in 47 seconds. It then held positions for minutes while its edge lasted, scaled up from June 17 and withdrew all of its own liquidity from Flash pools on June 12. A second wallet, 4ZfcvsJZq7WGYBbe2BJTqQLnEbzjscw2Y7iMNFtgDtTx, which had transacted with the first, ran the same strategy from June 20. The strategy did not always win: on July 5, 19,889 USDC of collateral came back as 13,761.797138 USDC 18 seconds later. Each cited transaction also verifies an Ed25519-signed message, which fits a signed off-chain price being submitted with each trade. The traders were not liquidated and no program bug was exploited. This entry rests on one independent analysis and Flash Trade's own statements.",
+    "rootCause": "The exchange filled trades at oracle prices that could lag the market by a fraction of a second after it switched to Pyth's pull oracle on May 20, 2024. Its fee discounts for top-tier users and its lack of a size-based spread made that small information edge profitable at 75–100x leverage. The team said the migration seemed to introduce additional latency.",
+    "response": "Flash Trade said it saw unusual results from high-volume, short-timeframe traders around June 9 and was confident of the pattern by June 20. It then reduced fee discounts for top-tier (Level 6 Beast) holders, raising their open and close fees about 18%. On a July 12 community call it announced a size-based spread, a program upgrade to cut pull-oracle latency, and a larger fee share for LPs. The traders' profits levelled off after the changes took effect around July 17. Flash Trade's current docs describe a price-impact fee measured against Pyth's low-latency feeds at the moment a position opens, the size-based spread, and a virtual PnL delay: positive PnL on positions closed within 30–45 seconds is not realized.",
+    "tags": [
+      "flash-trade",
+      "perpetuals",
+      "oracle",
+      "pyth",
+      "pull-oracle",
+      "latency",
+      "toxic-flow",
+      "liquidity-pool",
+      "lp-losses",
+      "arbitrage"
+    ],
+    "sources": [
+      {
+        "label": "Algo Rhythmic (InsiderFinance) — Flash Trade Oracle Trouble",
+        "url": "https://medium.com/insiderfinance/flash-trade-oracle-trouble-d5ae17b3aa44"
+      },
+      {
+        "label": "Flash Trade community call, July 12, 2024",
+        "url": "https://www.youtube.com/watch?v=DNaJFEs8F7k"
+      },
+      {
+        "label": "Flash Trade docs — pricing engine (price impact fee, size-based spread)",
+        "url": "https://docs.flash.trade/flash-trade/flash-trade-protocol/technical-architecture/pricing-engine"
+      },
+      {
+        "label": "Flash Trade docs — virtual PnL delay",
+        "url": "https://docs.flash.trade/flash-trade/flash-trade-protocol/technical-architecture/backup-oracle"
+      },
+      {
+        "label": "Pyth — pull oracle launches on Solana",
+        "url": "https://www.pyth.network/blog/pyth-network-pull-oracle-on-solana"
+      },
+      {
+        "label": "Solscan — 4ky4 first cited open (May 21, 2024)",
+        "url": "https://solscan.io/tx/8gHzsfuXGKLUXFS333V8i8sqeLmKbMx6aa8yFnNXBFFHZfGEAXoTqiSZKcABhuC64w5osms6HSuftEHoubPNC3g"
+      },
+      {
+        "label": "Solscan — 4ky4 first cited close (May 21, 2024)",
+        "url": "https://solscan.io/tx/2wEmd9u7vLnGZRL3Cj8DNxSSA1KYaiB47VhBi2XYWSUhWacXCJiVw1ZEYZ9ZWbTaMswy1fsgHVTxMFbgtiPDcHES"
+      },
+      {
+        "label": "Solscan — 4Zfc losing close (July 5, 2024)",
+        "url": "https://solscan.io/tx/4pxBHKWvMjpLzB38U86JtuKXA26gdEyeNEHrz9evsBQPL6FQXefFgLbH8GaYB47R4wUyhiNAx5W6i3Fjp77V8dV5"
+      }
+    ],
+    "lesson": "Pool-to-peer perpetuals sell options on their oracle's freshness: any latency between the market and the fill price is an edge that informed traders will harvest from LPs at high leverage, so an oracle migration needs a latency review and per-trader PnL monitoring.",
+    "mitigations": [
+      "Measure oracle latency against a low-latency reference before and after any oracle migration.",
+      "Charge a price-impact fee or spread based on the deviation between the fill price and a fresh reference price, scaled by size.",
+      "Delay realization of positive PnL on positions closed within seconds of opening.",
+      "Monitor per-wallet PnL, holding time and share of volume, and alert on persistent positive expectancy.",
+      "Review fee discounts and maximum leverage for their effect on toxic order flow."
+    ]
+  },
+  {
     "id": "pumpfun-insider-may-2024",
     "title": "Pump.fun insider bonding-curve exploit",
     "date": "2024-05-16",
