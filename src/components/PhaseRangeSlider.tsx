@@ -96,7 +96,7 @@ export function PhaseRangeSlider({
   }, [setFromClientX]);
 
   const onHandleDown =
-    (which: Handle) => (e: ReactPointerEvent<HTMLButtonElement>) => {
+    (which: Handle, e: ReactPointerEvent<HTMLButtonElement>) => {
       e.preventDefault();
       e.stopPropagation();
       draggingRef.current = which;
@@ -207,7 +207,7 @@ export function PhaseRangeSlider({
           role="presentation"
         >
         <div className="timeline-slider-range-fill phase-range-slider-fill" style={{ left: `${leftPct}%`, width: `${widthPct}%` }} />
-        <div className="timeline-slider-dots" aria-hidden>
+        <div className="timeline-slider-dots">
           {dots.map(({ simd, stack, sameCount }) => {
             const p = simdPhaseIndex(simd.phase);
             if (p < 0 || p >= N) return null;
@@ -263,14 +263,14 @@ export function PhaseRangeSlider({
           type="button"
           className="timeline-slider-handle timeline-slider-handle--start"
           style={{ left: `${clamp(startHandlePct, 0, 100)}%` }}
-          onPointerDown={onHandleDown("start")}
+          onPointerDown={(event) => onHandleDown("start", event)}
           aria-label={`Phase range start, ${simdPhaseLabel(SIMD_PIPELINE_PHASES[rangeStartPhase])}`}
         />
         <button
           type="button"
           className="timeline-slider-handle timeline-slider-handle--end"
           style={{ left: `${clamp(endHandlePct, 0, 100)}%` }}
-          onPointerDown={onHandleDown("end")}
+          onPointerDown={(event) => onHandleDown("end", event)}
           aria-label={`Phase range end, ${simdPhaseLabel(SIMD_PIPELINE_PHASES[rangeEndPhase])}`}
         />
         </div>

@@ -1,196 +1,130 @@
-import { useSyncExternalStore } from "react";
-import { Link, Outlet } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { ThemeToggle } from "./ThemeToggle";
 
-const WIDE_SIDEBAR_MQ = "(min-width: 901px)";
+const primary = [
+  ["/", "Timeline"],
+  ["/investigations", "Investigations"],
+  ["/trends", "Trends"],
+  ["/checklist", "Checklist"],
+];
 
-function useWideSidebar() {
-  return useSyncExternalStore(
-    (onChange) => {
-      const mq = window.matchMedia(WIDE_SIDEBAR_MQ);
-      mq.addEventListener("change", onChange);
-      return () => mq.removeEventListener("change", onChange);
-    },
-    () => window.matchMedia(WIDE_SIDEBAR_MQ).matches,
-    () => true,
-  );
-}
-
-const categories = [
-  { id: "all", label: "All categories" },
-  { id: "application", label: "Application exploits" },
-  { id: "supply-chain", label: "Supply chain" },
-  { id: "core-protocol", label: "Core protocol" },
-  { id: "network", label: "Network / infra" },
-] as const;
+const resources = [
+  ["/simds", "Security SIMDs"],
+  ["/videos", "Video resources"],
+  ["/resources", "Tools & audit reports"],
+  ["/resources#references", "References & surveys"],
+];
 
 export function Layout() {
-  const isWideSidebar = useWideSidebar();
+  const { pathname, hash } = useLocation();
+  const menu = useRef<HTMLDetailsElement>(null);
 
-  const secondaryNav = (
-    <>
-      <div className="nav-section-title">Jump to category</div>
-      <ul className="nav-list">
-        {categories.slice(1).map((c) => (
-          <li key={c.id}>
-            <Link to={`/?category=${c.id}`}>{c.label}</Link>
-          </li>
-        ))}
-      </ul>
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+    else window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname, hash]);
 
-      <div className="nav-section-title">Core references</div>
-      <ul className="nav-list">
-        <li>
-          <a
-            href="https://collinsdefipen.medium.com/history-of-solana-security-incidents-a-deep-dive-2332d17e6375"
-            target="_blank"
-            rel="noreferrer"
-          >
-            CollinsDeFiPen (Medium)
-          </a>
-        </li>
-        <li>
-          <a
-            href="https://medium.com/@manuelpz.dev/a-not-so-brief-historical-review-of-solanas-major-security-incidents-ef09867cb6bf"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Manuel Pena (Medium)
-          </a>
-        </li>
-        <li>
-          <a
-            href="https://www.helius.dev/blog/solana-hacks"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Helius incident catalog
-          </a>
-        </li>
-        <li>
-          <a
-            href="https://hacked.slowmist.io/?c=Solana"
-            target="_blank"
-            rel="noreferrer"
-          >
-            SlowMist hacked DB (Solana)
-          </a>
-        </li>
-      </ul>
+  useEffect(() => {
+    const closeOutside = (event: Event) => {
+      if (menu.current && !menu.current.contains(event.target as Node)) {
+        menu.current.open = false;
+      }
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
+    };
+  }, []);
 
-      <div className="nav-section-title">Hackathon surveys (overlap)</div>
-      <p className="brand-sub" style={{ marginTop: "0.35rem" }}>
-        Many entries recycle the same events; still useful for extra links &
-        angles.
-      </p>
-      <ul className="nav-list">
-        <li>
-          <a
-            href="https://pineanalytics.substack.com/p/the-history-of-solana-security-incidents"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Pine Analytics (Substack)
-          </a>
-        </li>
-        <li>
-          <a
-            href="https://medium.com/@i2032084/history-of-solana-security-incidents-hacks-halts-and-hard-lessons-13d3052297c9"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Abdulmalik Abdulrashid (Medium)
-          </a>
-        </li>
-        <li>
-          <a
-            href="https://medium.com/@nitin132/the-history-of-solana-security-incidents-a-comprehensive-analysis-8f217c6971e6"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Nitin132 — wide source list
-          </a>
-        </li>
-        <li>
-          <a
-            href="https://medium.com/@obemarton2004/raydium-exploit-1ecbf22cd682"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Martin Obe — Raydium deep dive
-          </a>
-        </li>
-        <li>
-          <a
-            href="https://medium.com/@samuelisaac1995/solana-security-incidents-mar-2020-apr-2025-2741069145f4"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Zackmendel — data + Flipside
-          </a>
-        </li>
-      </ul>
-    </>
-  );
+  const links = primary.map(([path, label]) => (
+    <NavLink key={path} to={path}>
+      {label}
+    </NavLink>
+  ));
 
   return (
-    <div className="app-shell">
+    <>
       <a href="#main-content" className="skip-link">
         Skip to content
       </a>
-      <aside className="sidebar">
-        <h1 className="brand">Solana Security Wiki</h1>
-        <p className="brand-sub">
-          A living timeline of documented incidents on Solana—apps, wallets,
-          libraries, and the L1 itself.
-        </p>
-
-        <div className="nav-section-title">Explore</div>
-        <ul className="nav-list">
-          <li>
-            <Link to="/">Incident Timeline &amp; search</Link>
-          </li>
-          <li>
-            <Link to="/investigations">Investigations</Link>
-          </li>
-        </ul>
-
-        <div className="nav-section-title">Articles</div>
-        <ul className="nav-list">
-          <li>
-            <Link to="/trends">Exploitation trends &amp; defender focus</Link>
-          </li>
-          <li>
-            <Link to="/checklist">Defender checklist</Link>
-          </li>
-          <li>
-            <Link to="/videos">Video resources</Link>
-          </li>
-          <li>
-            <Link to="/resources">Miscellaneous resources</Link>
-          </li>
-          <li>
-            <Link to="/simds">SIMDs (security)</Link>
-          </li>
-        </ul>
-
-        {isWideSidebar ? (
-          secondaryNav
-        ) : (
-          <details className="sidebar-details">
-            <summary className="sidebar-details-summary">
-              Categories &amp; external sources
-            </summary>
-            <div className="sidebar-details-body">{secondaryNav}</div>
-          </details>
-        )}
-      </aside>
-      <main id="main-content" className="main" tabIndex={-1}>
-        <div className="main-top-bar">
+      <header className="site-header">
+        <div className="header-inner">
+          <Link className="brand" to="/">
+            <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+              <path
+                fill="currentColor"
+                fillRule="evenodd"
+                d="M1 3 16 13 31 3V29L16 19 1 29ZM13 16a3 3 0 1 0 6 0 3 3 0 1 0-6 0"
+              />
+            </svg>
+            Solana Security Wiki
+          </Link>
+          <nav aria-label="Main">
+            <div className="primary-links">{links}</div>
+            <details
+              ref={menu}
+              className="nav-menu"
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.currentTarget.open = false;
+                  event.currentTarget.querySelector("summary")?.focus();
+                }
+              }}
+            >
+              <summary>
+                <span>Resources</span>
+                <svg
+                  width="15"
+                  height="15"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="m5 9 7 7 7-7"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    fill="none"
+                  />
+                </svg>
+                <svg
+                  className="mobile-menu"
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  aria-label="Menu"
+                  role="img"
+                >
+                  <path
+                    d="M3 6h18M3 12h18M3 18h18"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  />
+                </svg>
+              </summary>
+              <div
+                className="nav-popover"
+                onClick={() => {
+                  if (menu.current) menu.current.open = false;
+                }}
+              >
+                <div className="mobile-menu">{links}</div>
+                {resources.map(([path, label]) => (
+                  <Link key={path} to={path}>
+                    {label}
+                  </Link>
+                ))}
+              </div>
+            </details>
+          </nav>
           <ThemeToggle />
         </div>
+      </header>
+      <main id="main-content" className="main" tabIndex={-1}>
         <Outlet />
       </main>
-    </div>
+    </>
   );
 }

@@ -1,10 +1,12 @@
 import type { IncidentCategory } from "../types";
 
-const categoryLabels: Record<IncidentCategory, string> = {
+export const categoryLabels: Record<IncidentCategory, string> = {
   application: "Application",
   "supply-chain": "Supply chain",
   "core-protocol": "Core protocol",
-  network: "Network / infra",
+  network: "Network",
+  infrastructure: "Infrastructure",
+  rug_pull: "Rug pull",
 };
 
 export function categoryLabel(c: IncidentCategory): string {

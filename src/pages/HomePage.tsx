@@ -1,229 +1,234 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { TimelineRangeSlider } from "../components/TimelineRangeSlider";
+import { ActivityChart } from "../components/ActivityChart";
+import { SignalWave } from "../components/SignalWave";
 import { incidents } from "../data/incidents";
 import { filterIncidents } from "../lib/search";
 import {
   categoryLabel,
+  categoryLabels,
   formatDate,
   formatUsd,
 } from "../lib/format";
 import type { IncidentCategory } from "../types";
+import "./HomePage.css";
 
-function severityClass(s: string): string {
-  return `pill pill-severity-${s}`;
-}
+const sorted = [...incidents].sort((a, b) => b.date.localeCompare(a.date));
+const years = [...new Set(sorted.map((i) => i.date.slice(0, 4)))];
+// Align the first handle with the beginning of the first calendar year.
+const dataMin = years[years.length - 1] + "-01-01";
+const dataMax = sorted[0].date;
+const gross = incidents.reduce((sum, i) => sum + (i.estimatedLossUsd ?? 0), 0);
+const mitigated = incidents.filter((i) => i.mitigated).length;
 
 export function HomePage() {
   const [searchParams, setSearchParams] = useSearchParams();
-  const categoryParam = (searchParams.get("category") ?? "all") as
-    | IncidentCategory
-    | "all";
+  const category = (searchParams.get("category") ?? "all") as
+    IncidentCategory | "all";
   const [query, setQuery] = useState("");
-  const [year, setYear] = useState<string>("all");
+  const [year, setYear] = useState("all");
+  const [rangeStart, setRangeStart] = useState(dataMin);
+  const [rangeEnd, setRangeEnd] = useState(dataMax);
+  const search = useRef<HTMLInputElement>(null);
 
-  const years = useMemo(() => {
-    const y = new Set<string>();
-    for (const i of incidents) y.add(i.date.slice(0, 4));
-    return [...y].sort().reverse();
+  useEffect(() => {
+    const focusSearch = (event: KeyboardEvent) => {
+      if (
+        event.key !== "/" ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.altKey ||
+        event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLSelectElement
+      )
+        return;
+      event.preventDefault();
+      search.current?.focus();
+    };
+    document.addEventListener("keydown", focusSearch);
+    return () => document.removeEventListener("keydown", focusSearch);
   }, []);
 
-  const dataBounds = useMemo(() => {
-    let min = incidents[0]?.date ?? "";
-    let max = incidents[0]?.date ?? "";
-    for (const i of incidents) {
-      if (i.date < min) min = i.date;
-      if (i.date > max) max = i.date;
-    }
-    return { min, max };
-  }, []);
-
-  const [rangeStart, setRangeStart] = useState(dataBounds.min);
-  const [rangeEnd, setRangeEnd] = useState(dataBounds.max);
-
-  const onTimelineRangeChange = useCallback((start: string, end: string) => {
+  const onRangeChange = useCallback((start: string, end: string) => {
     setRangeStart(start);
     setRangeEnd(end);
   }, []);
 
-  const sorted = useMemo(
-    () => [...incidents].sort((a, b) => b.date.localeCompare(a.date)),
-    [],
+  const matches = filterIncidents(sorted, { query, category, year });
+  const filtered = matches.filter(
+    (i) => i.date >= rangeStart && i.date <= rangeEnd,
   );
-
-  const preDateFiltered = useMemo(
-    () =>
-      filterIncidents(sorted, {
-        query,
-        category: categoryParam,
-        year,
-      }),
-    [sorted, query, categoryParam, year],
-  );
-
-  const filtered = useMemo(
-    () =>
-      filterIncidents(sorted, {
-        query,
-        category: categoryParam,
-        year,
-        dateFrom: rangeStart,
-        dateTo: rangeEnd,
-      }),
-    [sorted, query, categoryParam, year, rangeStart, rangeEnd],
-  );
-
-  const stats = useMemo(() => {
-    const byCat: Record<string, number> = {};
-    for (const i of incidents) {
-      byCat[i.category] = (byCat[i.category] ?? 0) + 1;
-    }
-    const gross = incidents.reduce((acc, i) => {
-      if (i.estimatedLossUsd == null) return acc;
-      return acc + i.estimatedLossUsd;
-    }, 0);
-    const mitigated = incidents.filter((i) => i.mitigated).length;
-    return { byCat, gross, mitigated, total: incidents.length };
-  }, []);
-
-  const setCategory = (c: IncidentCategory | "all") => {
+  const setCategory = (value: string) => {
     const next = new URLSearchParams(searchParams);
-    if (c === "all") next.delete("category");
-    else next.set("category", c);
+    if (value === "all") next.delete("category");
+    else next.set("category", value);
     setSearchParams(next);
   };
 
   return (
     <>
-      <h2 className="page-title">Incident timeline</h2>
-      <p className="page-lede">
-        This site aggregates{" "}
-        <strong>{stats.total} documented events</strong> from public post-mortems,
-        audits, and community post-mortems (including overlapping Helius /
-        Superteam hackathon write-ups). Figures are approximate; always read
-        primary sources. Entries exclude common social-engineering rugs unless they
-        reflect a technical vulnerability class.
-      </p>
-      <p className="page-lede">
-        Check out <Link to="/trends">trends in Solana exploitation activity</Link>{" "}
-        and a <Link to="/checklist">defender checklist</Link> distilled from
-        every incident below.
-      </p>
+      <section className="archive-hero">
+        <SignalWave />
+        <div className="eyebrow">Solana / Security archive</div>
+        <h1>Incident timeline</h1>
+        <div className="archive-stats">
+          <span>
+            <strong>{incidents.length}</strong> Incidents
+          </span>
+          <span>
+            <strong>{formatUsd(gross)}</strong> Est. losses
+          </span>
+          <span title="Recovery, reimbursement or patch documented">
+            <strong>{mitigated}</strong> Mitigated
+          </span>
+        </div>
+      </section>
 
-      <div className="stats-grid">
-        <div className="stat-card">
-          <p className="stat-value">{stats.total}</p>
-          <p className="stat-label">Incidents</p>
-        </div>
-        <div className="stat-card">
-          <p className="stat-value">{stats.mitigated}</p>
-          <p className="stat-label">With recovery / patch notes</p>
-        </div>
-        <div className="stat-card">
-          <p className="stat-value">{formatUsd(stats.gross)}</p>
-          <p className="stat-label">Sum of listed USD estimates</p>
-        </div>
-        <div className="stat-card">
-          <p className="stat-value">{stats.byCat["application"] ?? 0}</p>
-          <p className="stat-label">Application layer</p>
-        </div>
-      </div>
+      <ActivityChart
+        incidents={matches}
+        dataMin={dataMin}
+        dataMax={dataMax}
+        rangeStart={rangeStart}
+        rangeEnd={rangeEnd}
+        onRangeChange={onRangeChange}
+      />
 
-      <div className="filters">
-        <div className="field">
-          <label htmlFor="q">Search</label>
+      <div className="archive-filters">
+        <div className="archive-search">
+          <svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6" />
+          </svg>
           <input
+            ref={search}
             id="q"
+            aria-label="Search incidents"
             type="search"
-            placeholder="wormhole, oracle, slope…"
+            placeholder="Search incidents"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoComplete="off"
           />
+          {!query && <kbd>/</kbd>}
         </div>
-        <div className="field">
-          <label htmlFor="cat">Category</label>
-          <select
-            id="cat"
-            value={categoryParam}
-            onChange={(e) =>
-              setCategory(e.target.value as IncidentCategory | "all")
-            }
-          >
-            <option value="all">All categories</option>
-            <option value="application">Application</option>
-            <option value="supply-chain">Supply chain</option>
-            <option value="core-protocol">Core protocol</option>
-            <option value="network">Network / infra</option>
-          </select>
-        </div>
-        <div className="field">
-          <label htmlFor="yr">Year</label>
-          <select
-            id="yr"
-            value={year}
-            onChange={(e) => setYear(e.target.value)}
-          >
-            <option value="all">All years</option>
-            {years.map((y) => (
-              <option key={y} value={y}>
-                {y}
-              </option>
-            ))}
-          </select>
-        </div>
+        <select
+          id="cat"
+          aria-label="Category"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        >
+          <option value="all">All categories</option>
+          {Object.entries(categoryLabels).map(([key, label]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <select
+          id="yr"
+          aria-label="Year"
+          value={year}
+          onChange={(e) => setYear(e.target.value)}
+        >
+          <option value="all">All years</option>
+          {years.map((y) => (
+            <option key={y}>{y}</option>
+          ))}
+        </select>
       </div>
 
-      <TimelineRangeSlider
-        dataMin={dataBounds.min}
-        dataMax={dataBounds.max}
-        rangeStart={rangeStart}
-        rangeEnd={rangeEnd}
-        onRangeChange={onTimelineRangeChange}
-        dotIncidents={preDateFiltered}
-      />
-
-      <p className="muted">
-        Showing <strong>{filtered.length}</strong> of {preDateFiltered.length}{" "}
-        incidents in view (of {sorted.length} total), newest first. Drag the
-        handles on the bar to narrow the date range; dots match your search /
-        category / year filters.
-      </p>
-
-      <ul className="timeline">
-        {filtered.map((inc) => (
-          <li key={inc.id}>
-            <article className="incident-card">
-              <div className="incident-meta">
-                <span className="pill">{formatDate(inc.date)}</span>
-                <span className="pill">{categoryLabel(inc.category)}</span>
-                <span className={severityClass(inc.severity)}>{inc.severity}</span>
-                {inc.estimatedLossUsd !== null && (
-                  <span className="pill">{formatUsd(inc.estimatedLossUsd)}</span>
-                )}
-                {inc.mitigated && (
-                  <span className="pill" style={{ borderColor: "var(--ok)", color: "var(--ok)" }}>
-                    mitigated / recovered
+      <div role="status">
+        {(query ||
+          category !== "all" ||
+          year !== "all" ||
+          rangeStart !== dataMin ||
+          rangeEnd !== dataMax) && (
+          <div className="filter-status">
+            {filtered.length
+              ? `Showing ${filtered.length} of ${sorted.length} incidents`
+              : "No incidents match these filters."}
+            <button
+              className="text-button"
+              onClick={() => {
+                setQuery("");
+                setYear("all");
+                setCategory("all");
+                onRangeChange(dataMin, dataMax);
+              }}
+            >
+              Clear filters
+            </button>
+          </div>
+        )}
+      </div>
+      {filtered.length > 0 && (
+        <div className="archive-list">
+          <div className="archive-row archive-heading" aria-hidden="true">
+            <span>Date</span>
+            <span>Incident</span>
+            <span className="severity-label">Severity</span>
+            <span className="loss">Est. loss</span>
+          </div>
+          <ul>
+            {filtered.map((inc) => (
+              <li key={inc.id}>
+                <Link
+                  className="archive-row"
+                  to={`/incident/${inc.id}`}
+                  title={categoryLabel(inc.category)}
+                >
+                  <time dateTime={inc.date}>{formatDate(inc.date)}</time>
+                  <span className="incident-title">{inc.title}</span>
+                  <span className={`severity severity-${inc.severity}`}>
+                    {inc.severity}
                   </span>
-                )}
-              </div>
-              <h3>
-                <Link to={`/incident/${inc.id}`}>{inc.title}</Link>
-              </h3>
-              <p className="incident-summary">{inc.summary}</p>
-            </article>
-          </li>
-        ))}
-      </ul>
-
-      {filtered.length === 0 && (
-        <p className="muted">No incidents match these filters.</p>
+                  <span
+                    className="loss"
+                    aria-label={
+                      inc.estimatedLossUsd == null
+                        ? "No loss estimate"
+                        : undefined
+                    }
+                  >
+                    {formatUsd(inc.estimatedLossUsd)}
+                  </span>
+                  <svg
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    stroke="currentColor"
+                    strokeWidth="1.7"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <path d="M4 12h16m-7-7 7 7-7 7" />
+                  </svg>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
-
       <footer className="footer-note">
-        Built for researchers and builders. If you spot a factual error or a
-        missing well-sourced incident, open an issue or PR on the project
-        repository. This is not legal or investment advice.
+        <p>
+          This archive draws on public audits, postmortems and{" "}
+          <Link to="/resources#references">community research</Link>. Estimates
+          are approximate. Check the primary sources for each incident. Social
+          engineering scams are included when they illustrate a technical
+          vulnerability.
+        </p>
+        <p>
+          Report errors or missing incidents with an issue or pull request on
+          the project repository. This is not legal or investment advice.
+        </p>
       </footer>
     </>
   );

@@ -2,6 +2,8 @@ export type IncidentCategory =
   | "application"
   | "supply-chain"
   | "core-protocol"
+  | "infrastructure"
+  | "rug_pull"
   | "network";
 
 export type Severity = "critical" | "high" | "medium" | "low" | "informational";

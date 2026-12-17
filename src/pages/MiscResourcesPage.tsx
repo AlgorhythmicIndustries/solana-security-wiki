@@ -1,8 +1,5 @@
 import { Link } from "react-router-dom";
-import {
-  publicAuditReports,
-  toolsAndTechniques,
-} from "../data/miscResources";
+import { publicAuditReports, toolsAndTechniques } from "../data/miscResources";
 
 function ResourceSection({
   id,
@@ -60,6 +57,9 @@ export function MiscResourcesPage() {
           <li>
             <a href="#audits">Public audit reports</a>
           </li>
+          <li>
+            <a href="#references">Incident references and surveys</a>
+          </li>
         </ol>
       </aside>
 
@@ -76,6 +76,100 @@ export function MiscResourcesPage() {
         lede="GitHub folders and vendor pages that publish or index audit PDFs and summaries."
         items={publicAuditReports}
       />
+      <section className="article-section" id="references">
+        <h2>Core references</h2>
+        <ul className="sources-list">
+          <li>
+            <a
+              href="https://collinsdefipen.medium.com/history-of-solana-security-incidents-a-deep-dive-2332d17e6375"
+              target="_blank"
+              rel="noreferrer"
+            >
+              CollinsDeFiPen (Medium)
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://medium.com/@manuelpz.dev/a-not-so-brief-historical-review-of-solanas-major-security-incidents-ef09867cb6bf"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Manuel Pena (Medium)
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://www.helius.dev/blog/solana-hacks"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Helius incident catalog
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://hacked.slowmist.io/?c=Solana"
+              target="_blank"
+              rel="noreferrer"
+            >
+              SlowMist hacked DB (Solana)
+            </a>
+          </li>
+        </ul>
+
+        <h2>Hackathon surveys</h2>
+        <p className="muted">
+          These surveys cover some of the same incidents and offer additional
+          sources.
+        </p>
+        <ul className="sources-list">
+          <li>
+            <a
+              href="https://pineanalytics.substack.com/p/the-history-of-solana-security-incidents"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Pine Analytics (Substack)
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://medium.com/@i2032084/history-of-solana-security-incidents-hacks-halts-and-hard-lessons-13d3052297c9"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Abdulmalik Abdulrashid (Medium)
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://medium.com/@nitin132/the-history-of-solana-security-incidents-a-comprehensive-analysis-8f217c6971e6"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Nitin132 — wide source list
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://medium.com/@obemarton2004/raydium-exploit-1ecbf22cd682"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Martin Obe — Raydium deep dive
+            </a>
+          </li>
+          <li>
+            <a
+              href="https://medium.com/@samuelisaac1995/solana-security-incidents-mar-2020-apr-2025-2741069145f4"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Zackmendel — data + Flipside
+            </a>
+          </li>
+        </ul>
+      </section>
     </article>
   );
 }

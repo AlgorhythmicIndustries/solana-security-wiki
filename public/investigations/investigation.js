@@ -21,7 +21,7 @@
     }
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) {
-      meta.setAttribute("content", theme === "dark" ? "#0c0d10" : "#f4f5f9");
+      meta.setAttribute("content", theme === "dark" ? "#0c1516" : "#f6fbfa");
     }
     syncToggle(theme);
   }
@@ -42,9 +42,67 @@
       "</span>";
   }
 
+  function setupNavigation(toggle) {
+    const sidebar = document.querySelector(".sidebar");
+    if (!sidebar) return;
+
+    const header = document.createElement("header");
+    header.className = "site-header";
+    header.innerHTML = `
+      <div class="header-inner">
+        <a class="brand" href="/">Solana Security Wiki</a>
+        <nav aria-label="Main">
+          <div class="primary-links">
+            <a href="/">Timeline</a>
+            <a href="/investigations" aria-current="page">Investigations</a>
+            <a href="/trends">Trends</a>
+            <a href="/checklist">Checklist</a>
+          </div>
+          <details class="nav-menu">
+            <summary aria-label="Menu">
+              <span>Resources ⌄</span>
+              <span class="mobile-menu summary-icon" aria-hidden="true">☰</span>
+            </summary>
+            <div class="nav-popover">
+              <div class="mobile-menu"></div>
+              <a href="/simds">Security SIMDs</a>
+              <a href="/videos">Video resources</a>
+              <a href="/resources">Tools &amp; audit reports</a>
+              <a href="/resources#references">References &amp; surveys</a>
+            </div>
+          </details>
+        </nav>
+      </div>`;
+    const menu = header.querySelector("details");
+    const mobileLinks = menu.querySelector(".nav-popover .mobile-menu");
+    for (const link of header.querySelectorAll(".primary-links a")) {
+      mobileLinks.append(link.cloneNode(true));
+    }
+    header.querySelector(".header-inner").append(toggle);
+    sidebar.replaceWith(header);
+    const closeOutside = (event) => {
+      if (!menu.contains(event.target)) menu.open = false;
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    menu.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        menu.open = false;
+        menu.querySelector("summary").focus();
+      }
+    });
+  }
+
   var btn = document.getElementById("theme-toggle");
   if (btn) {
-    syncToggle(currentTheme());
+    setupNavigation(btn);
+    let theme = "dark";
+    try {
+      if (localStorage.getItem(KEY) === "light") theme = "light";
+    } catch {
+      /* Use the default when storage is unavailable. */
+    }
+    applyTheme(theme);
     btn.addEventListener("click", function () {
       applyTheme(currentTheme() === "dark" ? "light" : "dark");
     });

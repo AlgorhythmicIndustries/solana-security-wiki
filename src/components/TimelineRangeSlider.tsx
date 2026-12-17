@@ -79,11 +79,6 @@ export function TimelineRangeSlider({
   const [viewMinT, setViewMinT] = useState(tMin);
   const [viewMaxT, setViewMaxT] = useState(tMax);
 
-  useEffect(() => {
-    setViewMinT(tMin);
-    setViewMaxT(tMax);
-  }, [tMin, tMax]);
-
   const viewRef = useRef({ min: viewMinT, max: viewMaxT });
   useEffect(() => {
     viewRef.current = { min: viewMinT, max: viewMaxT };
@@ -148,7 +143,7 @@ export function TimelineRangeSlider({
   }, [setFromClientX]);
 
   const onHandleDown =
-    (which: Handle) => (e: ReactPointerEvent<HTMLButtonElement>) => {
+    (which: Handle, e: ReactPointerEvent<HTMLButtonElement>) => {
       e.preventDefault();
       e.stopPropagation();
       draggingRef.current = which;
@@ -215,8 +210,8 @@ export function TimelineRangeSlider({
 
       const mousePct = clamp((e.clientX - rect.left) / w, 0, 1);
       const focusT = v0 + mousePct * span;
-      let nMin = focusT - mousePct * newSpan;
-      let nMax = focusT + (1 - mousePct) * newSpan;
+      const nMin = focusT - mousePct * newSpan;
+      const nMax = focusT + (1 - mousePct) * newSpan;
       const [a, b] = clampViewToData(nMin, nMax, tMin, tMax);
       setViewMinT(a);
       setViewMaxT(b);
@@ -316,7 +311,7 @@ export function TimelineRangeSlider({
             width: `${Math.max(endPctClamped - startPctClamped, 0)}%`,
           }}
         />
-        <div className="timeline-slider-dots" aria-hidden>
+        <div className="timeline-slider-dots">
           {dots.map(({ inc, stack, sameDayCount }) => {
             const basePct = timeToViewPct(isoDateToTime(inc.date));
             /** Spread same-calendar-day dots horizontally (data is day-granularity). */
@@ -325,7 +320,7 @@ export function TimelineRangeSlider({
                 ? (stack - (sameDayCount - 1) / 2) * 0.55
                 : 0;
             const pct = basePct + jitter;
-            if (pct < -8 || pct > 108) return null;
+            if (basePct < 0 || basePct > 100) return null;
             const active = inRange(inc.date);
             return (
               <div
@@ -349,7 +344,7 @@ export function TimelineRangeSlider({
                   aria-label={`${inc.title}, ${formatDate(inc.date)}`}
                 />
                 {hovered?.id === inc.id && (
-                  <div className="timeline-slider-tooltip" role="tooltip">
+                  <div className="timeline-slider-tooltip" role="tooltip" style={{transform: `translateX(-${clamp(pct,0,100)}%)`}}>
                     <span className="timeline-slider-tooltip-date">
                       {formatDate(inc.date)}
                     </span>
@@ -369,14 +364,14 @@ export function TimelineRangeSlider({
           type="button"
           className="timeline-slider-handle timeline-slider-handle--start"
           style={{ left: `${clamp(startPct, 0, 100)}%` }}
-          onPointerDown={onHandleDown("start")}
+          onPointerDown={(event) => onHandleDown("start", event)}
           aria-label={`Start of date range, ${formatDate(rangeStart)}`}
         />
         <button
           type="button"
           className="timeline-slider-handle timeline-slider-handle--end"
           style={{ left: `${clamp(endPct, 0, 100)}%` }}
-          onPointerDown={onHandleDown("end")}
+          onPointerDown={(event) => onHandleDown("end", event)}
           aria-label={`End of date range, ${formatDate(rangeEnd)}`}
         />
       </div>
