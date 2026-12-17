@@ -38,6 +38,22 @@
       pre.code { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; background: var(--bg-elevated); border: 1px solid var(--border);
                  border-radius: var(--radius); font-size: 0.8rem; line-height: 1.5; }
       pre.code code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; white-space: pre; }
+      details.section-fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.65rem;
+                                       min-height: var(--touch-min); }
+      details.section-fold > summary::-webkit-details-marker { display: none; }
+      details.section-fold > summary::before { content: ""; flex: none; width: 0.5em; height: 0.5em; margin-left: 0.15em;
+                                               border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
+                                               transform: rotate(-45deg); transition: transform 0.15s ease; }
+      details.section-fold[open] > summary::before { transform: rotate(45deg); }
+      details.section-fold > summary h2 { margin: 0; }
+      details.section-fold > summary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+      details.section-fold[open] > summary { margin-bottom: 0.5rem; }
+      .article-section { border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; margin-top: 0.6rem; }
+      .fold-toolbar { display: flex; gap: 0.5rem; margin: 1.25rem 0 0; }
+      .fold-toolbar button, .download-link { font: inherit; font-size: 0.85rem; padding: 0.4rem 0.9rem; border: 1px solid var(--border);
+                                             border-radius: 999px; background: var(--bg-elevated); color: var(--text); cursor: pointer;
+                                             display: inline-block; }
+      .fold-toolbar button:hover, .download-link:hover { border-color: var(--accent); text-decoration: none; }
     </style>
   </head>
   <body>
@@ -216,8 +232,11 @@
             · <a href="/incident/hylo-earn-pool-exploit-dec-2026">Live incident page</a>
           </p>
 
+          
+          <p class="fold-toolbar"><button type="button" data-fold="open">Expand all</button><button type="button" data-fold="close">Collapse all</button></p>
           <section class="article-section">
-            <h2>Summary</h2>
+            <details class="section-fold" open>
+              <summary><h2>Summary</h2></summary>
             <p>
               On 11 Dec 2026 a fresh wallet,
               <a href="https://solscan.io/account/7FLVBYpdyw8oXjzRSjAGKwfzumE5GjY6y9WM5xqMFoXE"><code>7FLVBYpdyw8oXjzRSjAGKwfzumE5GjY6y9WM5xqMFoXE</code></a>,
@@ -291,11 +310,13 @@
               floors) are as planned. See
               <a href="#code-guard">Code-level breakdown — attacker guard program</a>.
             </p>
+                      </details>
           </section>
 
 
           <section class="article-section">
-            <h2>Timeline</h2>
+            <details class="section-fold">
+              <summary><h2>Timeline</h2></summary>
             <p>Times are UTC ISO. X posts are pointers. Chain facts are separated from reported claims and inference.</p>
             <div class="table-scroll">
             <table class="hash-table">
@@ -339,10 +360,12 @@
               </tbody>
             </table>
             </div>
+                      </details>
           </section>
 
           <section class="article-section">
-            <h2>Impact</h2>
+            <details class="section-fold">
+              <summary><h2>Impact</h2></summary>
             <p>
               Earn Pool loss: <strong>9,863,669.983484 hyUSD</strong> burned
               from token account
@@ -366,10 +389,12 @@
               Hylo says xSOL, xBTC, xHYPE, xZEC, xONYC and hyUSD remained
               fully collateralized (reported).
             </p>
+                      </details>
           </section>
 
           <section class="article-section">
-            <h2>On-chain evidence</h2>
+            <details class="section-fold">
+              <summary><h2>On-chain evidence</h2></summary>
             <h3>Wallets and program accounts</h3>
             <div class="table-scroll">
             <table class="hash-table">
@@ -440,10 +465,12 @@
               redeemed for 42,372.991088 JitoSOL and 1,048.697674 SOL); failed
               redeem <a href="https://solscan.io/tx/3EhdErjWAVNXL6GCMLdnWB1tJYVfVhMNEAynArzkT9agbYuZve1jKgcEGNNL8QSCNqSb6YQQfYSYWgfMk1xj1vzp"><code>3Ehd…1vzp</code></a>. Full signatures are in Appendix A.
             </p>
+                      </details>
           </section>
 
           <section class="article-section">
-            <h2>Flow of funds</h2>
+            <details class="section-fold">
+              <summary><h2>Flow of funds</h2></summary>
             <h3>Funding — Ethereum to Solana</h3>
             <div class="table-scroll">
             <table class="hash-table">
@@ -490,10 +517,12 @@
               hop is not traced further here. Hylo's 12 Dec update stopped at
               the sUSDS deposit.
             </p>
+                      </details>
           </section>
 
           <section class="article-section">
-            <h2>Root cause</h2>
+            <details class="section-fold">
+              <summary><h2>Root cause</h2></summary>
             <h3>Hylo's statement (reported)</h3>
             <p>
               Hylo uses two hyloSOL exchange rates: the live stake-pool rate and
@@ -533,11 +562,13 @@
               attacker's guard program checked both accounts before the prime
               ran (<a href="#code-guard">details</a>). High confidence.
             </p>
+                      </details>
           </section>
 
 
           <section class="article-section" id="code-hylo">
-            <h2>Code-level breakdown — Hylo</h2>
+            <details class="section-fold">
+              <summary><h2>Code-level breakdown — Hylo</h2></summary>
             <p>
               Hylo's on-chain program source is not public, but Hylo publishes
               its protocol math and an off-chain mirror of every instruction
@@ -856,10 +887,12 @@ pub fn rebalance_pnl_buy_side(
               instruction set. The Earn Pool program was not redeployed (last
               deploy slot 462250276).
             </p>
+                      </details>
           </section>
 
           <section class="article-section" id="code-guard">
-            <h2>Code-level breakdown — attacker guard program</h2>
+            <details class="section-fold">
+              <summary><h2>Code-level breakdown — attacker guard program</h2></summary>
             <p>
               <a href="https://solscan.io/account/3vbBHRPS4mib1Y7DWCV5Y1mDxzSe47Vr7Cqu3snhU7Gc"><code>3vbBHRPS4mib1Y7DWCV5Y1mDxzSe47Vr7Cqu3snhU7Gc</code></a>
               was deployed by the attacker wallet at
@@ -998,11 +1031,13 @@ prime_guard:                           // pc 218–259, first tx of bundle A
               price and a $0.000001 floor, with 0.0001–0.00015 SOL Jito tips.
               These were tests of the program and of bundle submission.</li>
             </ul>
+                      </details>
           </section>
 
 
           <section class="article-section">
-            <h2>Response</h2>
+            <details class="section-fold">
+              <summary><h2>Response</h2></summary>
             <p>
               Hylo reports the emergency pause at 22:29Z, 13 minutes after the
               first attack transaction, and posted publicly at 23:05Z. It
@@ -1013,10 +1048,12 @@ prime_guard:                           // pc 218–259, first tx of bundle A
               under external audit (14 Dec) and unpaused xZEC on 15 Dec. No
               return of funds was seen on-chain at the read time.
             </p>
+                      </details>
           </section>
 
           <section class="article-section">
-            <h2>Lessons</h2>
+            <details class="section-fold">
+              <summary><h2>Lessons</h2></summary>
             <p>
               An LST's live exchange rate is a price anyone can move with a
               donation and a permissionless balance update. Pricing the same
@@ -1028,10 +1065,12 @@ prime_guard:                           // pc 218–259, first tx of bundle A
               that deploys its own program and opens stake accounts hours
               before touching a protocol is a monitorable signal.
             </p>
+                      </details>
           </section>
 
           <section class="article-section">
-            <h2>Coverage gaps</h2>
+            <details class="section-fold">
+              <summary><h2>Coverage gaps</h2></summary>
             <ul>
               <li>Hylo's on-chain program source is not public. The code path comes from Hylo's published crates (<code>hylo-quotes</code> mirrors the handlers off-chain); it is confirmed by the deployed program's events and exact loss reconciliation, not by reading the deployed source.</li>
               <li>The 2.8.0 deployment is matched by strings in the bytecode and by timing, not by a reproducible build. The on-chain IDL account was not updated.</li>
@@ -1044,10 +1083,12 @@ prime_guard:                           // pc 218–259, first tx of bundle A
               <li>The 6.859835 ETH sent to <code>0xc3c54deb…</code> on 14 Dec is not traced further.</li>
               <li>USD figures are Hylo's preliminary estimates. This entry does not convert SOL to USD.</li>
             </ul>
+                      </details>
           </section>
 
           <section class="article-section">
-            <h2>References</h2>
+            <details class="section-fold">
+              <summary><h2>References</h2></summary>
             <p class="muted">X posts are pointers. Hashes come from chain unless labeled reported.</p>
             <ul>
               <li><a href="https://x.com/hylo_so/status/2131576253475946896">Hylo — preliminary incident report (X thread, 12 Dec)</a></li>
@@ -1067,118 +1108,27 @@ prime_guard:                           // pc 218–259, first tx of bundle A
               <li><a href="https://etherscan.io/address/0x076e8513e62c7779f0d6a97b59e6ae10d418b4a3">Etherscan — 0x076e</a></li>
               <li><a href="https://etherscan.io/address/0x22280a2c4e20d3c70b934dc37f38e5359cb2e138">Etherscan — 0x2228</a></li>
             </ul>
+                      </details>
           </section>
 
-          <section class="article-section">
-            <h2>Appendix A — full hashes</h2>
-            <div class="table-scroll">
-            <table class="hash-table">
-              <thead><tr><th>Item</th><th>Signature / hash</th></tr></thead>
-              <tbody>
-                <tr><td>Prime</td><td><code>4dmEz8gnRSzfTBxCioZ7c1jwsA4jVkNqpgNGUPWJkQ2uxcpBhxTUtfmVg5a5dBg43xLJBhiLFCogD7XaeqRzzBtN</code></td></tr>
-                <tr><td>Round 1</td><td><code>2WqFMpXzFYpkFyEaimmNz9ZCEhwP5swWQWt63Zs3ftkbvud6BM8XQehZ3a6yVjTrXCD3Vhi4ipgR39QcQQmjtXsk</code></td></tr>
-                <tr><td>Round 2</td><td><code>3BCbeeAGc67uvAvqsQCAW6wcZqziV2kRMUoWWSNmTjA2jYPp2tuht1HkrH4P8d1haJtNsV23hng7qW5MY3QRnwxJ</code></td></tr>
-                <tr><td>Round 3</td><td><code>3Ed1g9PhqSkuA9w1JnQQLJNDK6EH4ehxm2bpzLnUrADKDgZy16CCWwaxy5NXDjm5BRq46edxhAk6emtR6e2bBUvh</code></td></tr>
-                <tr><td>Round 4</td><td><code>51S34kQyDsbYHUWDb3TTdxoNoymUVQRPPtHr8hSTFFR8bMqiybCJ7XXHbfrCRheqpUZcUNEEpHUzt5AMonzdzZZz</code></td></tr>
-                <tr><td>Round 5</td><td><code>3zxZ6EsWWVj9iD3QfatUCKbS4T8j2REn52iYakfLE1xdaBigFpHPMzeJfBQMUtRERgkSiXTGurhcoR5ccT4WUHDf</code></td></tr>
-                <tr><td>Round 6</td><td><code>4ZhwDX9QgmW55E7E6k79zv5Mi5qXFVG6n6bn8e9UTxnjCJeEXwR4jVE4WySsar2s7RgP5xRNff2eoMxZKpAXCcPg</code></td></tr>
-                <tr><td>Round 7</td><td><code>tsVXc2qiVUJJ51gL74fQv6pnGi9qhnpVv6twUqjTiW78bTnFoyRGLpuvoMAFTMiWpJDP8f1F3dBCqF6U8GMbtxr</code></td></tr>
-                <tr><td>Round 8</td><td><code>W8ECW4qmveCfXjksMMYWkXSBaTytFbSKrs3XnzebXxa4wibptKwq4L4KQtfQaaNuco6p9c7LFTnVt1mARvACBHS</code></td></tr>
-                <tr><td>Round 9</td><td><code>32YMqYcZ6ddCWnRkxr9Wk2258VQeioDL3XkX6vcyH1W7dx121wf7uUsA125f5gFDByFbYJ18QB2X6mR9MKGbtwRC</code></td></tr>
-                <tr><td>Round 10</td><td><code>2qYDTj1dNNsxGfh8eviXC5dbXxvzv4VJn2vnVx3k6uFxQKAPv3Emz9Pt9jkWSo99LdzZP2zhAKUvAHnG1RLNAKyt</code></td></tr>
-                <tr><td>Round 11</td><td><code>2USagfZ1PiXx6LG7auzC1vnrdYF9GtqSekVHKH5gyhEu2eSo6A57kG6SDpf92p1zUa1MQK9RB3BLXu2qhed8Ztao</code></td></tr>
-                <tr><td>USDC→SOL swap 1</td><td><code>5VkPYKzb2VnvnGZroEn2gcG5U5zYGcPrFsMbBqAsHQCK7kaHSjW6HJ4XWeq75uij9tfAeGRNzfru5xK7sJX8CHMR</code></td></tr>
-                <tr><td>USDC→SOL swap 2</td><td><code>ijwZb1CWhqLun5wiT6pYPnQHuiNd8W3n3ceH8WcL134rYozdGAzjt1VR1E11THpTNAzVnGZA1oDqu6ib5c1Rznj</code></td></tr>
-                <tr><td>USDC→SOL swap 3</td><td><code>63Lkc7DJ3NQ8Cr7F7VqtWJLfenmZy7t7CB1v2ezoRFUtVKxc18xhWVcXg2AkW3y49uqJxuzXkWZSA4bynCJyaMMn</code></td></tr>
-                <tr><td>Final redeem</td><td><code>2oLNieib7eyYipNS49xQvapfHN5DzusMCovVtZDhGwxmUKmhKCx8uEqWHf5gKusBTPDRNPAr76oZ6Qo1djUVkTaJ</code></td></tr>
-                <tr><td>Failed redeem</td><td><code>3EhdErjWAVNXL6GCMLdnWB1tJYVfVhMNEAynArzkT9agbYuZve1jKgcEGNNL8QSCNqSb6YQQfYSYWgfMk1xj1vzp</code></td></tr>
-                <tr><td>Attacker memo</td><td><code>3DEcbUPGQogaxopQGkbJxK5r3xW8dSEkDKSaJRXzLGMyKU2s4ReqrA36youFdDzGCXJXaXuxiuTxoqsTxxund5w9</code></td></tr>
-                <tr><td>Hylo bounty memo</td><td><code>RmJ5AgSZvZArboS8oSzopDXuQF3QsaLDdL4hdJwJ2zx5kJDvc2a747N4NKNLWqNz1GiyPgMGfapdMBZwEfz4T2b</code></td></tr>
-                <tr><td>Mayan order</td><td><code>4Q8YuFG241guzDtcq96V61Z959guNa68e2MKPCytjeRPQ6sC8Q9D2S7Y63ywKBbaJvEJeqBtZx6oJfzcnnxBcsWw</code></td></tr>
-                <tr><td>Relay deposit 1 (4,000.000000000 SOL)</td><td><code>2hB3rtVM8ue7xLpQjGvJQgcbkymWGS7rM9HcjWVKi5xiAGxJdpojXMZStx2ttndc77dYZoruoJv3T5ECX1JvH2VN</code></td></tr>
-                <tr><td>Relay deposit 2 (4,000.000000000 SOL)</td><td><code>2bnkbJXdSVovqQivmEQuSXLLKkXDnQd8m6XL1civ74vcmEUHiHjNAuMrPLMmGqNHvEZEsztn5M7wMrdwwjPwhxLQ</code></td></tr>
-                <tr><td>Relay deposit 3 (4,000.000000000 SOL)</td><td><code>mWynf4jCtLuvB3B3Bs8yiHgLEPj38Sy9FH4V1xLuKjayjNTU8un3bXxdLk7ZGWxVguVnPGAWWo4kUstDCnDfn68</code></td></tr>
-                <tr><td>Relay deposit 4 (4,000.000000000 SOL)</td><td><code>64wrDj5PTibPM36RqVnS3sVVBpnQXcCo6EMctcYtZgaFFWZMrhvzyujwZTyphadeLwrTgxue6JHnxo6iVb3oNEdf</code></td></tr>
-                <tr><td>Relay deposit 5 (4,000.000000000 SOL)</td><td><code>2gvcvxamhpjLjozmYmibiDtNC1mfMRGchSJZwXYxr5QmssX4zRUw87QMgkZP8ZL3DXXNzceTeA4YmSKDyWhnbC1Z</code></td></tr>
-                <tr><td>Relay deposit 6 (4,000.000000000 SOL)</td><td><code>5eAQVTQvGgfBE62tdHQ5aB1DpZkfKj31nGEqSr2XdqTzKt3NbxEtE3FNHpWhHhXoyg5EvEf7kXVo95q2X52pA48E</code></td></tr>
-                <tr><td>Relay deposit 7 (4,000.000000000 SOL)</td><td><code>47GNN9sFi5tJKGigQ9aoT1SEuksXQkUecGwUwBJE3rJKSiMCdu3LE66C2QFdaGr8X6iYvt4qRDWFki9bZmEE9L6H</code></td></tr>
-                <tr><td>Relay deposit 8 (4,000.000000000 SOL)</td><td><code>3bqUbBpkFVLD3j5dhk6KzmnUVyckaSXg7v6ZwtDZcPCgh52fRwEGorQDd4s654eEub3Pf1GefTbaz9PWpuuWWR6v</code></td></tr>
-                <tr><td>Relay deposit 9 (1,000.000000000 SOL)</td><td><code>mrTm6jJCN1paGWoYKXYmz7cmxV9NF8N2bXBvDLn3Nt6ps6jYGhpreGCMHReaq6XrMcBb7A95HrkT7YY8U41PT8w</code></td></tr>
-                <tr><td>Relay deposit 10 (2,000.000000000 SOL)</td><td><code>5uTgwhrUidxUyAs21EJTMEjKh9iVNEdnh2ToL3V9Fo5Nt6kPPVXxECjNsQbSHHtqNNGzY4aNkM1s7JX22fMVKSVT</code></td></tr>
-                <tr><td>Relay deposit 11 (4,000.000000000 SOL)</td><td><code>59ktyaEKHzMNRq78A7FZ93aXP7YsfKJQHpHCTPcr2msgMJ5FFs4R9PMZxVx2QWvMiwiC3QocyJLVqBZkwDyzRCAg</code></td></tr>
-                <tr><td>Relay deposit 12 (4,000.000000000 SOL)</td><td><code>4iv6GiAbEKpvCZKZUssLrpZ59nQ1q1xoSL42ddttbJ739xSEzBykD6GMmGLWQXg7tZm8So4Bkh2aSYteM1iSZWSM</code></td></tr>
-                <tr><td>Relay deposit 13 (4,000.000000000 SOL)</td><td><code>36zziiu7niLHgxiFs3Yeiz6o65X8oDZpv6DGzXQYhaTD9kbCoH8jVPfRsv3gPQ7GGux1KtyYFUYnNve4goX1dGCH</code></td></tr>
-                <tr><td>Relay deposit 14 (4,000.000000000 SOL)</td><td><code>27DFP3RBRRSze721m8LGQuzArP6Qf3tx6MwPKAhqz57T7zNgJ6ndh6X6EULBARC9WzKwURxTyNvTEiHddgdFVTXH</code></td></tr>
-                <tr><td>Relay deposit 15 (4,000.000000000 SOL)</td><td><code>5MuAWLFwJgi9eMMGsif4zRzKRyyNZ9CdckGRUGc2pLFo2F7yJ2hj9aEiDkmXZRh3FCp2F2rbeSP4ys48VFbDHLZV</code></td></tr>
-                <tr><td>Relay deposit 16 (1,500.000000000 SOL)</td><td><code>mLi1rH8NS8uiSzvWq1oCyUXnK34FmAe2mFxvq87DPxXJzUgC5ktkhafEVkeRXFNUmqGX2VyovbjQ3Y99copqtDr</code></td></tr>
-                <tr><td>Relay deposit 17 (1,000.000000000 SOL)</td><td><code>2zXeBTWx6XzqQfVmgHouFnKP9RwZbQzTh8uDHaWQmdaRCdhDiexRdnkf78p1S9pUF1ZLJFAu9YUeU4rnCXcbA6Dw</code></td></tr>
-                <tr><td>Relay deposit 18 (3,000.000000000 SOL)</td><td><code>2eMt6ebjdDrfF6hkqPbyWyRzLJg4Adp2ghL2ZfuSJuZN8sWvzK6AFBy1b9jjuc7NMDmjhqHikVTVpkjmkd5hXCna</code></td></tr>
-                <tr><td>Relay deposit 19 (4,000.000000000 SOL)</td><td><code>cYv7ZXiLZ6LoeiYAwHP5WjEHZVS3X4N5LehGxSFrasyvpzE3ZUEfq35WfHwMuD4HJHJyTCufyDZSfmgVgLabd5F</code></td></tr>
-                <tr><td>Relay deposit 20 (4,000.000000000 SOL)</td><td><code>5N4dPgmkU3ZUGTNPWV3sFgN4jCY1xoG9kmErVuYti1FjbJvEZXJmNVUAYoc7wguGZAK9W5JbwUFu6s6i1nR1sKo8</code></td></tr>
-                <tr><td>Relay deposit 21 (4,000.000000000 SOL)</td><td><code>61kkyrtPv9ycfH8xYhGmNsF15KpZFaGRAw7oi73srAEsKzffEfuBgHDiBpfmiUSiE7QbhcP83psrBDVzbs3xTbzG</code></td></tr>
-                <tr><td>Relay deposit 22 (4,000.000000000 SOL)</td><td><code>4KJVzUVwAfHFegKH9pxsBShzoWCwYGxhvnsCntWJ6WC4ix8MQubSFjRpnm4UPUxBTPnvQhfYQxxTPksjh8tmWx2d</code></td></tr>
-                <tr><td>Relay deposit 23 (1,500.000000000 SOL)</td><td><code>23rtNHmYgDWvfhxdGjvoxQFwSAUpuwf2JynbUWhFdSDn2mJXgUFthmdJEqrJ8APVQTFQFeQXKPWsQiJno277hQKM</code></td></tr>
-                <tr><td>Relay deposit 24 (1,500.000000000 SOL)</td><td><code>4Ma6objvRLuTMvGJvAZNBGaVKKBEBEmi21ZYU31tubik9c2JWoKNTrXmxcThSR3r5cbMzHERZM4XaswL7FtiGn7D</code></td></tr>
-                <tr><td>Relay deposit 25 (2,000.000000000 SOL)</td><td><code>3PS9CS6Z4iv74zF5Qpeozn36EWWkjxG67PiQfa5c3x53bGjf9vyCPLLh9RFEWSkdGukV9mu6rd4KffZ9WpxT1ton</code></td></tr>
-                <tr><td>Relay deposit 26 (3,333.000000000 SOL)</td><td><code>43fGvMV5LZYLG6dVQK7EtbjY4v8ruvK72Dq9MGGBKh7tE9NsaBAGAxB2A6wJUdVZKAogBYGyR8C5oVVSD6nWYw2f</code></td></tr>
-                <tr><td>Relay deposit 27 (4,000.000000000 SOL)</td><td><code>4KKTRg3prfa3sPL7pDBGeDFber7GV1MnmWyzwkdHPogkcBoEyxrH5NWDK6hkrJ5qmS3NaicDcqmVX7yKBPw4Tf1v</code></td></tr>
-                <tr><td>Relay deposit 28 (4,000.000000000 SOL)</td><td><code>3d4nQLGyDubHhaFnxGMG6ijCARtyhuHmGsyF4sUJ3nZXhZM7DK5BpjsQgG4VLp1nfoJb6WJKtRVQsGnZjupHD4du</code></td></tr>
-                <tr><td>Relay deposit 29 (1,500.000000000 SOL)</td><td><code>2gCsgJ3GHP5gcmz7HUtfWodJFMBCXrQ1ppA95ZjP7cXyKENGjSuKti9qwSyo39USUBuiFZPsPktV9vp9DRL32giR</code></td></tr>
-                <tr><td>Relay deposit 30 (2,000.000000000 SOL)</td><td><code>5jps2E6YJKapmgTGvp9xFNXsVA9Tz1CqcUBLVXz4bapfwAAa5ey2nCaYuffgtR5VwVTCECrZhGWio1AvgNQy5rJ7</code></td></tr>
-                <tr><td>Relay deposit 31 (1,500.000000000 SOL)</td><td><code>32zeqZdXz8k5kJmp1RAeR2SKPFmJTL9pgNbkYR5XNc9g1ZXEjH2b5hPNcz5kpgiPAVsM33M5oNXicL8JdJk3PbM</code></td></tr>
-                <tr><td>Relay deposit 32 (1,500.000000000 SOL)</td><td><code>44nXYbsyv1oZ8diu1pBvLhwnhevS5YqoL6qwoPrCg2gbukMMBdQSm24ScFjhZWPMNMM8asXrycX9LJDcP1YJQ1qZ</code></td></tr>
-                <tr><td>Relay deposit 33 (2,000.000000000 SOL)</td><td><code>3RFBK4iBH8sSNry8g4XcgSq85JVecC4tbCDcWcsLejRHyo8JnUFSZQ4wPRWAnqjp41hsbZA7TH8Rd1Fbp455vdjp</code></td></tr>
-                <tr><td>Relay deposit 34 (3,000.000000000 SOL)</td><td><code>Rq6XEvMm8uaWXDjBUf5fMUPjKS4Fr418NjZNiYAVRYTL2uTxmxQFPC3kLZPcNvo6deo1zadT8vxMdAAYpWedQ36</code></td></tr>
-                <tr><td>Relay deposit 35 (1,221.964299682 SOL)</td><td><code>53PUP3rzwMNWLpq536fYmgHn9hR7PQx62o9nzc4iXhQ1edgkDBUf19f9fqPcGCG8Mvh9uUvx6TYjtwtKbWuGf4ga</code></td></tr>
-                <tr><td>Relay deposit 36 (1.221959305 SOL)</td><td><code>38WsJdzb8DfJaoKCTYTJQhe3wvDc27GokTbUf2yKWw3o2rfr2CDhiJs1Y59hYmgKZjcjC5Dd1ro9qbF8gv3mLkhw</code></td></tr>
-                <tr><td>ETH fill 1 (156.859747 ETH from 0x0729e2a4…)</td><td><code>0x61cb69764195f37946fa07c543da9ffd21ef393410446949b4b9030320974bed</code></td></tr>
-                <tr><td>ETH fill 2 (156.128187 ETH from 0x0729e2a4…)</td><td><code>0x6d0fd2ce479027719c9d24419f02ed780671db1ccbfc0fb3d05d1bdd8ccc6e7a</code></td></tr>
-                <tr><td>ETH fill 3 (156.221152 ETH from 0x0729e2a4…)</td><td><code>0xf873be12519c9131b3c590d72c59df8ff79318a370a5f117cc5e8f88870c9d8e</code></td></tr>
-                <tr><td>ETH fill 4 (156.662312 ETH from 0x0729e2a4…)</td><td><code>0xee5f96cb44775bb8b606fb0290f2d335ae5dc744f74674506b718dba927a7b04</code></td></tr>
-                <tr><td>ETH fill 5 (43.888352 ETH from 0xd78d199f…)</td><td><code>0x776d8970358406487ffb27137a017b64bfea2e1ffc1b3f08a8d892543b47ccdb</code></td></tr>
-                <tr><td>ETH fill 6 (156.758916 ETH from 0x0729e2a4…)</td><td><code>0x319b6bc86abdfc7322ac2719e1d5fd8e7269afb77c70e1c9810fc7fc558779d5</code></td></tr>
-                <tr><td>ETH fill 7 (156.911906 ETH from 0x0729e2a4…)</td><td><code>0xb4a9fd8bd67184f9c8f2090042f5c45a9a33a7880660e619f7b59cacc43c64d6</code></td></tr>
-                <tr><td>ETH fill 8 (156.412676 ETH from 0x0729e2a4…)</td><td><code>0x376587bb559383306a4df922e73ac19c49b466852618815d68764ad5c5e2294c</code></td></tr>
-                <tr><td>ETH fill 9 (156.635394 ETH from 0x0729e2a4…)</td><td><code>0x02b4f2e0204636037eba6e088be2e756f60dc819da4a25da2ce088ae908d95b7</code></td></tr>
-                <tr><td>ETH fill 10 (39.243741 ETH from 0xf70da978…)</td><td><code>0x954ad7f77deff6b73295f7b0382eceaa00317e5ce14134b04e6c9f74a9bba1c2</code></td></tr>
-                <tr><td>ETH fill 11 (78.446768 ETH from 0x0729e2a4…)</td><td><code>0x000011fa187230e564c482761909ec77212a27db8bd5323853a1b06cb053434b</code></td></tr>
-                <tr><td>ETH fill 12 (156.886742 ETH from 0x0729e2a4…)</td><td><code>0x3a347639ff4deb8d84389de67a4d74635273f372bf593f1c80232b0e0698ccda</code></td></tr>
-                <tr><td>ETH fill 13 (156.120400 ETH from 0x0729e2a4…)</td><td><code>0x65487a7810480ee532cb1b5d4e277e6cac09393cbe8947b315a49f907eac6f34</code></td></tr>
-                <tr><td>ETH fill 14 (156.748860 ETH from 0x0729e2a4…)</td><td><code>0x6f83babd3aea33cd3531a5b0d5c218f8e74248c044f9e89fa4d2d44dd7001f92</code></td></tr>
-                <tr><td>ETH fill 15 (155.928430 ETH from 0x0729e2a4…)</td><td><code>0xb612429c6b3d3d692856b27786c92728b3610d07f17b275407910cf9e922e2db</code></td></tr>
-                <tr><td>ETH fill 16 (156.415470 ETH from 0x0729e2a4…)</td><td><code>0x984f1af59736b3c4cd2a7a6ea9b3a6e89f377894bf6ac4a54d7e4cef4f692c33</code></td></tr>
-                <tr><td>ETH fill 17 (58.813048 ETH from 0xf70da978…)</td><td><code>0x29f376aaea3cfb0dbc73dd100d4de95c9619356d434862c6a2190feadfc76d5a</code></td></tr>
-                <tr><td>ETH fill 18 (39.249408 ETH from 0xf70da978…)</td><td><code>0xdf73401dcbf3f0b7adc50abc5080c15cb8838f13bdffc2deb93990fd0544c1d9</code></td></tr>
-                <tr><td>ETH fill 19 (117.353502 ETH from 0x0729e2a4…)</td><td><code>0x3d3ce52a8faac21f5646973f58e7a4c1a38258c7b4f3e6d846a95a305ae75918</code></td></tr>
-                <tr><td>ETH fill 20 (154.516930 ETH from 0x0729e2a4…)</td><td><code>0x4aa24512c4bec09e44380df2e8a508e2f1b5c89fcb1208a7e82f2c9cdff0f814</code></td></tr>
-                <tr><td>ETH fill 21 (156.992316 ETH from 0x0729e2a4…)</td><td><code>0xd421a0ee295c373676e1411ae00e402229aa06dbbf1ab9faa3e80081bb2da021</code></td></tr>
-                <tr><td>ETH fill 22 (156.898026 ETH from 0x0729e2a4…)</td><td><code>0xdda73ceeab808de5e680bef194b3d86dfa9cc6716be3b245d62885f24424afdc</code></td></tr>
-                <tr><td>ETH fill 23 (156.704459 ETH from 0x0729e2a4…)</td><td><code>0x8611e6001265f252e6a4bd62580e712143625264d5708903c0aa3d7d7e1044dc</code></td></tr>
-                <tr><td>ETH fill 24 (58.158859 ETH from 0x0729e2a4…)</td><td><code>0xf6bb1678cdff9e6318f693d336b05c2661338b046bc3f32e089547f769868d28</code></td></tr>
-                <tr><td>ETH fill 25 (58.746892 ETH from 0x0729e2a4…)</td><td><code>0x3f536201f40a3cee1020b20e984c9e7cb17f3e4978bb6ac74a37bd60f31279c5</code></td></tr>
-                <tr><td>ETH fill 26 (77.535251 ETH from 0x0729e2a4…)</td><td><code>0x37c6a0228571d4693723a067a5a0ab84846a5bca9083610d202962a4c6c421f6</code></td></tr>
-                <tr><td>ETH fill 27 (130.443768 ETH from 0x0729e2a4…)</td><td><code>0xe45732ac2a9e24b084d6bd2edce27c50d91f3b3358c8c8c5b1ea4416ab872661</code></td></tr>
-                <tr><td>ETH fill 28 (156.558818 ETH from 0x0729e2a4…)</td><td><code>0xfeb37e13882810c3f2326e62e0c49b17d20a83bf155ca7e0b8247e657ca9b376</code></td></tr>
-                <tr><td>ETH fill 29 (155.306886 ETH from 0x0729e2a4…)</td><td><code>0xa302e8b28ef93f99c9292e27c1a60b0265ab08b0efc1f17f53c3a19590e235fa</code></td></tr>
-                <tr><td>ETH fill 30 (58.693209 ETH from 0x0729e2a4…)</td><td><code>0x2682c5dfbb77ae57ab449cb1ad6a6f5085a1be0850e882ef4e15ba4646200842</code></td></tr>
-                <tr><td>ETH fill 31 (77.471325 ETH from 0x0729e2a4…)</td><td><code>0xf0a928bc84e655811f0d98f2217cc8c9b7c6ce2d1eeb014e8f46a6885d6affb4</code></td></tr>
-                <tr><td>ETH fill 32 (58.727268 ETH from 0x0729e2a4…)</td><td><code>0xd16fd588c14f1c7ed561baefb9c469f95fa6f5fcc8d1930643418e12ada10274</code></td></tr>
-                <tr><td>ETH fill 33 (58.202921 ETH from 0x0729e2a4…)</td><td><code>0xc4cda7fc37d271ae85d8b1ca01e4010ca1fcc96e8e35b713e395ff3ad9219fd1</code></td></tr>
-                <tr><td>ETH fill 34 (77.412407 ETH from 0x0729e2a4…)</td><td><code>0xc1afb2a08c9644bc4c1bc05af0a9150df17fadfe4900c4f7fe4c62e434963cd7</code></td></tr>
-                <tr><td>ETH fill 35 (117.467092 ETH from 0x0729e2a4…)</td><td><code>0x2919c15554c1a73a059c10932dfce681b91a58adf27c019d0ed5aed7100de0de</code></td></tr>
-                <tr><td>ETH fill 36 (47.795424 ETH from 0xf70da978…)</td><td><code>0x02d347ba92fb9b467592ba6cbe7447f3b407a274db7f723b7fc9e3e8db8415de</code></td></tr>
-                <tr><td>ETH fill 37 (0.047916 ETH from 0x331d9a04…)</td><td><code>0xdcadfc185d37ffe4feef040d6ce318cdd3762e1503e419572476011ece07a2c1</code></td></tr>
-                <tr><td>0x1513 → 0x076e (10.000000 ETH)</td><td><code>0xc1a6fa66c426727ca74f3b83e1dbf9c0e96a409268129016f1baa059326101e7</code></td></tr>
-                <tr><td>0x1513 → 0x076e (1,000.000000 ETH)</td><td><code>0xca80c5c2026d7ac5fbe826a0a869af72489987d96fe67dbb380e2b3ac939b061</code></td></tr>
-                <tr><td>0x1513 → 0x076e (3,159.364710 ETH)</td><td><code>0xda156db115241830bb44117f8d7219bd4ef0286c2d729e6c0fbe48a3bafba238</code></td></tr>
-              </tbody>
-            </table>
-            </div>
+          <section class="article-section" id="appendix-a">
+            <details class="section-fold">
+              <summary><h2>Appendix A — full hashes</h2></summary>
+            <p>
+              All 96 full signatures and hashes cited on this page
+              (17 attack-window transactions, 2 memos,
+              37 Solana exit transactions and
+              40 Ethereum fills and forwards) with explorer
+              links.
+            </p>
+            <p><a class="download-link" href="/investigations/hylo-earn-pool-investigation-hashes.csv" download>Download CSV (96 rows)</a></p>
+                      </details>
           </section>
 
 
           <section class="article-section">
-            <h2>Appendix B — guard program disassembly</h2>
+            <details class="section-fold">
+              <summary><h2>Appendix B — guard program disassembly</h2></summary>
             <details class="fold">
               <summary>All 256 instructions (LLVM 21, annotated)</summary>
               <pre class="code"><code>  0  79 12 00 00 00 00 00 00  r2 = *(u64 *)(r1 + 0x0)              ; num_accounts
@@ -1448,6 +1398,7 @@ prime_guard:                           // pc 218–259, first tx of bundle A
 264  b7 00 00 00 03 00 01 00  r0 = 0x10003                         ; error 0x10003 (65539)
 265  95 00 00 00 00 00 00 00  exit</code></pre>
             </details>
+                      </details>
           </section>
 
 
@@ -1459,5 +1410,25 @@ prime_guard:                           // pc 218–259, first tx of bundle A
       </main>
     </div>
     <script src="/investigations/investigation.js"></script>
+    <script>
+      (function () {
+        function openTo(id) {
+          var el = id && document.getElementById(id);
+          if (!el) return;
+          var own = el.querySelector(':scope > details.section-fold');
+          if (own) own.open = true;
+          for (var d = el.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+          el.scrollIntoView();
+        }
+        document.addEventListener('click', function (e) {
+          var a = e.target.closest('a[href^="#"]');
+          if (a) { e.preventDefault(); history.pushState(null, '', a.getAttribute('href')); openTo(a.getAttribute('href').slice(1)); }
+          var b = e.target.closest('[data-fold]');
+          if (b) document.querySelectorAll('details.section-fold').forEach(function (d) { d.open = b.dataset.fold === 'open'; });
+        });
+        window.addEventListener('hashchange', function () { openTo(location.hash.slice(1)); });
+        if (location.hash) openTo(location.hash.slice(1));
+      })();
+    </script>
   </body>
 </html>
