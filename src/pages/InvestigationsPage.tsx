@@ -18,7 +18,7 @@ export function InvestigationsPage() {
         coverage gaps.
       </p>
       <p className="muted">
-        {sorted.length} investigations (Hylo Earn Pool exploit through OptiFi).
+        {sorted.length} investigations (Omnipair v1 self-liquidation exploit through OptiFi).
       </p>
       <ul className="timeline">
         {sorted.map((d) => {

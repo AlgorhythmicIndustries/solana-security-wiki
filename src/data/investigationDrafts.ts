@@ -10,6 +10,14 @@ export interface InvestigationDraft {
 /** Static HTML IR notes served from /investigations/. Not live wiki articles. */
 export const investigationDrafts: InvestigationDraft[] = [
   {
+    incidentId: "omnipair-v1-pool-exploit-dec-2026",
+    title: "Omnipair v1 self-liquidation exploit",
+    date: "2026-12-14",
+    href: "/investigations/omnipair-v1-pool-exploit-investigation.html",
+    status: "draft",
+    published: false,
+  },
+  {
     incidentId: "hylo-earn-pool-exploit-dec-2026",
     title: "Hylo Earn Pool exploit",
     date: "2026-12-11",
