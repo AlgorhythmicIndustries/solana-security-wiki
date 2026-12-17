@@ -18,7 +18,7 @@ export function InvestigationsPage() {
         coverage gaps.
       </p>
       <p className="muted">
-        {sorted.length} investigations (Loopscale Genesis Vault exploits through OptiFi).
+        {sorted.length} investigations (Hylo Earn Pool exploit through OptiFi).
       </p>
       <ul className="timeline">
         {sorted.map((d) => {
