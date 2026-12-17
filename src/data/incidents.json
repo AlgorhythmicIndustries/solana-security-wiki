@@ -1637,6 +1637,52 @@
     ]
   },
   {
+    "id": "solana-validator-key-compromise-oct-2026",
+    "title": "Solana validator key compromise (five Blockdaemon-operated validators)",
+    "date": "2026-10-26",
+    "category": "infrastructure",
+    "severity": "medium",
+    "estimatedLossUsd": 135000,
+    "lossDescription": "About 1,343 SOL-equivalent was taken from validator-operated accounts: 509.7 SOL plus 637.4 JitoSOL (valued at the 1.307 SOL per token it was sold for), from identity accounts, vote accounts and one staking wallet. The total reconciles transaction by transaction on chain. The ~$135,000 figure is Bitquery's conversion at the hour of the drain. Delegated stake was not touched; the affected validators stopped earning rewards.",
+    "summary": "On October 26–27, 2026, one party used the keys of five Solana validators operated by Blockdaemon: Solflare's validator, Blockdaemon's own, Astraeus, an unnamed validator with vote account J21SMP… and a validator Slow Ventures retired in 2024. Identity (hot) keys sent SOL and JitoSOL worth 1,188 SOL to one wallet in about three minutes. The vote accounts were then emptied and reassigned with their withdraw authorities, so all four active validators stopped voting at the end of epoch 1069. Proceeds were bridged to Ethereum and deposited into Tornado Cash.",
+    "details": "On-chain: the identity keys transferred directly to collector wallet 9LsvNg…5Qr8 between 19:04:13 and 19:07:27 UTC. Twelve Vote::Withdraw instructions were each signed by the vote account's withdraw authority at the time; identity keys only paid fees, often for another operator's account. Between 02:53 and 03:31 UTC on October 27 the old withdraw keys moved all five withdraw authorities to 6sSJnc…yWyW. On October 28 that key moved them again to five fresh keys, so the move is not an operator recovery. A third party's 1 SOL top-up of Solflare's vote account was withdrawn by the attacker 5 seconds later. 1,317 SOL left through Bridgers and Chainflip to two Ethereum wallets, which made 39 Tornado Cash deposits totaling 57.0 ETH. The same Bridgers route had been tested on October 15.",
+    "rootCause": "Compromise of legacy validator key material, including the vote-account withdraw authorities that are meant to be kept cold. Blockdaemon reports that the keys were generated in 2020–2022, and that a copy held on a former employee's corporate device was copied to outside systems during off-boarding in December 2025. In the Solana vote program, the withdraw authority's signature alone authorizes withdrawing vote-account funds and reassigning the authority.",
+    "response": "Blockdaemon retired the five vote accounts and identities, brought four replacement validators online by October 27 22:28 UTC, rotated withdraw authorities on its other mainnet validators, notified affected delegators and shared indicators with the Solana Foundation. Solflare is migrating stakers to a new validator and says it is working on compensation. No funds have been recovered on chain.",
+    "tags": [
+      "validator",
+      "key-compromise",
+      "vote-account",
+      "withdraw-authority",
+      "blockdaemon",
+      "solflare",
+      "jitosol",
+      "tornado-cash",
+      "credential-leak"
+    ],
+    "sources": [
+      {
+        "label": "Blockdaemon incident report",
+        "url": "https://www.blockdaemon.com/incident-reports/operational-impact-on-solana-validators"
+      },
+      {
+        "label": "Bitquery investigation",
+        "url": "https://bitquery.io/investigations/solflare-validator-hack"
+      },
+      {
+        "label": "Coinpaper",
+        "url": "https://coinpaper.com/38253/solana-validator-hack-exposes-five-operators-as-135-000-in-crypto-flows-into-tornado-cash"
+      }
+    ],
+    "lesson": "A vote account's withdraw authority can drain and permanently reassign the account with one signature. Legacy copies of that key on employee devices turn an old off-boarding gap into a loss of the validator itself.",
+    "mitigations": [
+      "Keep vote-account withdraw authorities offline (hardware or multisig) and never on validator hosts or employee laptops.",
+      "Rotate withdraw authorities and identities when staff who handled them leave, and inventory legacy key copies.",
+      "Alert on any Vote Withdraw or Authorize instruction and on large outflows from identity accounts.",
+      "Keep a pre-built plan for a new vote account and stake migration, because a stolen withdraw authority cannot be revoked.",
+      "Limit identity-account balances: sweep JitoSOL and tips to cold storage regularly."
+    ]
+  },
+  {
     "id": "bloom-trading-bot-drain-oct-2026",
     "title": "Bloom Trading Telegram bot drain",
     "date": "2026-10-26",
