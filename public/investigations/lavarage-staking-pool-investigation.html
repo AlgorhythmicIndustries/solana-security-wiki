@@ -1,0 +1,1022 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f4f5f9" />
+    <script>
+      (function () {
+        var k = "solana-security-wiki-theme";
+        try {
+          var t = localStorage.getItem(k);
+          if (t !== "dark" && t !== "light") {
+            t = "light";
+          }
+          document.documentElement.setAttribute("data-theme", t);
+          var m = document.querySelector('meta[name="theme-color"]');
+          if (m)
+            m.setAttribute("content", t === "dark" ? "#0c0d10" : "#f4f5f9");
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+    <meta name="description" content="AI-generated on-chain investigation of the 14 Dec 2026 Lavarage exploit: zero-margin co-signed opens drained the SOL and USDC lending vaults; funds went via THORChain to Ethereum and Tornado Cash." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/investigations/investigation.css" />
+    <title>Lavarage SOL/USDC lending pool exploit — on-chain investigation · Solana Security Wiki</title>
+  
+    <style>
+      .code-figure { margin: 1rem 0 1.25rem; }
+      .code-figure figcaption { font-size: 0.82rem; color: var(--text-muted); margin-bottom: 0.35rem; }
+      pre.code { margin: 0; padding: 0.85rem 1rem; overflow-x: auto; background: var(--bg-elevated); border: 1px solid var(--border);
+                 border-radius: var(--radius); font-size: 0.8rem; line-height: 1.5; }
+      pre.code code { background: none; padding: 0; font-size: inherit; overflow-wrap: normal; white-space: pre; }
+      details.section-fold > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 0.65rem;
+                                       min-height: var(--touch-min); }
+      details.section-fold > summary::-webkit-details-marker { display: none; }
+      details.section-fold > summary::before { content: ""; flex: none; width: 0.5em; height: 0.5em; margin-left: 0.15em;
+                                               border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
+                                               transform: rotate(-45deg); transition: transform 0.15s ease; }
+      details.section-fold[open] > summary::before { transform: rotate(45deg); }
+      details.section-fold > summary h2 { margin: 0; }
+      details.section-fold > summary:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; border-radius: 4px; }
+      details.section-fold[open] > summary { margin-bottom: 0.5rem; }
+      .article-section { border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; margin-top: 0.6rem; }
+      .fold-toolbar { display: flex; gap: 0.5rem; margin: 1.25rem 0 0; }
+      .fold-toolbar button, .download-link { font: inherit; font-size: 0.85rem; padding: 0.4rem 0.9rem; border: 1px solid var(--border);
+                                             border-radius: 999px; background: var(--bg-elevated); color: var(--text); cursor: pointer;
+                                             display: inline-block; }
+      .fold-toolbar button:hover, .download-link:hover { border-color: var(--accent); text-decoration: none; }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <a href="#main-content" class="skip-link">Skip to content</a>
+      <aside class="sidebar">
+        <h1 class="brand">Solana Security Wiki</h1>
+        <p class="brand-sub">
+          A living timeline of documented incidents on Solana—apps, wallets,
+          libraries, and the L1 itself.
+        </p>
+        <div class="nav-section-title">Explore</div>
+        <ul class="nav-list">
+          <li><a href="/">Incident Timeline &amp; search</a></li>
+          <li><a href="/investigations">Investigations</a></li>
+        </ul>
+        <div class="nav-section-title">Articles</div>
+        <ul class="nav-list">
+          <li><a href="/trends">Exploitation trends &amp; defender focus</a></li>
+          <li><a href="/checklist">Defender checklist</a></li>
+          <li><a href="/videos">Video resources</a></li>
+          <li><a href="/resources">Miscellaneous resources</a></li>
+          <li><a href="/simds">SIMDs (security)</a></li>
+        </ul>
+        <div class="sidebar-secondary-wide">
+        <div class="nav-section-title">Jump to category</div>
+        <ul class="nav-list">
+          <li><a href="/?category=application">Application exploits</a></li>
+          <li><a href="/?category=supply-chain">Supply chain</a></li>
+          <li><a href="/?category=core-protocol">Core protocol</a></li>
+          <li><a href="/?category=network">Network / infra</a></li>
+        </ul>
+
+        <div class="nav-section-title">Core references</div>
+        <ul class="nav-list">
+          <li>
+            <a href="https://collinsdefipen.medium.com/history-of-solana-security-incidents-a-deep-dive-2332d17e6375" target="_blank" rel="noreferrer">
+              CollinsDeFiPen (Medium)
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@manuelpz.dev/a-not-so-brief-historical-review-of-solanas-major-security-incidents-ef09867cb6bf" target="_blank" rel="noreferrer">
+              Manuel Pena (Medium)
+            </a>
+          </li>
+          <li>
+            <a href="https://www.helius.dev/blog/solana-hacks" target="_blank" rel="noreferrer">
+              Helius incident catalog
+            </a>
+          </li>
+          <li>
+            <a href="https://hacked.slowmist.io/?c=Solana" target="_blank" rel="noreferrer">
+              SlowMist hacked DB (Solana)
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-section-title">Hackathon surveys (overlap)</div>
+        <p class="brand-sub" style="margin-top: 0.35rem">
+          Many entries recycle the same events; still useful for extra links &amp;
+          angles.
+        </p>
+        <ul class="nav-list">
+          <li>
+            <a href="https://pineanalytics.substack.com/p/the-history-of-solana-security-incidents" target="_blank" rel="noreferrer">
+              Pine Analytics (Substack)
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@i2032084/history-of-solana-security-incidents-hacks-halts-and-hard-lessons-13d3052297c9" target="_blank" rel="noreferrer">
+              Abdulmalik Abdulrashid (Medium)
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@nitin132/the-history-of-solana-security-incidents-a-comprehensive-analysis-8f217c6971e6" target="_blank" rel="noreferrer">
+              Nitin132 — wide source list
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@obemarton2004/raydium-exploit-1ecbf22cd682" target="_blank" rel="noreferrer">
+              Martin Obe — Raydium deep dive
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@samuelisaac1995/solana-security-incidents-mar-2020-apr-2025-2741069145f4" target="_blank" rel="noreferrer">
+              Zackmendel — data + Flipside
+            </a>
+          </li>
+        </ul>
+        </div>
+        <details class="sidebar-details">
+          <summary class="sidebar-details-summary">
+            Categories &amp; external sources
+          </summary>
+          <div class="sidebar-details-body">
+        <div class="nav-section-title">Jump to category</div>
+        <ul class="nav-list">
+          <li><a href="/?category=application">Application exploits</a></li>
+          <li><a href="/?category=supply-chain">Supply chain</a></li>
+          <li><a href="/?category=core-protocol">Core protocol</a></li>
+          <li><a href="/?category=network">Network / infra</a></li>
+        </ul>
+
+        <div class="nav-section-title">Core references</div>
+        <ul class="nav-list">
+          <li>
+            <a href="https://collinsdefipen.medium.com/history-of-solana-security-incidents-a-deep-dive-2332d17e6375" target="_blank" rel="noreferrer">
+              CollinsDeFiPen (Medium)
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@manuelpz.dev/a-not-so-brief-historical-review-of-solanas-major-security-incidents-ef09867cb6bf" target="_blank" rel="noreferrer">
+              Manuel Pena (Medium)
+            </a>
+          </li>
+          <li>
+            <a href="https://www.helius.dev/blog/solana-hacks" target="_blank" rel="noreferrer">
+              Helius incident catalog
+            </a>
+          </li>
+          <li>
+            <a href="https://hacked.slowmist.io/?c=Solana" target="_blank" rel="noreferrer">
+              SlowMist hacked DB (Solana)
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-section-title">Hackathon surveys (overlap)</div>
+        <p class="brand-sub" style="margin-top: 0.35rem">
+          Many entries recycle the same events; still useful for extra links &amp;
+          angles.
+        </p>
+        <ul class="nav-list">
+          <li>
+            <a href="https://pineanalytics.substack.com/p/the-history-of-solana-security-incidents" target="_blank" rel="noreferrer">
+              Pine Analytics (Substack)
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@i2032084/history-of-solana-security-incidents-hacks-halts-and-hard-lessons-13d3052297c9" target="_blank" rel="noreferrer">
+              Abdulmalik Abdulrashid (Medium)
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@nitin132/the-history-of-solana-security-incidents-a-comprehensive-analysis-8f217c6971e6" target="_blank" rel="noreferrer">
+              Nitin132 — wide source list
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@obemarton2004/raydium-exploit-1ecbf22cd682" target="_blank" rel="noreferrer">
+              Martin Obe — Raydium deep dive
+            </a>
+          </li>
+          <li>
+            <a href="https://medium.com/@samuelisaac1995/solana-security-incidents-mar-2020-apr-2025-2741069145f4" target="_blank" rel="noreferrer">
+              Zackmendel — data + Flipside
+            </a>
+          </li>
+        </ul>
+          </div>
+        </details>
+      </aside>
+      <main id="main-content" class="main" tabindex="-1">
+        <div class="main-top-bar">
+          <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch to dark mode" title="Dark mode"></button>
+        </div>
+        <article class="article">
+          <p class="muted"><a href="/investigations">← Investigations</a></p>
+          <p class="muted">This investigation was AI generated.</p>
+          <div class="incident-meta">
+            <span class="pill">14 Dec 2026</span>
+          </div>
+          <h1>Lavarage SOL/USDC lending pool exploit</h1>
+          <p class="muted">
+            Wiki id <code>lavarage-staking-pool-exploit-dec-2026</code>
+            · <a href="/incident/lavarage-staking-pool-exploit-dec-2026">Live incident page</a>
+          </p>
+          <p class="fold-toolbar"><button type="button" data-fold="open">Expand all</button><button type="button" data-fold="close">Collapse all</button></p>
+          <section class="article-section">
+            <details class="section-fold" open>
+              <summary><h2>Summary</h2></summary>
+
+            <p>
+              On 14 Dec 2026, wallet <a href="https://solscan.io/account/Dmbku99KBVBeoHDgZtksc8Ax7JQArScrGzykPRXLgrgU"><code>Dmbku99KBVBeoHDgZtksc8Ax7JQArScrGzykPRXLgrgU</code></a> emptied the lending side of Lavarage's SOL and USDC pools ("staking pools") in 20 leveraged-open transactions between
+              <code>21:38:51Z</code> and <code>22:59:36Z</code>. Chain data read ~<code>2026-12-17T11:15:36Z</code> (Solana slot 482,585,271; Ethereum block 26,649,702). Times are UTC.
+            </p>
+            <p>
+              <strong>Mechanism (chain).</strong> Each transaction is a <code>trading_open_borrow</code> for the whole vault balance with <code>user_pays = 0</code> and
+              <code>discount_bps = 10000</code>, followed by <code>trading_open_add_collateral</code>, with no swap in between. Both are co-signed by Lavarage's
+              key <code>9EvJn4…</code>. The add-collateral payload carries u64::MAX and 10<sup>18</sup> where normal opens carry finite, varying values (most likely the price or
+              value bounds). The position was "collateralised" with a few memecoins pre-sent to the position account. The borrowed wSOL/USDC went straight to the
+              attacker. <span class="pill">Inference · medium</span> The program accepted a valuation from co-signed instruction data instead of an on-chain oracle. The post-incident build adds feed
+              checks such as "Oracle quote is stale" and "no oracle feed configured". How the attacker got <code>9EvJn4…</code> to co-sign is not established (see <a href="#gaps">Coverage gaps</a>).
+            </p>
+            <p>
+              <strong>Loss (hashed, to the unit).</strong> SOL vault <a href="https://solscan.io/account/CftCvurJTGskMURtoyEuY5U7CNNx1oUwqSNmd25oissD"><code>CftCvurJTGskMURtoyEuY5U7CNNx1oUwqSNmd25oissD</code></a>: 3,352.250129585 SOL over 13 opens, to a zero balance. USDC vault <a href="https://solscan.io/account/A557opRnDBU6U5jZveHUfFgmZTQc2X62vDknPFn1MdZe"><code>A557opRnDBU6U5jZveHUfFgmZTQc2X62vDknPFn1MdZe</code></a>:
+              72,402.662804 USDC over 7 opens. Each vault debit equals the open's <code>position_size</code> and the credit to the attacker's account exactly.
+            </p>
+            <p>
+              <strong>Money trail (hashed).</strong> The attacker sold the USDC for SOL and sent 4,561.622264762 SOL to hop wallet <a href="https://solscan.io/account/3KAr5AFUELC2eNzRdRKKAGzcvCj54WBiwPN7aNtBQpL8"><code>3KAr5AFUELC2eNzRdRKKAGzcvCj54WBiwPN7aNtBQpL8</code></a>. The hop swapped
+              4,511.700000000 + 50.000000000 SOL to ETH through <strong>THORChain</strong> (memo <code>=:e:0xAd26…</code>). The THORChain router paid
+              180.97512778 + 2.00541137 ETH to <a href="https://etherscan.io/address/0xad26371e632ec1b55ffa4a8e303e30863e887f15"><code>0xad26371e632ec1b55ffa4a8e303e30863e887f15</code></a>, which forwarded 182.98046881 ETH to <a href="https://etherscan.io/address/0xd2d5da7720c368d08c97b78199fae2488e492cd1"><code>0xd2d5da7720c368d08c97b78199fae2488e492cd1</code></a> (the address Lavarage named).
+              0xD2D5 split the ETH across three fresh wallets, which made 12 Tornado Cash deposits: 3 × 1, 8 × 10 and 1 × 100 ETH, 183 ETH in total.
+              Under 0.001 ETH remains at each address. <a href="https://solscan.io/account/Bk3W5GEaDu8uKqNkPHnoUntRRxDirt1jbzUZVhBjprvs"><code>Bk3W5GEaDu8uKqNkPHnoUntRRxDirt1jbzUZVhBjprvs</code></a>, which Lavarage listed as an attacker wallet, is a THORChain Solana vault (its own transactions carry
+              THORChain <code>MIGRATE:</code>/<code>OUT:</code> memos). Its outflows are other THORChain users' swaps, not the attacker's.
+            </p>
+            <p>
+              <strong>Funding link.</strong> The attacker wallet's first funds were a Mayan order of 0.039992 ETH from <a href="https://etherscan.io/address/0x044700fd403c34d6b8cda477e46084bd18f76cab"><code>0x044700fd403c34d6b8cda477e46084bd18f76cab</code></a>, filled with 1.007521 SOL at 21:12:28Z. That is
+              the "21:12 UTC" in Lavarage's post; the first drain followed at 21:38:51Z. The same 0x0447 address topped up the 100 ETH Tornado deposit wallet.
+            </p>
+            <p>
+              <strong>Bounty.</strong> At the read time, neither return address has received anything: <a href="https://solscan.io/account/HgAEcU7k76rBupadeTxFbJhrygdURFgUDdGGfPa2i22o"><code>HgAEcU7k76rBupadeTxFbJhrygdURFgUDdGGfPa2i22o</code></a> has no transaction after the exploit and <a href="https://etherscan.io/address/0x20f152cCE3829B9Ed148e0A78e00e2db423b40Cf"><code>0x20f152cCE3829B9Ed148e0A78e00e2db423b40Cf</code></a> has nonce 0 and no inflows.
+            </p>
+            </details>
+          </section>
+
+          <section class="article-section" id="timeline">
+            <details class="section-fold">
+              <summary><h2>Timeline</h2></summary>
+<p>Times are UTC ISO. X posts are pointers.</p><div class="table-scroll"><table class="hash-table"><thead><tr><th>Time (UTC)</th><th>Event</th><th>Label</th></tr></thead><tbody><tr><td>2026-12-09T10:36:26Z</td><td>Lavarage program redeployed (programData <a href="https://solscan.io/account/Gp7LVqNRxFrMtsia87eT4ZS97RcU3EYKjBRWsx1PCbh1"><code>Gp7LVqNRxFrMtsia87eT4ZS97RcU3EYKjBRWsx1PCbh1</code></a>)</td><td><span class="pill">Chain fact</span></td></tr><tr><td>2026-12-14T21:11:59Z</td><td><a href="https://etherscan.io/address/0x044700fd403c34d6b8cda477e46084bd18f76cab"><code>0x044700fd403c34d6b8cda477e46084bd18f76cab</code></a> sends 0.04 ETH into LI.FI → Mayan, destined for the attacker wallet (<a href="https://etherscan.io/tx/0xe1e4a34091d3ebe633fee28a9e2e1fa5cecdd1c9d5d95b9a8802c78d869e2b11"><code>0xe1e4a3…2b11</code></a>)</td><td><span class="pill">Chain fact</span></td></tr><tr><td>2026-12-14T21:12:28Z</td><td>Mayan fill: 1.007520959 SOL to <a href="https://solscan.io/account/Dmbku99KBVBeoHDgZtksc8Ax7JQArScrGzykPRXLgrgU"><code>Dmbku99KBVBeoHDgZtksc8Ax7JQArScrGzykPRXLgrgU</code></a> <a href="https://solscan.io/tx/498ukk8qhr7GsBksb5YSeGuvQo1bT5NxMSQYvnqxvpt22L2suVxpNPNt4DL81GxBpK1rz3bkbvX8s71JKLFZ2m1p"><code>498ukk…2m1p</code></a></td><td><span class="pill">Chain fact</span></td></tr><tr><td>2026-12-14T21:35:00Z</td><td>Attacker starts buying small memecoin bags (MEW, then ~15 other tokens) for collateral</td><td><span class="pill">Chain fact</span></td></tr><tr><td>2026-12-14T21:38:51Z</td><td>First drain: 355 SOL borrowed with zero margin <a href="https://solscan.io/tx/5DSLcJyAk5H2CxVkDhKkqifhKdJ7uC57E3onraRHZHY3ANay5goYBJRypzbfYf8frNmv718Lobqnp8iD4UgCv5XL"><code>5DSLcJ…v5XL</code></a></td><td><span class="pill">Chain fact</span></td></tr><tr><td>2026-12-14T21:48:06Z–21:50:30Z</td><td>11 more SOL-pool opens; SOL vault falls to 30.678448138 SOL</td><td><span class="pill">Chain fact</span></td></tr><tr><td>2026-12-14T21:52:52Z–22:08:20Z</td><td>USDC-pool opens (6)</td><td><span class="pill">Chain fact</span></td></tr><tr><td>2026-12-14T22:05:26Z</td><td>Last SOL open <a href="https://solscan.io/tx/2GRbmUNrNVk4NsdFCA97chotvUDvxnoP2iYwSoQdH141Udtucb1DLfpH6DAUWYE1ScKu2cGEVdFm9jmUmRrA49Ks"><code>2GRbmU…49Ks</code></a>: SOL vault reaches 0</td><td><span class="pill">Chain fact</span></td></tr><tr><td>2026-12-14T22:11:29Z</td><td>Attacker → hop: 4,511.762629654 SOL <a href="https://solscan.io/tx/dbaygxyPYYt5qm4sgzWnbKngh5Ar6Gb4Wkc6roiTYNEkquWVZCV2RnXLoiEJra6HXEZq7scLJ7q3r8NdjgJCuTt"><code>dbaygx…CuTt</code></a></td><td><span class="pill">Chain fact</span></td></tr><tr><td>2026-12-14T22:34:50Z</td><td>Hop → THORChain vault: 4,511.7 SOL, memo to ETH at 0xAd26 <a href="https://solscan.io/tx/F2EhKsN7Fsi83yMGv7kRUWfcJuVvnTpRvMt3VqXeM2PtFP1Jgvu89wbzfK2WRG1nvhoViFn1wDyyRcYpSzwDnTq"><code>F2EhKs…DnTq</code></a></td><td><span class="pill">Chain fact</span></td></tr><tr><td>2026-12-14T22:59:36Z</td><td>Last USDC open <a href="https://solscan.io/tx/2ngc5WcLFiGZxNZowqtz1TDAuie8QznDKfCjDPeCXwtGLhYL6DyXuwBCNgTkZXiSUjwCg6ZuTJ3QUjf6vDLDJ4pg"><code>2ngc5W…J4pg</code></a></td><td><span class="pill">Chain fact</span></td></tr><tr><td>2026-12-14T23:13:49Z</td><td>Lavarage program upgraded; later attacker opens fail</td><td><span class="pill">Chain fact</span></td></tr><tr><td>2026-12-15T01:00:11Z</td><td>THORChain router pays 180.97512778 ETH to 0xAd26 <a href="https://etherscan.io/tx/0xbd9259ac3c2c6c5de29006a920b5870c5309762b013be0a01abb4d05df4cc0d6"><code>0xbd9259…c0d6</code></a></td><td><span class="pill">Chain fact</span></td></tr><tr><td>2026-12-15T01:12:11Z</td><td>0xAd26 → 0xD2D5: 182.98046881 ETH <a href="https://etherscan.io/tx/0xe3c1108038961828a847ab9f838a494c0fcd41ccb1a8eb48550398a33c239370"><code>0xe3c110…9370</code></a></td><td><span class="pill">Chain fact</span></td></tr><tr><td>2026-12-15T03:26:59Z–03:58:23Z</td><td>12 Tornado Cash deposits, 183 ETH</td><td><span class="pill">Chain fact</span></td></tr><tr><td>2026-12-15T04:25:59Z, 04:26:07Z</td><td>Two further program upgrades</td><td><span class="pill">Chain fact</span></td></tr><tr><td>2026-12-15</td><td><a href="https://x.com/Lavaragexyz/status/2132709558993002959">Lavarage: SOL/USDC staking pools&#x27; lending portion drained at 21:12 UTC; protocol paused; SIRN investigating</a></td><td><span class="pill">Reported</span></td></tr><tr><td>2026-12-15</td><td><a href="https://x.com/Lavaragexyz/status/2132765646178131995">Lavarage: attacker addresses; bridged to Ethereum, mostly Tornado, part to CEXs; only SOL/USDC pool stakers affected</a></td><td><span class="pill">Reported</span></td></tr><tr><td>2026-12-15</td><td><a href="https://x.com/Lavaragexyz/status/2132766514315231406">Lavarage: 90/10 bounty, deadline 17 Dec 02:00 UTC</a></td><td><span class="pill">Reported</span></td></tr><tr><td>2026-12-17T11:15:36Z</td><td>Read: no funds at either bounty address</td><td><span class="pill">Chain fact</span></td></tr></tbody></table></div>
+            </details>
+          </section>
+
+          <section class="article-section" id="impact">
+            <details class="section-fold">
+              <summary><h2>Impact</h2></summary>
+<p><span class="pill">Chain fact</span> Sum of vault debits over the 20 successful attacker opens. No prices are applied.</p><div class="table-scroll"><table class="hash-table"><thead><tr><th>Asset</th><th>Vault</th><th>Opens</th><th>Drained</th><th>Vault at read</th></tr></thead><tbody><tr><td>SOL (wSOL)</td><td><a href="https://solscan.io/account/CftCvurJTGskMURtoyEuY5U7CNNx1oUwqSNmd25oissD"><code>CftCvurJTGskMURtoyEuY5U7CNNx1oUwqSNmd25oissD</code></a></td><td>13</td><td>3,352.250129585</td><td>6.928327958</td></tr><tr><td>USDC</td><td><a href="https://solscan.io/account/A557opRnDBU6U5jZveHUfFgmZTQc2X62vDknPFn1MdZe"><code>A557opRnDBU6U5jZveHUfFgmZTQc2X62vDknPFn1MdZe</code></a></td><td>7</td><td>72,402.662804</td><td>331.089489</td></tr></tbody></table></div><details class="fold"><summary>All 20 drain transactions</summary><div class="table-scroll"><table class="hash-table"><thead><tr><th>Time</th><th>Pool</th><th>Tx</th><th>Borrowed</th><th>Vault before</th><th>Vault after</th><th>Collateral (mint, raw)</th></tr></thead><tbody><tr><td>21:38:51Z</td><td>SOL</td><td><a href="https://solscan.io/tx/5DSLcJyAk5H2CxVkDhKkqifhKdJ7uC57E3onraRHZHY3ANay5goYBJRypzbfYf8frNmv718Lobqnp8iD4UgCv5XL"><code>5DSLcJ…v5XL</code></a></td><td>355.000000000</td><td>3,323.912181113</td><td>2,968.912181113</td><td><code>MEW1gQ…</code> 185,000,000</td></tr><tr><td>21:48:06Z</td><td>SOL</td><td><a href="https://solscan.io/tx/2FtTyX866fPYKZnp22P8q8pYfxWfC2kwN6A5nF7oDytCgnK6KDCRNAyKrZZ1t3KoQxyfQzDJuQpzUPXfJHzdXxw2"><code>2FtTyX…Xxw2</code></a></td><td>352.982311387</td><td>2,968.912181113</td><td>2,615.929869726</td><td><code>ED5nyy…</code> 1,774,490,751</td></tr><tr><td>21:48:20Z</td><td>SOL</td><td><a href="https://solscan.io/tx/5TKrwgUAFyfzZ7Pq27eZ15Pn8wRXQ3qddj7MULQLdybWJhpkakoWFyA3paDzSjSAfvTuFKiGQiosX4J3BHb2HugL"><code>5TKrwg…HugL</code></a></td><td>352.224099046</td><td>2,615.929869726</td><td>2,263.705770680</td><td><code>7GCihg…</code> 1,770,679,113,223</td></tr><tr><td>21:48:35Z</td><td>SOL</td><td><a href="https://solscan.io/tx/5ugVVuJzcsPCTEA2GJXxyJfnHDp2ESHBBJyVkwynUArrCfgJkQWGnbWfbzxjAT1adB984EjJo471TD7N9qUJpKn6"><code>5ugVVu…pKn6</code></a></td><td>263.995753284</td><td>2,264.455134768</td><td>2,000.459381484</td><td><code>63LfDm…</code> 132,714,305</td></tr><tr><td>21:48:49Z</td><td>SOL</td><td><a href="https://solscan.io/tx/53a2LtubcMQpTu4q9HPbH56aHmBxEfR35y7RXtVe4kgL9F5Te9QXG3usTPYvUjFt2JQY6YuGTBsujLwBj5fD5UEm"><code>53a2Lt…5UEm</code></a></td><td>263.995753284</td><td>2,001.183813284</td><td>1,737.188060000</td><td><code>KENJSU…</code> 1,327,143,053</td></tr><tr><td>21:49:02Z</td><td>SOL</td><td><a href="https://solscan.io/tx/xbJcspJZiA3V1Unqe7f1UnJmy4sRdQAXrjRCYqxcyMbwnr4t2xsMSFoZAZqTBodHbzgbTzKDmFpiKnpwLgfKKhg"><code>xbJcsp…KKhg</code></a></td><td>263.995753284</td><td>1,737.216200230</td><td>1,473.220446946</td><td><code>CzLSuj…</code> 1,327,143,053</td></tr><tr><td>21:49:16Z</td><td>SOL</td><td><a href="https://solscan.io/tx/CyUn3Tqi6V71pCfM5JRaRGqMMbMhkLm5HtYEKvaX1pmgGcMrUSGQs64WP1mJ9MhETch1ThijwHxwLJAuJd6y4fr"><code>CyUn3T…y4fr</code></a></td><td>263.995753284</td><td>1,473.407309178</td><td>1,209.411555894</td><td><code>5z3EqY…</code> 1,327,143,053,487</td></tr><tr><td>21:49:29Z</td><td>SOL</td><td><a href="https://solscan.io/tx/24Q6m5idnXbQRdMenDptTaLkJ9fiEMtm4LUW5nhryEaP4owSazPTwvBLqrAmQmw9HWozJpVSHuWLGZ3Wjk4L3g7G"><code>24Q6m5…3g7G</code></a></td><td>247.500000000</td><td>1,209.637212149</td><td>962.137212149</td><td><code>PEAQjk…</code> 1,078,321,076,878</td></tr><tr><td>21:49:43Z</td><td>SOL</td><td><a href="https://solscan.io/tx/Jhm4hi9xymUXYeLrYwt8BavUKRiuzEFvA5PuJszuoGtuiA1hsgr4LuXCTTjGiRDse6hKirNV1jesj9EQf4Zuz19"><code>Jhm4hi…uz19</code></a></td><td>247.500000000</td><td>962.404255083</td><td>714.904255083</td><td><code>Morpho…</code> 107,832,107,687</td></tr><tr><td>21:49:56Z</td><td>SOL</td><td><a href="https://solscan.io/tx/56Gev2ejpgnt3rgz76YzbwBo1VrpxydUpjLFZFK89WT2zhANjPKb59b2rmrzD73LSPun7pMeKjDNFqGEvNViAih3"><code>56Gev2…Aih3</code></a></td><td>246.348723050</td><td>715.256332031</td><td>468.907608981</td><td><code>ukHH6c…</code> 1,238,428,999</td></tr><tr><td>21:50:17Z</td><td>SOL</td><td><a href="https://solscan.io/tx/5iHBXScXFCBsqjCBAwLucpzCWXMZirSh8wwcZvfaiCo8AgPyA8WP2rpT6qHtjUTb9gGk7XRJuKVhcSSQw9gvVbrJ"><code>5iHBXS…VbrJ</code></a></td><td>240.398603170</td><td>493.827051308</td><td>253.428448138</td><td><code>61V8vB…</code> 1,208,516,926</td></tr><tr><td>21:50:30Z</td><td>SOL</td><td><a href="https://solscan.io/tx/28yM5Fdp8sDZdkL3Waaadf6QmbxvkxSjLUuFCYvQGfnjQAsHYH8ePFTC1f5v5VM3hPKzVUZRYSXwASo99aPuTBiB"><code>28yM5F…TBiB</code></a></td><td>222.750000000</td><td>253.428448138</td><td>30.678448138</td><td><code>Ce2gx9…</code> 1,119,794,964</td></tr><tr><td>21:52:52Z</td><td>USDC</td><td><a href="https://solscan.io/tx/axEt7fBW9NYxm9kFdhGmXJVSwbtG2wmrmB5enjQ6rtChEN1wPC7PvucFmxeQRXeF9xZnSqNe19ZrMjMBTkqSENq"><code>axEt7f…SENq</code></a></td><td>14,808.435851</td><td>65,023.128385</td><td>50,214.692534</td><td><code>63LfDm…</code> 128,648,544</td></tr><tr><td>21:54:11Z</td><td>USDC</td><td><a href="https://solscan.io/tx/4ToH94j1uJ7jUyS911TgV7MvnXqP3LwCqPV67d9TL3gfGA1cJikVH73C6RkLdLHUuwm99CwSYHE9MhJjBhXusFdN"><code>4ToH94…sFdN</code></a></td><td>19,800.000000</td><td>50,216.238390</td><td>30,416.238390</td><td><code>Morpho…</code> 149,077,798,716</td></tr><tr><td>21:54:23Z</td><td>USDC</td><td><a href="https://solscan.io/tx/4SsvrGhsCpUBXkriuXCKq9xeNtFmtM9hbrj2gvTBh8nXmUVzQm4nM1HT1HXaZBGp2hq8WTq2tLGtj8iK3r84sbjT"><code>4SsvrG…sbjT</code></a></td><td>14,850.000000</td><td>30,416.238390</td><td>15,566.238390</td><td><code>SLXdx4…</code> 1,118,083,490</td></tr><tr><td>22:03:25Z</td><td>USDC</td><td><a href="https://solscan.io/tx/3u1B6rzix5GTsnnqxg9dhc3QEXvQmWtyJKAKL21yZBpF7tGQyk5EBfuWUV6usUrgk5xUNjU7agRFYpaDnd5aGe2n"><code>3u1B6r…Ge2n</code></a></td><td>14,808.435851</td><td>17,502.295115</td><td>2,693.859264</td><td><code>5z3EqY…</code> 1,337,944,860,143</td></tr><tr><td>22:03:42Z</td><td>USDC</td><td><a href="https://solscan.io/tx/CUaTiBWiyAHxTmJQzQVHMeJYuES9kGfNFrzb85krmVpv18hbikR7wLv9E4uypC9Lg87rm2U75fYxbWYKRu5bqKg"><code>CUaTiB…bqKg</code></a></td><td>2,693.859264</td><td>2,693.859264</td><td>0.000000</td><td><code>KENJSU…</code> 243,390,672</td></tr><tr><td>22:05:26Z</td><td>SOL</td><td><a href="https://solscan.io/tx/2GRbmUNrNVk4NsdFCA97chotvUDvxnoP2iYwSoQdH141Udtucb1DLfpH6DAUWYE1ScKu2cGEVdFm9jmUmRrA49Ks"><code>2GRbmU…49Ks</code></a></td><td>31.563379796</td><td>31.563379796</td><td>0.000000000</td><td><code>H74CYm…</code> 165,031,182</td></tr><tr><td>22:08:20Z</td><td>USDC</td><td><a href="https://solscan.io/tx/2W5ZzGfJ6V175ghbZHQZJJSp6C1uAvjTaDFy9jexKZc7QiVbaLhVLj4G9j8a13sNAUxCc8ExVBJd82w8Wj7BQ2T6"><code>2W5ZzG…Q2T6</code></a></td><td>2,700.626330</td><td>2,714.197317</td><td>13.570987</td><td><code>KENJSU…</code> 244,002,077</td></tr><tr><td>22:59:36Z</td><td>USDC</td><td><a href="https://solscan.io/tx/2ngc5WcLFiGZxNZowqtz1TDAuie8QznDKfCjDPeCXwtGLhYL6DyXuwBCNgTkZXiSUjwCg6ZuTJ3QUjf6vDLDJ4pg"><code>2ngc5W…J4pg</code></a></td><td>2,741.305508</td><td>2,768.995463</td><td>27.689955</td><td><code>PEPEqn…</code> 2,575,845</td></tr></tbody></table></div></details><p><span class="pill">Chain fact</span> Vault balances between opens rise slightly a few times (e.g. 2,263.705770680 → 2,264.455134768 SOL), from unrelated deposits or repayments. The drained figure is the sum of debits, not the start-minus-end difference. <span class="pill">Reported</span> Lavarage: only SOL/USDC staking-pool stakers are affected. It has not published a USD figure that was checked here.</p>
+            </details>
+          </section>
+
+          <section class="article-section" id="evidence">
+            <details class="section-fold">
+              <summary><h2>On-chain evidence</h2></summary>
+<h3>Wallets and programs</h3><div class="table-scroll"><table class="hash-table"><thead><tr><th>Role</th><th>Address</th><th>Label</th></tr></thead><tbody><tr><td>Attacker (Solana; signer of all opens)</td><td><a href="https://solscan.io/account/Dmbku99KBVBeoHDgZtksc8Ax7JQArScrGzykPRXLgrgU"><code>Dmbku99KBVBeoHDgZtksc8Ax7JQArScrGzykPRXLgrgU</code></a></td><td><span class="pill">Chain fact</span></td></tr><tr><td>Hop wallet (attacker → THORChain)</td><td><a href="https://solscan.io/account/3KAr5AFUELC2eNzRdRKKAGzcvCj54WBiwPN7aNtBQpL8"><code>3KAr5AFUELC2eNzRdRKKAGzcvCj54WBiwPN7aNtBQpL8</code></a></td><td><span class="pill">Chain fact</span></td></tr><tr><td>Lavarage co-signer on every open and liquidation</td><td><a href="https://solscan.io/account/9EvJn4BxgPrYYTD1ixeft22EMrw5Htt43qLv27jro5fJ"><code>9EvJn4BxgPrYYTD1ixeft22EMrw5Htt43qLv27jro5fJ</code></a></td><td><span class="pill">Chain fact</span></td></tr><tr><td>Lavarage program</td><td><a href="https://solscan.io/account/1avaAUcjccXCjSZzwUvB2gS3DzkkieV2Mw8CjdN65uu"><code>1avaAUcjccXCjSZzwUvB2gS3DzkkieV2Mw8CjdN65uu</code></a></td><td><span class="pill">Chain fact</span></td></tr><tr><td>SOL pool node wallet / vault</td><td><a href="https://solscan.io/account/56RRjFaSEMVop9Mt8uEqWjNAqU4qt1XJYWCMiQbCVG2A"><code>56RRjFaSEMVop9Mt8uEqWjNAqU4qt1XJYWCMiQbCVG2A</code></a> / <a href="https://solscan.io/account/CftCvurJTGskMURtoyEuY5U7CNNx1oUwqSNmd25oissD"><code>CftCvurJTGskMURtoyEuY5U7CNNx1oUwqSNmd25oissD</code></a></td><td><span class="pill">Chain fact</span></td></tr><tr><td>USDC pool node wallet / vault</td><td><a href="https://solscan.io/account/9m3wEeK3v5yyqDGMnDiDRR3FjCwZjRVB4n92pieGtTbP"><code>9m3wEeK3v5yyqDGMnDiDRR3FjCwZjRVB4n92pieGtTbP</code></a> / <a href="https://solscan.io/account/A557opRnDBU6U5jZveHUfFgmZTQc2X62vDknPFn1MdZe"><code>A557opRnDBU6U5jZveHUfFgmZTQc2X62vDknPFn1MdZe</code></a></td><td><span class="pill">Chain fact</span></td></tr><tr><td>THORChain Solana vault (listed by Lavarage as attacker)</td><td><a href="https://solscan.io/account/Bk3W5GEaDu8uKqNkPHnoUntRRxDirt1jbzUZVhBjprvs"><code>Bk3W5GEaDu8uKqNkPHnoUntRRxDirt1jbzUZVhBjprvs</code></a></td><td><span class="pill">Chain fact</span> <span class="pill">Inference · high</span></td></tr><tr><td>THORChain router (Ethereum)</td><td><a href="https://etherscan.io/address/0xd37bbe5744d730a1d98d8dc97c42f0ca46ad7146"><code>0xd37bbe5744d730a1d98d8dc97c42f0ca46ad7146</code></a></td><td><span class="pill">Chain fact</span></td></tr><tr><td>THORChain recipient</td><td><a href="https://etherscan.io/address/0xad26371e632ec1b55ffa4a8e303e30863e887f15"><code>0xad26371e632ec1b55ffa4a8e303e30863e887f15</code></a></td><td><span class="pill">Chain fact</span></td></tr><tr><td>Named by Lavarage; 182.98 ETH in</td><td><a href="https://etherscan.io/address/0xd2d5da7720c368d08c97b78199fae2488e492cd1"><code>0xd2d5da7720c368d08c97b78199fae2488e492cd1</code></a></td><td><span class="pill">Chain fact</span></td></tr><tr><td>Funding EVM address (Mayan, Tornado top-up)</td><td><a href="https://etherscan.io/address/0x044700fd403c34d6b8cda477e46084bd18f76cab"><code>0x044700fd403c34d6b8cda477e46084bd18f76cab</code></a></td><td><span class="pill">Chain fact</span></td></tr><tr><td>Tornado deposit wallets</td><td><a href="https://etherscan.io/address/0x6c6351b7579e7612f610c2b30e0cb59f6b741c09"><code>0x6c6351b7579e7612f610c2b30e0cb59f6b741c09</code></a>, <a href="https://etherscan.io/address/0x39668317c0c13796a36ad1b780e67d74d59e0260"><code>0x39668317c0c13796a36ad1b780e67d74d59e0260</code></a>, <a href="https://etherscan.io/address/0xe4c2355473a4c3c7bfc3faaa7ac9aada60fe965f"><code>0xe4c2355473a4c3c7bfc3faaa7ac9aada60fe965f</code></a></td><td><span class="pill">Chain fact</span></td></tr></tbody></table></div><h3>Lavarage activity of the attacker</h3><p><span class="pill">Chain fact</span> 44 attacker-wallet signatures touch Lavarage: 28 open attempts (20 succeeded, 8 failed) and 16 <code>lp_liquidate</code> transactions signed by Lavarage keys (including <a href="https://solscan.io/account/9EvJn4BxgPrYYTD1ixeft22EMrw5Htt43qLv27jro5fJ"><code>9EvJn4BxgPrYYTD1ixeft22EMrw5Htt43qLv27jro5fJ</code></a>). Each liquidation followed one of the attacker's fresh positions within seconds and left the junk collateral to the pool. The failures: one at 21:55:14Z (custom error 0 in a system transfer), several "insufficient funds" because the vaults were empty, and, after the 23:13:49Z upgrade, <code>ConstraintAddress</code> on <code>node_wallet</code> and <code>InstructionFallbackNotFound</code>.</p><details class="fold"><summary>All 28 open attempts</summary><div class="table-scroll"><table class="hash-table"><thead><tr><th>Time</th><th>Tx</th><th>Pool</th><th>Collateral mint</th><th>position_size</th><th>Status</th></tr></thead><tbody><tr><td>21:38:51Z</td><td><a href="https://solscan.io/tx/5DSLcJyAk5H2CxVkDhKkqifhKdJ7uC57E3onraRHZHY3ANay5goYBJRypzbfYf8frNmv718Lobqnp8iD4UgCv5XL"><code>5DSLcJ…v5XL</code></a></td><td>SOL</td><td><code>MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5</code></td><td>355,000,000,000</td><td>ok</td></tr><tr><td>21:48:06Z</td><td><a href="https://solscan.io/tx/2FtTyX866fPYKZnp22P8q8pYfxWfC2kwN6A5nF7oDytCgnK6KDCRNAyKrZZ1t3KoQxyfQzDJuQpzUPXfJHzdXxw2"><code>2FtTyX…Xxw2</code></a></td><td>SOL</td><td><code>ED5nyyWEzpPPiWimP8vYm7sD7TD3LAt3Q3gRTWHzPJBY</code></td><td>352,982,311,387</td><td>ok</td></tr><tr><td>21:48:20Z</td><td><a href="https://solscan.io/tx/5TKrwgUAFyfzZ7Pq27eZ15Pn8wRXQ3qddj7MULQLdybWJhpkakoWFyA3paDzSjSAfvTuFKiGQiosX4J3BHb2HugL"><code>5TKrwg…HugL</code></a></td><td>SOL</td><td><code>7GCihgDB8fe6KNjn2MYtkzZcRjQy3t9GHdC8uHYmW2hr</code></td><td>352,224,099,046</td><td>ok</td></tr><tr><td>21:48:35Z</td><td><a href="https://solscan.io/tx/5ugVVuJzcsPCTEA2GJXxyJfnHDp2ESHBBJyVkwynUArrCfgJkQWGnbWfbzxjAT1adB984EjJo471TD7N9qUJpKn6"><code>5ugVVu…pKn6</code></a></td><td>SOL</td><td><code>63LfDmNb3MQ8mw9MtZ2To9bEA2M71kZUUGq5tiJxcqj9</code></td><td>263,995,753,284</td><td>ok</td></tr><tr><td>21:48:49Z</td><td><a href="https://solscan.io/tx/53a2LtubcMQpTu4q9HPbH56aHmBxEfR35y7RXtVe4kgL9F5Te9QXG3usTPYvUjFt2JQY6YuGTBsujLwBj5fD5UEm"><code>53a2Lt…5UEm</code></a></td><td>SOL</td><td><code>KENJSUYLASHUMfHyy5o4Hp2FdNqZg1AsUPhfH2kYvEP</code></td><td>263,995,753,284</td><td>ok</td></tr><tr><td>21:49:02Z</td><td><a href="https://solscan.io/tx/xbJcspJZiA3V1Unqe7f1UnJmy4sRdQAXrjRCYqxcyMbwnr4t2xsMSFoZAZqTBodHbzgbTzKDmFpiKnpwLgfKKhg"><code>xbJcsp…KKhg</code></a></td><td>SOL</td><td><code>CzLSujWBLFsSjncfkh59rUFqvafWcY5tzedWJSuypump</code></td><td>263,995,753,284</td><td>ok</td></tr><tr><td>21:49:16Z</td><td><a href="https://solscan.io/tx/CyUn3Tqi6V71pCfM5JRaRGqMMbMhkLm5HtYEKvaX1pmgGcMrUSGQs64WP1mJ9MhETch1ThijwHxwLJAuJd6y4fr"><code>CyUn3T…y4fr</code></a></td><td>SOL</td><td><code>5z3EqYQo9HiCEs3R84RCDMu2n7anpDMxRhdK8PSWmrRC</code></td><td>263,995,753,284</td><td>ok</td></tr><tr><td>21:49:29Z</td><td><a href="https://solscan.io/tx/24Q6m5idnXbQRdMenDptTaLkJ9fiEMtm4LUW5nhryEaP4owSazPTwvBLqrAmQmw9HWozJpVSHuWLGZ3Wjk4L3g7G"><code>24Q6m5…3g7G</code></a></td><td>SOL</td><td><code>PEAQjk7SRS6rXHVFFmpRr7zrC4g5ZuEebpwTxvaLr3b</code></td><td>247,500,000,000</td><td>ok</td></tr><tr><td>21:49:43Z</td><td><a href="https://solscan.io/tx/Jhm4hi9xymUXYeLrYwt8BavUKRiuzEFvA5PuJszuoGtuiA1hsgr4LuXCTTjGiRDse6hKirNV1jesj9EQf4Zuz19"><code>Jhm4hi…uz19</code></a></td><td>SOL</td><td><code>Morpho2VPeTr2E1Jx6monxCzF7mqwUnjz74RdwLXYyP</code></td><td>247,500,000,000</td><td>ok</td></tr><tr><td>21:49:56Z</td><td><a href="https://solscan.io/tx/56Gev2ejpgnt3rgz76YzbwBo1VrpxydUpjLFZFK89WT2zhANjPKb59b2rmrzD73LSPun7pMeKjDNFqGEvNViAih3"><code>56Gev2…Aih3</code></a></td><td>SOL</td><td><code>ukHH6c7mMyiWCf1b9pnWe25TSpkDDt3H5pQZgZ74J82</code></td><td>246,348,723,050</td><td>ok</td></tr><tr><td>21:50:17Z</td><td><a href="https://solscan.io/tx/5iHBXScXFCBsqjCBAwLucpzCWXMZirSh8wwcZvfaiCo8AgPyA8WP2rpT6qHtjUTb9gGk7XRJuKVhcSSQw9gvVbrJ"><code>5iHBXS…VbrJ</code></a></td><td>SOL</td><td><code>61V8vBaqAGMpgDQi4JcAwo1dmBGHsyhzodcPqnEVpump</code></td><td>240,398,603,170</td><td>ok</td></tr><tr><td>21:50:30Z</td><td><a href="https://solscan.io/tx/28yM5Fdp8sDZdkL3Waaadf6QmbxvkxSjLUuFCYvQGfnjQAsHYH8ePFTC1f5v5VM3hPKzVUZRYSXwASo99aPuTBiB"><code>28yM5F…TBiB</code></a></td><td>SOL</td><td><code>Ce2gx9KGXJ6C9Mp5b5x1sn9Mg87JwEbrQby4Zqo3pump</code></td><td>222,750,000,000</td><td>ok</td></tr><tr><td>21:52:52Z</td><td><a href="https://solscan.io/tx/axEt7fBW9NYxm9kFdhGmXJVSwbtG2wmrmB5enjQ6rtChEN1wPC7PvucFmxeQRXeF9xZnSqNe19ZrMjMBTkqSENq"><code>axEt7f…SENq</code></a></td><td>USDC</td><td><code>63LfDmNb3MQ8mw9MtZ2To9bEA2M71kZUUGq5tiJxcqj9</code></td><td>14,808,435,851</td><td>ok</td></tr><tr><td>21:54:11Z</td><td><a href="https://solscan.io/tx/4ToH94j1uJ7jUyS911TgV7MvnXqP3LwCqPV67d9TL3gfGA1cJikVH73C6RkLdLHUuwm99CwSYHE9MhJjBhXusFdN"><code>4ToH94…sFdN</code></a></td><td>USDC</td><td><code>Morpho2VPeTr2E1Jx6monxCzF7mqwUnjz74RdwLXYyP</code></td><td>19,800,000,000</td><td>ok</td></tr><tr><td>21:54:23Z</td><td><a href="https://solscan.io/tx/4SsvrGhsCpUBXkriuXCKq9xeNtFmtM9hbrj2gvTBh8nXmUVzQm4nM1HT1HXaZBGp2hq8WTq2tLGtj8iK3r84sbjT"><code>4SsvrG…sbjT</code></a></td><td>USDC</td><td><code>SLXdx4BUt2v9uJQNzWqSfzTJ9UKLUDsvxHFMEEdrfgq</code></td><td>14,850,000,000</td><td>ok</td></tr><tr><td>21:55:14Z</td><td><a href="https://solscan.io/tx/3kKtfcMGStzeYCKkVdQrgpCw5MsmS1fRRE4i4fFEQpZVnutVLbjvYmYQRkQk1k65nWAntZVxj64P92JBNCRUjPG5"><code>3kKtfc…jPG5</code></a></td><td>USDC</td><td><code>63LfDmNb3MQ8mw9MtZ2To9bEA2M71kZUUGq5tiJxcqj9</code></td><td>14,808,435,851</td><td>failed</td></tr><tr><td>22:03:25Z</td><td><a href="https://solscan.io/tx/3u1B6rzix5GTsnnqxg9dhc3QEXvQmWtyJKAKL21yZBpF7tGQyk5EBfuWUV6usUrgk5xUNjU7agRFYpaDnd5aGe2n"><code>3u1B6r…Ge2n</code></a></td><td>USDC</td><td><code>5z3EqYQo9HiCEs3R84RCDMu2n7anpDMxRhdK8PSWmrRC</code></td><td>14,808,435,851</td><td>ok</td></tr><tr><td>22:03:42Z</td><td><a href="https://solscan.io/tx/CUaTiBWiyAHxTmJQzQVHMeJYuES9kGfNFrzb85krmVpv18hbikR7wLv9E4uypC9Lg87rm2U75fYxbWYKRu5bqKg"><code>CUaTiB…bqKg</code></a></td><td>USDC</td><td><code>KENJSUYLASHUMfHyy5o4Hp2FdNqZg1AsUPhfH2kYvEP</code></td><td>2,693,859,264</td><td>ok</td></tr><tr><td>22:05:26Z</td><td><a href="https://solscan.io/tx/2GRbmUNrNVk4NsdFCA97chotvUDvxnoP2iYwSoQdH141Udtucb1DLfpH6DAUWYE1ScKu2cGEVdFm9jmUmRrA49Ks"><code>2GRbmU…49Ks</code></a></td><td>SOL</td><td><code>H74CYmXgMkYHYuSRsZt6RJb4NYp2u72Vw8BS5huApump</code></td><td>31,563,379,796</td><td>ok</td></tr><tr><td>22:05:42Z</td><td><a href="https://solscan.io/tx/23L26UTnkcgR38kfhybuQwZ7aCdyaBRCcFDpQEkBUUMmeG9dfpFonK19EJEhtAFQGJ244rQK4hqm7iSfEqHLWvFi"><code>23L26U…WvFi</code></a></td><td>SOL</td><td><code>7ymF66Z6VhgNiwadtVhjTtT6U7iQRpSxeiRrhfufhigh</code></td><td>31,560,000,000</td><td>failed</td></tr><tr><td>22:07:56Z</td><td><a href="https://solscan.io/tx/4rEwrhV2iQVcodoVSqXKPg8QCUC4mroWHrvnqhXmiwToPQbN9hUGRbog3Uyj2czmfo2i1vFYtGuaN8ou17v1A1Y1"><code>4rEwrh…A1Y1</code></a></td><td>USDC</td><td><code>5z3EqYQo9HiCEs3R84RCDMu2n7anpDMxRhdK8PSWmrRC</code></td><td>2,700,626,330</td><td>failed</td></tr><tr><td>22:08:20Z</td><td><a href="https://solscan.io/tx/2W5ZzGfJ6V175ghbZHQZJJSp6C1uAvjTaDFy9jexKZc7QiVbaLhVLj4G9j8a13sNAUxCc8ExVBJd82w8Wj7BQ2T6"><code>2W5ZzG…Q2T6</code></a></td><td>USDC</td><td><code>KENJSUYLASHUMfHyy5o4Hp2FdNqZg1AsUPhfH2kYvEP</code></td><td>2,700,626,330</td><td>ok</td></tr><tr><td>22:59:36Z</td><td><a href="https://solscan.io/tx/2ngc5WcLFiGZxNZowqtz1TDAuie8QznDKfCjDPeCXwtGLhYL6DyXuwBCNgTkZXiSUjwCg6ZuTJ3QUjf6vDLDJ4pg"><code>2ngc5W…J4pg</code></a></td><td>USDC</td><td><code>PEPEqnuuCDbBC89p1u9vpnP1KQ2oj1xTcQBsjt9X55m</code></td><td>2,741,305,508</td><td>ok</td></tr><tr><td>23:05:25Z</td><td><a href="https://solscan.io/tx/34mmBSna7PFVSf4UzKXWgiSnnQjfS6XWdJcpfMQwKsmpJR2oeo7CBTAqc4XLGpGjepBBofqoFd1Rbd5HwjMK2PMY"><code>34mmBS…2PMY</code></a></td><td>USDC</td><td><code>MEW1gQWJ3nEXg2qgERiKu7FAFj79PHvQVREQUzScPP5</code></td><td>119,180,018</td><td>failed</td></tr><tr><td>23:05:35Z</td><td><a href="https://solscan.io/tx/4KFPVKS6kdvFi84FwypVuZRiaLdV8Z7c4j7Ndv73UxmFvEgQqKGAnv9qrJ9jCpkJuP72W82rfETH21211QbgD2oo"><code>4KFPVK…D2oo</code></a></td><td>USDC</td><td><code>H74CYmXgMkYHYuSRsZt6RJb4NYp2u72Vw8BS5huApump</code></td><td>119,180,018</td><td>failed</td></tr><tr><td>23:09:43Z</td><td><a href="https://solscan.io/tx/5aMpuSfLmnQt12GDRYhr4BYsRqYWitD2hQ2M2Qw3hdca5YcDjPgEDZUQXY7uf7CfuQBiNujPdMnPFR6AYsny8Djc"><code>5aMpuS…8Djc</code></a></td><td>USDC</td><td><code>METAwkXcqyXKy1AtsSgJ8JiUHwGCafnZL38n3vYmeta</code></td><td>119,180,018</td><td>failed</td></tr><tr><td>23:19:17Z</td><td><a href="https://solscan.io/tx/hRWL79M4ZhQJME36K8qp2BjQLYzWTf3WtDogDHGbBt1GQsEGF2rLcJJKTG6y1zNDYNrgfwiP6VEpMLxLNZMJXEt"><code>hRWL79…JXEt</code></a></td><td>USDC</td><td><code>PEAQjk7SRS6rXHVFFmpRr7zrC4g5ZuEebpwTxvaLr3b</code></td><td>31,668,447</td><td>failed</td></tr><tr><td>23:19:52Z</td><td><a href="https://solscan.io/tx/3J4w2FD526JJ25bD9JjhZr4rSR4PPD28Du4saVUSjxCSMrCjxJYzc5NGpzn5kiJK88ZuTLdm8AYq2RLYEiiUaMED"><code>3J4w2F…aMED</code></a></td><td>USDC</td><td><code>PEAQjk7SRS6rXHVFFmpRr7zrC4g5ZuEebpwTxvaLr3b</code></td><td>31,668,447</td><td>failed</td></tr></tbody></table></div></details>
+            </details>
+          </section>
+
+          <section class="article-section" id="code">
+            <details class="section-fold">
+              <summary><h2>Code-level breakdown</h2></summary>
+<p><span class="pill">Chain fact</span> The Lavarage program <a href="https://solscan.io/account/1avaAUcjccXCjSZzwUvB2gS3DzkkieV2Mw8CjdN65uu"><code>1avaAUcjccXCjSZzwUvB2gS3DzkkieV2Mw8CjdN65uu</code></a> has no verified build (OtterSec status: “On chain program not verified”) and no public source repository was found. The newest published SDK, <code>@lavarage/sdk</code> 8.0.17 (npm, 10 Mar 2026), ships an IDL in which <code>trading_open_add_collateral</code> takes <code>max_interest_rate: u8</code>, and <code>trading_open_borrow</code> takes <code>position_size: u64, user_pays: u64, discount_bps: {&quot;option&quot;: &quot;u64&quot;}, referral_bps: {&quot;option&quot;: &quot;u64&quot;}</code>. The SDK builds an open as borrow, then add-collateral:</p><p class="muted"><code>index.ts</code> L565–L1200, <code>@lavarage/sdk@8.0.17</code> (verbatim)</p><pre class="code"><code> 565    const openAddCollateralInstruction = await lavarageProgram.methods
+ 566      .tradingOpenAddCollateral(offer.account.interestRate)
+ 567      .accountsStrict({
+ 568        tradingPool: offer.publicKey,
+ 569        trader: lavarageProgram.provider.publicKey!,
+ 570        mint: offer.account.collateralType,
+ 571        toTokenAccount: toTokenAccount.account!.address,
+ 572        systemProgram: SystemProgram.programId,
+ 573        positionAccount,
+ 574        randomAccountAsId: randomSeed.publicKey.toBase58(),
+ 575        tokenProgram: tokenProgram,
+ 576        associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
+ 577      })
+ 578      .instruction();
+ 579  
+ 580    const computeFeeIx = ComputeBudgetProgram.setComputeUnitPrice({
+ 581      microLamports: computeBudgetMicroLamports ?? 100000,
+ 582    });
+ 583  
+ 584    const allInstructions = [
+ 585      // fromTokenAccount.instruction!,
+ 586      // toTokenAccount.instruction!,
+ 587      partnerFeeRecipientCreateIx,
+ 588      tradingOpenBorrowInstruction!,
+ 589      openAddCollateralInstruction!,
+ 590      computeBudgetMicroLamports ? computeFeeIx : undefined,
+ 591    ].filter(Boolean) as TransactionInstruction[];
+ 592  
+ 593    const messageV0 = new TransactionMessage({
+ 594      payerKey: lavarageProgram.provider.publicKey!,
+ 595      recentBlockhash: blockhash,
+ 596      instructions: allInstructions,
+ 597    }).compileToV0Message();
+ 598  
+ 599    const tx = new VersionedTransaction(messageV0);
+ 600  
+ 601    return tx;
+ 602  };
+ 603  
+ 604  export const borrowV2 = async (
+ 605    lavarageProgram: Program&lt;LavarageUSDC&gt;,
+ 606    offer: ProgramAccount&lt;{
+ 607      nodeWallet: PublicKey;
+ 608      interestRate: number;
+ 609      collateralType: PublicKey;
+ 610      feedId: number[];
+ 611    }&gt;,
+ 612    marginSOL: BN,
+ 613    leverage: number,
+ 614    randomSeed: Keypair,
+ 615    quoteToken: PublicKey,
+ 616    tokenProgram: PublicKey,
+ 617    partnerFeeRecipient?: PublicKey,
+ 618    partnerFeeMarkup?: number,
+ 619    computeBudgetMicroLamports?: number,
+ 620    discountBps?: number,
+ 621    referralBps?: number,
+ 622    referralVaultProgram?: Program&lt;UserVault&gt;,
+ 623  ) =&gt; {
+ 624    let partnerFeeMarkupAsPkey;
+ 625    if (partnerFeeMarkup) {
+ 626      const feeBuffer = Buffer.alloc(8);
+ 627      feeBuffer.writeBigUInt64LE(BigInt(partnerFeeMarkup));
+ 628      const feeBuffer32 = Buffer.alloc(32);
+ 629      feeBuffer32.set(feeBuffer, 0);
+ 630      partnerFeeMarkupAsPkey = new PublicKey(feeBuffer32);
+ 631    }
+ 632    // assuming all token accounts are created prior
+ 633    const positionAccount = getPositionAccountPDA(
+ 634      lavarageProgram,
+ 635      offer,
+ 636      randomSeed.publicKey
+ 637    );
+ 638  
+ 639    const quoteMintAccount =
+ 640      await lavarageProgram.provider.connection.getAccountInfo(quoteToken);
+ 641    const quoteTokenProgram = quoteMintAccount?.owner;
+ 642  
+ 643    const fromTokenAccount = await getTokenAccountOrCreateIfNotExists(
+ 644      lavarageProgram,
+ 645      lavarageProgram.provider.publicKey!,
+ 646      offer.account.collateralType,
+ 647      tokenProgram
+ 648    );
+ 649  
+ 650    const toTokenAccount = await getTokenAccountOrCreateIfNotExists(
+ 651      lavarageProgram,
+ 652      positionAccount,
+ 653      offer.account.collateralType,
+ 654      tokenProgram
+ 655    );
+ 656  
+ 657    const { blockhash } =
+ 658      await lavarageProgram.provider.connection.getLatestBlockhash(&quot;finalized&quot;);
+ 659  
+ 660    const useReferral = discountBps !== undefined &amp;&amp; referralBps !== undefined;
+ 661  
+ 662    // Check if partner fee recipient vault and token account need to be created
+ 663    let partnerFeeRecipientVaultCreateIx: TransactionInstruction | undefined;
+ 664    let partnerFeeRecipientTokenAccountCreateIx: TransactionInstruction | undefined;
+ 665    let userVaultPda: PublicKey | undefined;
+ 666    
+ 667    if (partnerFeeRecipient &amp;&amp; partnerFeeMarkupAsPkey &amp;&amp; referralVaultProgram) {
+ 668      // Derive the userVault PDA
+ 669      [userVaultPda] = PublicKey.findProgramAddressSync(
+ 670        [Buffer.from(&quot;user_vault&quot;), new PublicKey(partnerFeeRecipient).toBuffer()],
+ 671        referralVaultProgram.programId
+ 672      );
+ 673      
+ 674      // Get the vault&#x27;s associated token account
+ 675      const vaultTokenAccount = getAssociatedTokenAddressSync(
+ 676        quoteToken,
+ 677        userVaultPda,
+ 678        true, // allowOwnerOffCurve for PDA
+ 679        quoteTokenProgram
+ 680      );
+ 681      
+ 682      // Check both accounts at the same time
+ 683      const [vaultAccountInfo, vaultTokenAccountInfo] = await lavarageProgram.provider.connection.getMultipleAccountsInfo([
+ 684        userVaultPda,
+ 685        vaultTokenAccount
+ 686      ]);
+ 687      
+ 688      // Create vault if it doesn&#x27;t exist
+ 689      if (!vaultAccountInfo) {
+ 690        partnerFeeRecipientVaultCreateIx = await referralVaultProgram.methods
+ 691          .initializeVault()
+ 692          .accountsStrict({
+ 693            userVault: userVaultPda,
+ 694            user: partnerFeeRecipient!,
+ 695            funder: lavarageProgram.provider.publicKey!,
+ 696            systemProgram: SystemProgram.programId,
+ 697          })
+ 698          .instruction();
+ 699      }
+ 700      
+ 701      // Create token account if it doesn&#x27;t exist
+ 702      if (!vaultTokenAccountInfo) {
+ 703        partnerFeeRecipientTokenAccountCreateIx = createAssociatedTokenAccountIdempotentInstruction(
+ 704          lavarageProgram.provider.publicKey!,
+ 705          vaultTokenAccount,
+ 706          userVaultPda,
+ 707          quoteToken,
+ 708          quoteTokenProgram,
+ 709          ASSOCIATED_TOKEN_PROGRAM_ID
+ 710        );
+ 711      }
+ 712    }
+ 713  
+ 714    const tradingOpenBorrowInstruction = useReferral
+ 715      ? await lavarageProgram.methods
+ 716          .tradingOpenBorrow(
+ 717            new BN((marginSOL.toNumber() * leverage).toFixed(0)),
+ 718            marginSOL,
+ 719            new BN(discountBps),
+ 720            new BN(referralBps)
+ 721          )
+ 722          .accountsStrict({
+ 723            nodeWallet: offer.account.nodeWallet,
+ 724            instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
+ 725            tradingPool: offer.publicKey,
+ 726            positionAccount,
+ 727            trader: lavarageProgram.provider.publicKey!,
+ 728            systemProgram: SystemProgram.programId,
+ 729            clock: SYSVAR_CLOCK_PUBKEY,
+ 730            randomAccountAsId: randomSeed.publicKey.toBase58(),
+ 731            feeTokenAccount: getAssociatedTokenAddressSync(
+ 732              quoteToken,
+ 733              new PublicKey(&quot;6JfTobDvwuwZxZP6FR5JPmjdvQ4h4MovkEVH2FPsMSrF&quot;),
+ 734              true,
+ 735              quoteTokenProgram
+ 736            ),
+ 737            toTokenAccount: getAssociatedTokenAddressSync(
+ 738              quoteToken,
+ 739              lavarageProgram.provider.publicKey!,
+ 740              true,
+ 741              quoteTokenProgram
+ 742            ),
+ 743            tokenProgram: quoteTokenProgram!,
+ 744            fromTokenAccount: getAssociatedTokenAddressSync(
+ 745              quoteToken,
+ 746              offer.account.nodeWallet,
+ 747              true,
+ 748              quoteTokenProgram
+ 749            ),
+ 750            positionTokenAccount: toTokenAccount.account!.address,
+ 751            collateralTokenProgram: tokenProgram,
+ 752            associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
+ 753            collateralMint: offer.account.collateralType,
+ 754            quoteMint: quoteToken,
+ 755            feeRecipient: new PublicKey(&quot;6JfTobDvwuwZxZP6FR5JPmjdvQ4h4MovkEVH2FPsMSrF&quot;),
+ 756          })
+ 757          .remainingAccounts(
+ 758            partnerFeeRecipient &amp;&amp; partnerFeeMarkupAsPkey &amp;&amp; userVaultPda
+ 759              ? [
+ 760                {
+ 761                  pubkey: getAssociatedTokenAddressSync(
+ 762                    quoteToken,
+ 763                    userVaultPda,
+ 764                    true, // allowOwnerOffCurve for PDA
+ 765                    quoteTokenProgram
+ 766                  ),
+ 767                  isSigner: false,
+ 768                  isWritable: true,
+ 769                }
+ 770              ]
+ 771              : []
+ 772          )
+ 773          .instruction()
+ 774      : await lavarageProgram.methods
+ 775          .tradingOpenBorrow(
+ 776            new BN((marginSOL.toNumber() * leverage).toFixed(0)),
+ 777            marginSOL,
+ 778            null,
+ 779            null,
+ 780          )
+ 781          .accountsStrict({
+ 782            nodeWallet: offer.account.nodeWallet,
+ 783            instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
+ 784            tradingPool: offer.publicKey,
+ 785            positionAccount,
+ 786            trader: lavarageProgram.provider.publicKey!,
+ 787            systemProgram: SystemProgram.programId,
+ 788            clock: SYSVAR_CLOCK_PUBKEY,
+ 789            randomAccountAsId: randomSeed.publicKey.toBase58(),
+ 790            feeTokenAccount: getAssociatedTokenAddressSync(
+ 791              quoteToken,
+ 792              new PublicKey(&quot;6JfTobDvwuwZxZP6FR5JPmjdvQ4h4MovkEVH2FPsMSrF&quot;),
+ 793              true,
+ 794              quoteTokenProgram
+ 795            ),
+ 796            toTokenAccount: getAssociatedTokenAddressSync(
+ 797              quoteToken,
+ 798              lavarageProgram.provider.publicKey!,
+ 799              true,
+ 800              quoteTokenProgram
+ 801            ),
+ 802            tokenProgram: quoteTokenProgram!,
+ 803            fromTokenAccount: getAssociatedTokenAddressSync(
+ 804              quoteToken,
+ 805              offer.account.nodeWallet,
+ 806              true,
+ 807              quoteTokenProgram
+ 808            ),
+ 809            positionTokenAccount: toTokenAccount.account!.address,
+ 810            collateralTokenProgram: tokenProgram,
+ 811            associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
+ 812            collateralMint: offer.account.collateralType,
+ 813            quoteMint: quoteToken,
+ 814            feeRecipient: new PublicKey(&quot;6JfTobDvwuwZxZP6FR5JPmjdvQ4h4MovkEVH2FPsMSrF&quot;),
+ 815          })
+ 816          .remainingAccounts(
+ 817            partnerFeeRecipient &amp;&amp; partnerFeeMarkupAsPkey &amp;&amp; userVaultPda
+ 818              ? [
+ 819                {
+ 820                  pubkey: getAssociatedTokenAddressSync(
+ 821                    quoteToken,
+ 822                    userVaultPda,
+ 823                    true, // allowOwnerOffCurve for PDA
+ 824                    quoteTokenProgram
+ 825                  ),
+ 826                  isSigner: false,
+ 827                  isWritable: true,
+ 828                },
+ 829                {
+ 830                  pubkey: partnerFeeMarkupAsPkey,
+ 831                  isSigner: false,
+ 832                  isWritable: false,
+ 833                },
+ 834              ]
+ 835              : []
+ 836          )
+ 837          .instruction();
+ 838  
+ 839    const baseOracleQuote = getOracleQuoteForFeedId(u8ArrayToString(offer.account.feedId));
+ 840  
+ 841    const quoteOracleQuote = getOracleQuoteForCollateralType(USDC_MINT);
+ 842  
+ 843    const openAddCollateralInstruction = await lavarageProgram.methods
+ 844      .tradingOpenAddCollateral(offer.account.interestRate &lt; 255 ? offer.account.interestRate + 1 : 255)
+ 845      .accountsStrict({
+ 846        tradingPool: offer.publicKey,
+ 847        trader: lavarageProgram.provider.publicKey!,
+ 848        mint: offer.account.collateralType,
+ 849        quoteMint: quoteToken,
+ 850        toTokenAccount: toTokenAccount.account!.address,
+ 851        systemProgram: SystemProgram.programId,
+ 852        positionAccount,
+ 853        randomAccountAsId: randomSeed.publicKey.toBase58(),
+ 854        tokenProgram: tokenProgram,
+ 855        baseOracleQuote,
+ 856        quoteOracleQuote,
+ 857        clockSysvar: SYSVAR_CLOCK_PUBKEY,
+ 858        instructionsSysvar: SYSVAR_INSTRUCTIONS_PUBKEY,
+ 859        oracleQueue: queuePubkey,
+ 860        slotHashesSysvar: SYSVAR_SLOT_HASHES_PUBKEY,
+ 861      })
+ 862      .instruction();
+ 863  
+ 864    const computeFeeIx = ComputeBudgetProgram.setComputeUnitPrice({
+ 865      microLamports: computeBudgetMicroLamports ?? 100000,
+ 866    });
+ 867  
+ 868    const allInstructions = [
+ 869      fromTokenAccount.instruction!,
+ 870      partnerFeeRecipientVaultCreateIx,
+ 871      partnerFeeRecipientTokenAccountCreateIx,
+ 872      tradingOpenBorrowInstruction!,
+ 873      openAddCollateralInstruction!,
+ 874      computeBudgetMicroLamports ? computeFeeIx : undefined,
+ 875    ].filter(Boolean) as TransactionInstruction[];
+ 876  
+ 877    const messageV0 = new TransactionMessage({
+ 878      payerKey: lavarageProgram.provider.publicKey!,
+ 879      recentBlockhash: blockhash,
+ 880      instructions: allInstructions,
+ 881    }).compileToV0Message();
+ 882  
+ 883    const tx = new VersionedTransaction(messageV0);
+ 884  
+ 885    return tx;
+ 886  };
+ 887  
+ 888  /**
+ 889   * Opens a leveraged trading position on Lavarage V1
+ 890   * 
+ 891   * This function executes a complete leveraged trade by:
+ 892   * 1. Borrowing funds from the lending pool based on leverage
+ 893   * 2. Swapping tokens through Jupiter DEX
+ 894   * 3. Depositing the swapped tokens as collateral
+ 895   * 
+ 896   * @group Traders
+ 897   * @category Trading
+ 898   * 
+ 899   * @param lavarageProgram - The Lavarage V1 program instance
+ 900   * @param offer - The lending offer containing terms (interest rate, collateral type, node wallet)
+ 901   * @param jupInstruction - Jupiter swap instructions including setup and swap details
+ 902   * @param marginSOL - The user&#x27;s margin amount in SOL (as BN)
+ 903   * @param leverage - The leverage multiplier (e.g., 2 for 2x leverage)
+ 904   * @param randomSeed - A keypair used to generate unique position account address
+ 905   * @param tokenProgram - The SPL token program ID
+ 906   * @param partnerFeeRecipient - Optional wallet to receive partner fees
+ 907   * @param partnerFeeMarkup - Optional partner fee amount in basis points
+ 908   * @param computeBudgetMicroLamports - Optional compute budget for priority fees
+ 909   * @param platformFeeRecipient - Optional wallet to receive platform fees (jup, okx)
+ 910   * @param splitTransactions - Optional boolean to split the transaction into multiple transactions (jito bundle)
+ 911   * @param discountBps - Optional discount basis points for the referral program and discount program
+ 912   * @param referralBps - Optional referral basis points for the referral program
+ 913   * @param optionalRPCResults - Optional RPC results to use for the transaction (speeds up the transaction building)
+ 914   * 
+ 915   * @returns A versioned transaction ready to be signed and sent
+ 916   * 
+ 917   * @example
+ 918   * ```typescript
+ 919   * // Open a 2x leveraged position with 1 SOL margin
+ 920   * const marginSOL = new BN(1_000_000_000); // 1 SOL in lamports
+ 921   * const leverage = 2;
+ 922   * const randomSeed = Keypair.generate();
+ 923   * 
+ 924   * const tx = await openTradeV1(
+ 925   *   lavarageProgram,
+ 926   *   offerAccount,
+ 927   *   jupiterInstructions,
+ 928   *   marginSOL,
+ 929   *   leverage,
+ 930   *   randomSeed,
+ 931   *   TOKEN_PROGRAM_ID
+ 932   * );
+ 933   * 
+ 934   * // Sign and send transaction
+ 935   * const signature = await sendAndConfirmTransaction(connection, tx, [wallet, randomSeed]);
+ 936   * ```
+ 937   * 
+ 938   * @remarks
+ 939   * - The function creates token accounts if they don&#x27;t exist
+ 940   * 
+ 941   * @throws Will throw if token accounts cannot be created or if Jupiter instructions are invalid
+ 942   */
+ 943  
+ 944  export const openTradeV1 = async (
+ 945    lavarageProgram: Program&lt;LavarageSOL&gt;,
+ 946    offer: ProgramAccount&lt;{
+ 947      nodeWallet: PublicKey;
+ 948      interestRate: number;
+ 949      collateralType: PublicKey;
+ 950    }&gt;,
+ 951    jupInstruction: {
+ 952      instructions: {
+ 953        setupInstructions: Record&lt;string, unknown&gt;[];
+ 954        swapInstruction: Record&lt;string, unknown&gt;;
+ 955        addressLookupTableAddresses: string[];
+ 956      };
+ 957    },
+ 958    marginSOL: BN,
+ 959    leverage: number,
+ 960    randomSeed: Keypair,
+ 961    tokenProgram: PublicKey,
+ 962    partnerFeeRecipient?: PublicKey,
+ 963    partnerFeeMarkup?: number,
+ 964    computeBudgetMicroLamports?: number,
+ 965    platformFeeRecipient?: PublicKey,
+ 966    splitTransactions?: boolean,
+ 967    discountBps?: number,
+ 968    referralBps?: number,
+ 969    optionalRPCResults?: OptionalRPCResults,
+ 970  ) =&gt; {
+ 971    let partnerFeeMarkupAsPkey;
+ 972    const referralVaultProgram = new Program&lt;UserVault&gt;(userVaultIDL, lavarageProgram.provider);
+ 973    if (partnerFeeMarkup) {
+ 974      const feeBuffer = Buffer.alloc(8);
+ 975      feeBuffer.writeBigUInt64LE(BigInt(partnerFeeMarkup));
+ 976      const feeBuffer32 = Buffer.alloc(32);
+ 977      feeBuffer32.set(feeBuffer, 0);
+ 978      partnerFeeMarkupAsPkey = new PublicKey(feeBuffer32);
+ 979    }
+ 980    // assuming all token accounts are created prior
+ 981    const positionAccount = getPositionAccountPDA(
+ 982      lavarageProgram,
+ 983      offer,
+ 984      randomSeed.publicKey
+ 985    );
+ 986  
+ 987    const fromTokenAccount = await getTokenAccountOrCreateIfNotExists(
+ 988      lavarageProgram,
+ 989      lavarageProgram.provider.publicKey!,
+ 990      offer.account.collateralType,
+ 991      tokenProgram,
+ 992      optionalRPCResults?.tokenAccountConfirmCreatedAddresses
+ 993    );
+ 994  
+ 995    const toTokenAccount = await getTokenAccountOrCreateIfNotExists(
+ 996      lavarageProgram,
+ 997      positionAccount,
+ 998      offer.account.collateralType,
+ 999      tokenProgram,
+1000      optionalRPCResults?.tokenAccountConfirmCreatedAddresses
+1001    );
+1002  
+1003    const platformFeeRecipientAccount = platformFeeRecipient ? await getTokenAccountOrCreateIfNotExists(
+1004      lavarageProgram,
+1005      platformFeeRecipient,
+1006      offer.account.collateralType,
+1007      tokenProgram,
+1008      optionalRPCResults?.tokenAccountConfirmCreatedAddresses
+1009    ) : undefined;
+1010  
+1011    const tokenAccountCreationTx = new Transaction();
+1012  
+1013    if (fromTokenAccount.instruction) {
+1014      tokenAccountCreationTx.add(fromTokenAccount.instruction);
+1015    }
+1016  
+1017    if (toTokenAccount.instruction) {
+1018      tokenAccountCreationTx.add(toTokenAccount.instruction);
+1019    }
+1020  
+1021    if (platformFeeRecipientAccount?.instruction) {
+1022      tokenAccountCreationTx.add(platformFeeRecipientAccount.instruction);
+1023    }
+1024  
+1025    const instructionsJup = jupInstruction.instructions;
+1026  
+1027    const {
+1028      setupInstructions,
+1029      swapInstruction: swapInstructionPayload,
+1030      addressLookupTableAddresses,
+1031    } = instructionsJup;
+1032  
+1033    const deserializeInstruction = (instruction: any) =&gt; {
+1034      return new TransactionInstruction({
+1035        programId: new PublicKey(instruction.programId),
+1036  
+1037        keys: instruction.accounts.map((key: any) =&gt; ({
+1038          pubkey: new PublicKey(key.pubkey),
+1039          isSigner: key.isSigner,
+1040          isWritable: key.isWritable,
+1041        })),
+1042        data: Buffer.from(instruction.data, &quot;base64&quot;),
+1043      });
+1044    };
+1045  
+1046    const getAddressLookupTableAccounts = async (
+1047      keys: string[]
+1048    ): Promise&lt;AddressLookupTableAccount[]&gt; =&gt; {
+1049      const addressLookupTableAccountInfos = optionalRPCResults?.addressLookupTableAccounts ??
+1050        await lavarageProgram.provider.connection.getMultipleAccountsInfo(
+1051          keys.map((key) =&gt; new PublicKey(key))
+1052        );
+1053  
+1054      return addressLookupTableAccountInfos.reduce((acc, accountInfo, index) =&gt; {
+1055        const addressLookupTableAddress = keys[index];
+1056        if (accountInfo) {
+1057          const addressLookupTableAccount = new AddressLookupTableAccount({
+1058            key: new PublicKey(addressLookupTableAddress),
+1059            state: AddressLookupTableAccount.deserialize(
+1060              Uint8Array.from(accountInfo.data)
+1061            ),
+1062          });
+1063          acc.push(addressLookupTableAccount);
+1064        }
+1065  
+1066        return acc;
+1067      }, new Array&lt;AddressLookupTableAccount&gt;());
+1068    };
+1069  
+1070    const addressLookupTableAccounts: AddressLookupTableAccount[] = [];
+1071  
+1072    addressLookupTableAccounts.push(
+1073      ...(await getAddressLookupTableAccounts([
+1074        LAVARAGE_LOOKUP_TABLE,
+1075        ...addressLookupTableAddresses,
+1076      ]))
+1077    );
+1078  
+1079    const blockhash =
+1080      optionalRPCResults?.latestBlockhash ?? (await lavarageProgram.provider.connection.getLatestBlockhash(&quot;finalized&quot;)).blockhash;
+1081  
+1082    const shouldUseDiscountProgram = (discountBps !== undefined &amp;&amp; discountBps &gt; 0) || referralBps !== undefined;
+1083  
+1084    // Check if partner fee recipient vault needs to be initialized via referralVaultProgram
+1085    let partnerFeeRecipientCreateIx: TransactionInstruction | undefined;
+1086    let userVaultPda: PublicKey | undefined;
+1087    if (partnerFeeRecipient &amp;&amp; referralBps !== undefined &amp;&amp; referralVaultProgram) {
+1088      [userVaultPda] = PublicKey.findProgramAddressSync(
+1089        [Buffer.from(&quot;user_vault&quot;), new PublicKey(partnerFeeRecipient).toBuffer()],
+1090        referralVaultProgram.programId
+1091      );
+1092      const vaultAccountInfo = await lavarageProgram.provider.connection.getAccountInfo(userVaultPda);
+1093      if (!vaultAccountInfo) {
+1094        // Initialize the vault using referralVaultProgram
+1095        partnerFeeRecipientCreateIx = await referralVaultProgram.methods
+1096          .initializeVault()
+1097          .accountsStrict({
+1098            userVault: userVaultPda,
+1099            user: partnerFeeRecipient!,
+1100            funder: lavarageProgram.provider.publicKey!,
+1101            systemProgram: SystemProgram.programId,
+1102          })
+1103          .instruction();
+1104      }
+1105    }
+1106  
+1107    const tradingOpenBorrowInstruction = shouldUseDiscountProgram
+1108      ? await lavarageProgram.methods
+1109          .tradingOpenBorrowWithReferral(
+1110            new BN((marginSOL.toNumber() * leverage).toFixed(0)),
+1111            marginSOL,
+1112            new BN(discountBps || 0),
+1113            new BN(referralBps || 0)
+1114          )
+1115          .accountsStrict({
+1116            nodeWallet: offer.account.nodeWallet,
+1117            instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
+1118            tradingPool: offer.publicKey,
+1119            positionAccount,
+1120            trader: lavarageProgram.provider.publicKey!,
+1121            systemProgram: SystemProgram.programId,
+1122            clock: SYSVAR_CLOCK_PUBKEY,
+1123            randomAccountAsId: randomSeed.publicKey.toBase58(),
+1124            feeReceipient: &quot;6JfTobDvwuwZxZP6FR5JPmjdvQ4h4MovkEVH2FPsMSrF&quot;,
+1125            positionTokenAccount: toTokenAccount.account!.address,
+1126            collateralTokenProgram: tokenProgram,
+1127            associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
+1128            collateralMint: offer.account.collateralType,
+1129            usersTokenAccount: fromTokenAccount.account.address,
+1130          })
+1131          .remainingAccounts(
+1132            partnerFeeRecipient &amp;&amp; partnerFeeMarkupAsPkey &amp;&amp; userVaultPda
+1133              ? [
+1134                {
+1135                  pubkey: userVaultPda,
+1136                  isSigner: false,
+1137                  isWritable: true,
+1138                }
+1139              ]
+1140              : []
+1141          )
+1142          .instruction()
+1143      : await lavarageProgram.methods
+1144          .tradingOpenBorrow(
+1145            new BN((marginSOL.toNumber() * leverage).toFixed(0)),
+1146            marginSOL
+1147          )
+1148          .accountsStrict({
+1149            nodeWallet: offer.account.nodeWallet,
+1150            instructions: SYSVAR_INSTRUCTIONS_PUBKEY,
+1151            tradingPool: offer.publicKey,
+1152            positionAccount,
+1153            trader: lavarageProgram.provider.publicKey!,
+1154            systemProgram: SystemProgram.programId,
+1155            clock: SYSVAR_CLOCK_PUBKEY,
+1156            randomAccountAsId: randomSeed.publicKey.toBase58(),
+1157            feeReceipient: &quot;6JfTobDvwuwZxZP6FR5JPmjdvQ4h4MovkEVH2FPsMSrF&quot;,
+1158            positionTokenAccount: toTokenAccount.account!.address,
+1159            collateralTokenProgram: tokenProgram,
+1160            associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
+1161            collateralMint: offer.account.collateralType,
+1162            usersTokenAccount: fromTokenAccount.account.address,
+1163          })
+1164          .remainingAccounts(
+1165            partnerFeeRecipient &amp;&amp; partnerFeeMarkupAsPkey
+1166              ? [
+1167                {
+1168                  pubkey: partnerFeeRecipient,
+1169                  isSigner: false,
+1170                  isWritable: true,
+1171                },
+1172                {
+1173                  pubkey: partnerFeeMarkupAsPkey,
+1174                  isSigner: false,
+1175                  isWritable: false,
+1176                },
+1177              ]
+1178              : []
+1179          )
+1180          .instruction();
+1181  
+1182    const openAddCollateralInstruction = await lavarageProgram.methods
+1183      .tradingOpenAddCollateral(offer.account.interestRate)
+1184      .accountsStrict({
+1185        tradingPool: offer.publicKey,
+1186        trader: lavarageProgram.provider.publicKey!,
+1187        mint: offer.account.collateralType,
+1188        toTokenAccount: toTokenAccount.account!.address,
+1189        systemProgram: SystemProgram.programId,
+1190        positionAccount,
+1191        randomAccountAsId: randomSeed.publicKey.toBase58(),
+1192        tokenProgram: tokenProgram,
+1193        associatedTokenProgram: ASSOCIATED_TOKEN_PROGRAM_ID,
+1194      })
+1195      .instruction();
+1196  
+1197    const jupiterIxs = [
+1198      ...setupInstructions.map(deserializeInstruction),
+1199      deserializeInstruction(swapInstructionPayload),
+1200    ];</code></pre><p>The SDK leaves the step between those two instructions to the caller. Every normal open checked here puts a Jupiter swap there, which turns the borrowed quote token plus margin into the collateral token in the position account.</p><h3>What the deployed program actually accepts <span class="pill">Chain fact</span></h3><p>On chain, <code>trading_open_add_collateral</code> carries 41 bytes of arguments, not the SDK's single <code>u8</code>: one byte, then five little-endian u64 values. Normal users' transactions in the 3–5 Dec window carry the same layout, so the format predates the attack (the program was redeployed on 9 Dec). Every open, the attacker's and normal users', is co-signed by <a href="https://solscan.io/account/9EvJn4BxgPrYYTD1ixeft22EMrw5Htt43qLv27jro5fJ"><code>9EvJn4BxgPrYYTD1ixeft22EMrw5Htt43qLv27jro5fJ</code></a>, a Lavarage key that also signs the protocol's <code>lp_liquidate</code> transactions. Decoded side by side:</p><div class="table-scroll"><table class="hash-table"><thead><tr><th></th><th>Tx</th><th>Time</th><th>Top-level instructions</th><th>position_size (raw)</th><th>user_pays</th><th>discount_bps</th><th>add_coll byte 0</th><th>u64 #1</th><th>u64 #2</th><th>u64 #3 / #4</th><th>u64 #5 (≈ slot)</th></tr></thead><tbody><tr><td>Attacker</td><td><a href="https://solscan.io/tx/5DSLcJyAk5H2CxVkDhKkqifhKdJ7uC57E3onraRHZHY3ANay5goYBJRypzbfYf8frNmv718Lobqnp8iD4UgCv5XL"><code>5DSLcJ…v5XL</code></a></td><td>2026-12-14T21:38Z</td><td>AToken… → AToken… → Tokenk… → trading_open_borrow → trading_open_add_collateral</td><td>355,000,000,000</td><td>0</td><td>10000</td><td>255</td><td><code>18,446,744,073,709,551,615</code></td><td><code>0</code></td><td><code>1,000,000,000,000,000,000</code> / <code>3</code></td><td><code>481,561,561</code></td></tr><tr><td>Normal user</td><td><a href="https://solscan.io/tx/3CmHXhXGEmRjrTEK4mkUhKk27F9hLBdTmt2tcsxYCFfoqgmqoCRBd9YcQ1J14uWWeEyjBuA63xCSxCFqSerUFSUg"><code>3CmHXh…FSUg</code></a></td><td>2026-12-05T10:00Z</td><td>AToken… → AToken… → 111111… → Tokenk… → trading_open_borrow → JUP6Lk… → trading_open_add_collateral → Comput…</td><td>14,971,716,000</td><td>4,158,810,000</td><td>none</td><td>217</td><td><code>2,550,000,000,000,000</code></td><td><code>0</code></td><td><code>1,391,797,190,381,315,070</code> / <code>3</code></td><td><code>477,735,365</code></td></tr><tr><td>Normal user</td><td><a href="https://solscan.io/tx/529fGWSQS3Fvvu56UF5Yv85kbhGai2w7bDsSMyXfZmiLay33dbwix5doDQYGtXAwaXRiSWiAiUwpQg45urKu6Zr"><code>529fGW…u6Zr</code></a></td><td>2026-12-05T02:23Z</td><td>AToken… → AToken… → 111111… → Tokenk… → trading_open_borrow → JUP6Lk… → trading_open_add_collateral → Comput…</td><td>1,085,000,000</td><td>350,000,000</td><td>none</td><td>255</td><td><code>481,923,447,646,824</code></td><td><code>0</code></td><td><code>567,879,655,700,810,966</code> / <code>3</code></td><td><code>477,607,162</code></td></tr><tr><td>Normal user</td><td><a href="https://solscan.io/tx/2cQ4v7mMu4pcnpSbXui9kTzZHWN7RrsMQ1dFhXhLUYFh6Y5EViuxgMgNpASjcdFi7HoBx4sPvVA1T6Sdk5LRrJa"><code>2cQ4v7…RrJa</code></a></td><td>2026-12-04T20:21Z</td><td>AToken… → AToken… → AToken… → 111111… → Tokenk… → trading_open_borrow → AToken… → JUP6Lk… → trading_open_add_collateral → Comput…</td><td>9,430,000,000</td><td>4,100,000,000</td><td>none</td><td>217</td><td><code>2,869,530,479,195,816</code></td><td><code>0</code></td><td><code>5,892,512,299,475,715,716</code> / <code>3</code></td><td><code>477,506,121</code></td></tr></tbody></table></div><p><span class="pill">Chain fact</span> In all 28 attacker opens (20 succeeded, 8 failed) the payload is identical apart from the last value: u64 #1 = 2<sup>64</sup>−1, u64 #2 = 0, u64 #3 = 10<sup>18</sup>, u64 #4 = 3 (SOL pool) or 0 (USDC pool). The borrow carries <code>user_pays = 0</code> and <code>discount_bps = 10000</code>. No attacker open has a swap; the borrowed wSOL or USDC lands in the attacker's own token account and stays there, and the position account is pre-funded with a few memecoins (MEW, PEPE, etc.) that the attacker bought minutes earlier for a fraction of a SOL.</p><h3>The fix build <span class="pill">Chain fact</span></h3><p>Program data <a href="https://solscan.io/account/Gp7LVqNRxFrMtsia87eT4ZS97RcU3EYKjBRWsx1PCbh1"><code>Gp7LVqNRxFrMtsia87eT4ZS97RcU3EYKjBRWsx1PCbh1</code></a> (upgrade authority <a href="https://solscan.io/account/3qE9X2RwUsauS39gjD7Ago7q5y1iwkHBDwMyihaGzxyy"><code>3qE9X2RwUsauS39gjD7Ago7q5y1iwkHBDwMyihaGzxyy</code></a>) was rewritten at 2026-12-14T23:13:49Z, about 1 h 05 m after the first drain, and again at 2026-12-15T04:25:59Z and 04:26:07Z. After 23:13 the attacker's open attempts fail with <code>InstructionFallbackNotFound</code> or an address constraint on <code>node_wallet</code>. The current ELF contains oracle checks absent from the SDK IDL, including: “Oracle quote is stale”, “no oracle feed configured”, “quote_feed_id is unset or zero on a V2 NodeWallet”, “Missing required price feed”, “The provided oracle is invalid.”. The pre-attack ELF was not recovered, so the exact diff is unknown.</p>
+            </details>
+          </section>
+
+          <section class="article-section" id="flow">
+            <details class="section-fold">
+              <summary><h2>Flow of funds</h2></summary>
+
+            <figure class="flowmap" id="lavarage-flowmap">
+              <figcaption>Where the drained funds went. Each rail is a wallet; on Solana, thickness is the share of the SOL that left the attacker wallet (4,561.622265 SOL); on Ethereum it is the share of the 182.980469 ETH THORChain delivered. Ribbons are transfers on the same scale. Chain data read 2026-12-17T11:15Z; hover for amounts, click to pin with explorer links.</figcaption>
+              <div class="fm-steps" role="group" aria-label="Step through the flow of funds"><button type="button" data-s="0" aria-pressed="true">All</button><button type="button" data-s="1" aria-pressed="false">1 · Fund</button><button type="button" data-s="2" aria-pressed="false">2 · Drain</button><button type="button" data-s="3" aria-pressed="false">3 · THORChain</button><button type="button" data-s="4" aria-pressed="false">4 · Tornado</button></div>
+              <p class="fm-cap" aria-live="polite">Zero-margin loans took 3,352.25 SOL and 72,402.66 USDC out of Lavarage&#x27;s lending vaults. The attacker turned the USDC into SOL, moved 4,561.62 SOL through THORChain to Ethereum (182.98 ETH), and put 183 ETH into Tornado Cash.</p>
+              <div class="fm-scroll">
+                <svg viewBox="0 0 1120 540" role="group" aria-label="Lavarage exploit funds flow from the lending vaults through the attacker wallet and THORChain to Ethereum and Tornado Cash"><defs><linearGradient id="lavarage-flowmap-grad" gradientUnits="userSpaceOnUse" x1="0" y1="300" x2="0" y2="150"><stop offset="0" stop-color="var(--fm-sol)"/><stop offset="1" stop-color="var(--fm-eth)"/></linearGradient></defs><rect class="fm-corr" x="140.0" y="182.0" width="860.0" height="80.0" rx="6"/><text x="146.0" y="197.0" class="fm-lane" text-anchor="start">BRIDGE · THORChain (SOL → ETH)</text><text x="132.0" y="52.0" class="fm-chain fm-chain-eth" text-anchor="end">ETHEREUM</text><text x="132.0" y="270.0" class="fm-chain fm-chain-sol" text-anchor="end">SOLANA</text><line class="fm-seg" x1="150" x2="200" y1="18" y2="18" data-stage="1"/><text x="175.0" y="12.0" class="fm-seg-l" text-anchor="middle" data-stage="1">Funding</text><text x="175.0" y="30.0" class="fm-seg-s" text-anchor="middle" data-stage="1">21:12 UTC · Mayan</text><line class="fm-seg" x1="235" x2="640" y1="18" y2="18" data-stage="2"/><text x="437.5" y="12.0" class="fm-seg-l" text-anchor="middle" data-stage="2">Drain + swaps + hop</text><text x="437.5" y="30.0" class="fm-seg-s" text-anchor="middle" data-stage="2">21:38–23:24 · 20 opens</text><line class="fm-seg" x1="670" x2="800" y1="18" y2="18" data-stage="3"/><text x="735.0" y="12.0" class="fm-seg-l" text-anchor="middle" data-stage="3">THORChain out</text><text x="735.0" y="30.0" class="fm-seg-s" text-anchor="middle" data-stage="3">15 Dec 00:59–01:13</text><line class="fm-seg" x1="830" x2="970" y1="18" y2="18" data-stage="4"/><text x="900.0" y="12.0" class="fm-seg-l" text-anchor="middle" data-stage="4">Tornado Cash</text><text x="900.0" y="30.0" class="fm-seg-s" text-anchor="middle" data-stage="4">03:25–03:59</text><path class="fm-break" d="M213.5,44 l4,-6 l4,6 M213.5,518 l4,-6 l4,6"/><line class="fm-gap" x1="217.5" x2="217.5" y1="40" y2="510"/><text x="217.5" y="532.0" class="fm-gap-l" text-anchor="middle">+26 m 23 s</text><path class="fm-break" d="M651.0,44 l4,-6 l4,6 M651.0,518 l4,-6 l4,6"/><line class="fm-gap" x1="655.0" x2="655.0" y1="40" y2="510"/><text x="655.0" y="532.0" class="fm-gap-l" text-anchor="middle">+1 h 37 m</text><path class="fm-break" d="M811.0,44 l4,-6 l4,6 M811.0,518 l4,-6 l4,6"/><line class="fm-gap" x1="815.0" x2="815.0" y1="40" y2="510"/><text x="815.0" y="532.0" class="fm-gap-l" text-anchor="middle">+2 h 13 m</text><line class="fm-gap fm-read" x1="1000" x2="1000" y1="40" y2="510"/><text x="1000.0" y="12.0" class="fm-seg-l" text-anchor="middle">Read</text><text x="1000.0" y="30.0" class="fm-seg-s" text-anchor="middle">17 Dec 11:15</text><line class="fm-rail fm-rail-eth" x1="140" x2="1000" y1="92" y2="92"/><text x="132.0" y="91.0" class="fm-rail-n" text-anchor="end">0xD2D5…2cd1</text><text x="132.0" y="104.0" class="fm-rail-r" text-anchor="end">named by Lavarage</text><line class="fm-rail fm-rail-eth" x1="140" x2="1000" y1="150" y2="150"/><text x="132.0" y="149.0" class="fm-rail-n" text-anchor="end">0xAd26…7f15</text><text x="132.0" y="162.0" class="fm-rail-r" text-anchor="end">THORChain recipient</text><line class="fm-rail fm-rail-sol" x1="140" x2="1000" y1="300" y2="300"/><text x="132.0" y="299.0" class="fm-rail-n" text-anchor="end">3KAr…QpL8</text><text x="132.0" y="312.0" class="fm-rail-r" text-anchor="end">hop wallet</text><line class="fm-rail fm-rail-sol" x1="140" x2="1000" y1="380" y2="380"/><text x="132.0" y="379.0" class="fm-rail-n" text-anchor="end">Dmbk…rgU</text><text x="132.0" y="392.0" class="fm-rail-r" text-anchor="end">attacker</text><circle class="fm-dot fm-dot-sol" cx="174.2" cy="380.0" r="4.5" data-stage="1" data-i="0" tabindex="0" role="button" aria-label="Mayan funding"/><text x="174.2" y="406.0" class="fm-note" text-anchor="middle" data-stage="1">1.0 SOL in</text><path class="fm-band fm-sol" d="M140.0,380.00 L174.0,380.00 L175.2,378.20 L175.2,378.20 L175.2,378.21 L239.9,378.21 L241.1,378.21 L247.8,378.21 L249.0,378.21 L249.5,378.21 L249.9,376.43 L250.2,376.43 L250.5,376.43 L250.8,376.43 L251.0,376.43 L251.4,376.43 L251.8,376.43 L252.0,376.43 L252.3,376.43 L252.6,376.43 L252.8,376.43 L253.1,376.43 L253.4,376.43 L253.7,376.43 L254.0,376.43 L261.2,376.43 L262.4,376.43 L262.4,376.43 L262.5,376.43 L262.7,376.43 L262.9,376.44 L263.3,376.44 L263.6,376.45 L264.0,376.45 L264.3,376.45 L264.7,376.45 L265.0,376.45 L265.3,376.45 L265.6,376.45 L266.0,376.45 L266.3,376.46 L266.7,376.46 L267.0,376.71 L267.3,376.71 L267.6,376.71 L267.9,376.71 L268.2,376.72 L268.6,376.72 L268.9,376.72 L269.2,376.72 L269.6,376.72 L269.9,376.72 L270.3,376.72 L270.6,376.72 L270.9,376.72 L271.2,376.72 L271.5,376.72 L271.8,376.72 L272.1,376.72 L272.5,376.72 L272.8,376.72 L273.1,376.72 L273.5,376.72 L274.9,376.72 L276.1,376.72 L276.6,376.72 L277.0,374.95 L277.2,374.95 L277.4,373.61 L277.7,373.61 L278.0,373.61 L278.1,373.61 L278.2,372.28 L278.5,372.28 L278.8,370.95 L278.8,370.95 L278.8,372.28 L279.1,372.28 L279.5,370.95 L279.6,370.95 L279.7,370.95 L280.1,370.95 L280.5,369.62 L280.6,369.62 L280.7,368.37 L281.0,368.37 L281.3,368.37 L281.3,368.37 L281.4,368.37 L281.7,368.37 L282.0,367.12 L282.1,367.12 L282.2,367.12 L282.7,367.12 L283.1,365.88 L283.2,365.88 L283.2,364.67 L283.7,364.67 L284.1,364.67 L284.3,364.67 L284.4,364.67 L284.8,364.67 L285.2,363.55 L285.2,363.55 L285.3,378.50 L285.6,378.50 L285.9,378.50 L286.4,378.50 L287.0,378.50 L288.2,378.50 L289.4,378.50 L291.1,378.50 L292.3,378.50 L293.2,378.50 L294.2,378.50 L294.7,378.50 L295.3,378.50 L296.2,378.50 L297.2,363.84 L297.6,363.84 L297.9,363.69 L298.5,363.69 L299.1,363.69 L299.5,363.69 L299.9,363.69 L300.3,363.69 L300.7,363.69 L300.8,363.69 L300.9,363.69 L301.3,363.69 L301.8,363.69 L301.8,363.69 L301.9,363.69 L306.1,363.69 L307.3,363.68 L307.6,363.68 L307.9,363.68 L308.1,363.68 L308.4,363.68 L308.7,363.68 L309.0,363.68 L309.3,363.68 L309.6,363.68 L309.6,363.68 L309.7,363.68 L309.7,363.68 L309.7,363.68 L309.9,363.68 L310.1,363.68 L310.4,363.68 L310.7,363.68 L311.0,363.68 L311.3,363.44 L311.5,363.44 L311.8,363.44 L312.1,363.44 L312.4,363.43 L312.7,363.43 L313.0,363.43 L313.2,363.43 L313.5,363.43 L313.8,363.43 L314.1,363.43 L314.4,363.43 L314.7,363.43 L314.9,363.43 L315.2,363.43 L315.5,363.43 L315.7,363.42 L316.0,363.42 L316.3,363.42 L316.6,363.42 L316.9,363.42 L317.1,363.42 L317.4,363.42 L317.7,363.42 L317.9,363.42 L318.3,363.42 L318.6,359.05 L330.6,359.05 L331.8,359.05 L332.2,359.05 L332.6,359.05 L333.3,359.05 L334.1,359.05 L334.6,359.05 L335.0,359.05 L335.1,359.05 L335.2,359.05 L335.6,359.05 L336.0,359.05 L337.8,359.05 L339.0,359.05 L339.4,359.05 L339.8,359.05 L340.8,359.05 L341.7,359.05 L351.5,359.05 L352.7,359.21 L353.3,359.21 L354.0,359.21 L354.1,359.21 L354.2,357.25 L354.4,357.25 L354.7,357.25 L355.0,357.25 L355.2,357.25 L355.5,357.25 L355.8,357.25 L356.1,357.25 L356.4,357.25 L363.4,357.25 L364.6,379.45 L370.2,379.45 L371.4,379.45 L372.1,379.45 L372.8,379.45 L529.7,379.45 L530.9,379.45 L541.9,379.45 L543.1,379.45 L544.3,379.45 L545.5,379.45 L546.1,379.45 L546.8,379.45 L556.5,379.45 L557.7,379.45 L557.9,379.45 L558.2,379.45 L558.6,379.45 L559.1,379.45 L559.8,379.45 L560.5,379.45 L564.8,379.45 L566.0,379.45 L566.4,379.45 L566.8,379.45 L582.6,379.45 L583.8,379.45 L616.3,379.45 L617.5,379.45 L621.1,379.45 L622.3,379.45 L627.2,379.45 L628.4,379.45 L628.5,379.45 L628.6,379.45 L628.6,379.45 L628.7,379.45 L628.8,379.45 L628.9,379.45 L628.9,379.45 L629.0,379.45 L629.0,379.45 L629.1,379.45 L629.2,379.45 L629.3,379.45 L629.4,379.45 L629.5,379.45 L629.5,379.45 L629.5,379.45 L629.6,379.45 L629.7,379.45 L629.8,379.45 L629.9,379.45 L630.0,379.45 L630.1,379.45 L630.2,379.45 L630.3,379.45 L630.3,379.45 L630.3,379.45 L634.8,379.45 L636.0,379.45 L998.8,379.45 L1000.0,379.45 L1000.0,380.55 L998.8,380.55 L636.0,380.55 L634.8,380.55 L630.3,380.55 L630.3,380.55 L630.3,380.55 L630.2,380.55 L630.1,380.55 L630.0,380.55 L629.9,380.55 L629.8,380.55 L629.7,380.55 L629.6,380.55 L629.5,380.55 L629.5,380.55 L629.5,380.55 L629.4,380.55 L629.3,380.55 L629.2,380.55 L629.1,380.55 L629.0,380.55 L629.0,380.55 L628.9,380.55 L628.9,380.55 L628.8,380.55 L628.7,380.55 L628.6,380.55 L628.6,380.55 L628.5,380.55 L628.4,380.55 L627.2,380.55 L622.3,380.55 L621.1,380.55 L617.5,380.55 L616.3,380.55 L583.8,380.55 L582.6,380.55 L566.8,380.55 L566.4,380.55 L566.0,380.55 L564.8,380.55 L560.5,380.55 L559.8,380.55 L559.1,380.55 L558.6,380.55 L558.2,380.55 L557.9,380.55 L557.7,380.55 L556.5,380.55 L546.8,380.55 L546.1,380.55 L545.5,380.55 L544.3,380.55 L543.1,380.55 L541.9,380.55 L530.9,380.55 L529.7,380.55 L372.8,380.55 L372.1,380.55 L371.4,380.55 L370.2,380.55 L364.6,380.55 L363.4,402.75 L356.4,402.75 L356.1,402.75 L355.8,402.75 L355.5,402.75 L355.2,402.75 L355.0,402.75 L354.7,402.75 L354.4,402.75 L354.2,402.75 L354.1,400.79 L354.0,400.79 L353.3,400.79 L352.7,400.79 L351.5,400.95 L341.7,400.95 L340.8,400.95 L339.8,400.95 L339.4,400.95 L339.0,400.95 L337.8,400.95 L336.0,400.95 L335.6,400.95 L335.2,400.95 L335.1,400.95 L335.0,400.95 L334.6,400.95 L334.1,400.95 L333.3,400.95 L332.6,400.95 L332.2,400.95 L331.8,400.95 L330.6,400.95 L318.6,400.95 L318.3,396.58 L317.9,396.58 L317.7,396.58 L317.4,396.58 L317.1,396.58 L316.9,396.58 L316.6,396.58 L316.3,396.58 L316.0,396.58 L315.7,396.58 L315.5,396.57 L315.2,396.57 L314.9,396.57 L314.7,396.57 L314.4,396.57 L314.1,396.57 L313.8,396.57 L313.5,396.57 L313.2,396.57 L313.0,396.57 L312.7,396.57 L312.4,396.57 L312.1,396.56 L311.8,396.56 L311.5,396.56 L311.3,396.56 L311.0,396.32 L310.7,396.32 L310.4,396.32 L310.1,396.32 L309.9,396.32 L309.7,396.32 L309.7,396.32 L309.7,396.32 L309.6,396.32 L309.6,396.32 L309.3,396.32 L309.0,396.32 L308.7,396.32 L308.4,396.32 L308.1,396.32 L307.9,396.32 L307.6,396.32 L307.3,396.32 L306.1,396.31 L301.9,396.31 L301.8,396.31 L301.8,396.31 L301.3,396.31 L300.9,396.31 L300.8,396.31 L300.7,396.31 L300.3,396.31 L299.9,396.31 L299.5,396.31 L299.1,396.31 L298.5,396.31 L297.9,396.31 L297.6,396.16 L297.2,396.16 L296.2,381.50 L295.3,381.50 L294.7,381.50 L294.2,381.50 L293.2,381.50 L292.3,381.50 L291.1,381.50 L289.4,381.50 L288.2,381.50 L287.0,381.50 L286.4,381.50 L285.9,381.50 L285.6,381.50 L285.3,381.50 L285.2,396.45 L285.2,396.45 L284.8,395.33 L284.4,395.33 L284.3,395.33 L284.1,395.33 L283.7,395.33 L283.2,395.33 L283.2,394.12 L283.1,394.12 L282.7,392.88 L282.2,392.88 L282.1,392.88 L282.0,392.88 L281.7,391.63 L281.4,391.63 L281.3,391.63 L281.3,391.63 L281.0,391.63 L280.7,391.63 L280.6,390.38 L280.5,390.38 L280.1,389.05 L279.7,389.05 L279.6,389.05 L279.5,389.05 L279.1,387.72 L278.8,387.72 L278.8,389.05 L278.8,389.05 L278.5,387.72 L278.2,387.72 L278.1,386.39 L278.0,386.39 L277.7,386.39 L277.4,386.39 L277.2,385.05 L277.0,385.05 L276.6,383.28 L276.1,383.28 L274.9,383.28 L273.5,383.28 L273.1,383.28 L272.8,383.28 L272.5,383.28 L272.1,383.28 L271.8,383.28 L271.5,383.28 L271.2,383.28 L270.9,383.28 L270.6,383.28 L270.3,383.28 L269.9,383.28 L269.6,383.28 L269.2,383.28 L268.9,383.28 L268.6,383.28 L268.2,383.28 L267.9,383.29 L267.6,383.29 L267.3,383.29 L267.0,383.29 L266.7,383.54 L266.3,383.54 L266.0,383.55 L265.6,383.55 L265.3,383.55 L265.0,383.55 L264.7,383.55 L264.3,383.55 L264.0,383.55 L263.6,383.55 L263.3,383.56 L262.9,383.56 L262.7,383.57 L262.5,383.57 L262.4,383.57 L262.4,383.57 L261.2,383.57 L254.0,383.57 L253.7,383.57 L253.4,383.57 L253.1,383.57 L252.8,383.57 L252.6,383.57 L252.3,383.57 L252.0,383.57 L251.8,383.57 L251.4,383.57 L251.0,383.57 L250.8,383.57 L250.5,383.57 L250.2,383.57 L249.9,383.57 L249.5,381.79 L249.0,381.79 L247.8,381.79 L241.1,381.79 L239.9,381.79 L175.2,381.79 L175.2,381.80 L175.2,381.80 L174.0,380.00 L140.0,380.00 Z" data-stage="1 2" data-i="1" tabindex="0" role="button" aria-label="Attacker SOL holdings"/><rect class="fm-pool" x="231.0" y="456.0" width="413.0" height="28.0" rx="6" data-stage="2"/><text x="437.5" y="474.0" class="fm-pool-l" text-anchor="middle" data-stage="2">Lavarage SOL + USDC lending vaults</text><path class="fm-rib fm-drain" d="M240.1,456.0 C240.1,414.2 243.1,414.2 243.1,380.0" stroke-width="3.58" data-stage="2" data-i="2" tabindex="0" role="button" aria-label="Open 1"/><path class="fm-rib fm-drain" d="M275.1,456.0 C275.1,414.2 278.1,414.2 278.1,380.0" stroke-width="3.56" data-stage="2" data-i="3" tabindex="0" role="button" aria-label="Open 2"/><path class="fm-rib fm-drain" d="M276.0,456.0 C276.0,414.2 279.0,414.2 279.0,380.0" stroke-width="3.55" data-stage="2" data-i="4" tabindex="0" role="button" aria-label="Open 3"/><path class="fm-rib fm-drain" d="M277.0,456.0 C277.0,414.2 280.0,414.2 280.0,380.0" stroke-width="2.66" data-stage="2" data-i="5" tabindex="0" role="button" aria-label="Open 4"/><path class="fm-rib fm-drain" d="M277.8,456.0 C277.8,414.2 280.8,414.2 280.8,380.0" stroke-width="2.66" data-stage="2" data-i="6" tabindex="0" role="button" aria-label="Open 5"/><path class="fm-rib fm-drain" d="M278.7,456.0 C278.7,414.2 281.7,414.2 281.7,380.0" stroke-width="2.66" data-stage="2" data-i="7" tabindex="0" role="button" aria-label="Open 6"/><path class="fm-rib fm-drain" d="M279.5,456.0 C279.5,414.2 282.5,414.2 282.5,380.0" stroke-width="2.66" data-stage="2" data-i="8" tabindex="0" role="button" aria-label="Open 7"/><path class="fm-rib fm-drain" d="M280.4,456.0 C280.4,414.2 283.4,414.2 283.4,380.0" stroke-width="2.50" data-stage="2" data-i="9" tabindex="0" role="button" aria-label="Open 8"/><path class="fm-rib fm-drain" d="M281.2,456.0 C281.2,414.2 284.2,414.2 284.2,380.0" stroke-width="2.50" data-stage="2" data-i="10" tabindex="0" role="button" aria-label="Open 9"/><path class="fm-rib fm-drain" d="M282.1,456.0 C282.1,414.2 285.1,414.2 285.1,380.0" stroke-width="2.48" data-stage="2" data-i="11" tabindex="0" role="button" aria-label="Open 10"/><path class="fm-rib fm-drain" d="M283.4,456.0 C283.4,414.2 286.4,414.2 286.4,380.0" stroke-width="2.42" data-stage="2" data-i="12" tabindex="0" role="button" aria-label="Open 11"/><path class="fm-rib fm-drain" d="M284.2,456.0 C284.2,414.2 287.2,414.2 287.2,380.0" stroke-width="2.25" data-stage="2" data-i="13" tabindex="0" role="button" aria-label="Open 12"/><path class="fm-rib fm-drain" d="M293.2,456.0 C293.2,414.2 296.2,414.2 296.2,380.0" stroke-width="2.63" data-stage="2" data-i="14" tabindex="0" role="button" aria-label="Open 13"/><path class="fm-rib fm-drain" d="M298.1,456.0 C298.1,414.2 301.1,414.2 301.1,380.0" stroke-width="3.51" data-stage="2" data-i="15" tabindex="0" role="button" aria-label="Open 14"/><path class="fm-rib fm-drain" d="M298.9,456.0 C298.9,414.2 301.9,414.2 301.9,380.0" stroke-width="2.64" data-stage="2" data-i="16" tabindex="0" role="button" aria-label="Open 15"/><path class="fm-rib fm-drain" d="M333.1,456.0 C333.1,414.2 336.1,414.2 336.1,380.0" stroke-width="2.63" data-stage="2" data-i="17" tabindex="0" role="button" aria-label="Open 16"/><path class="fm-rib fm-drain" d="M334.2,456.0 C334.2,414.2 337.2,414.2 337.2,380.0" stroke-width="1.10" data-stage="2" data-i="18" tabindex="0" role="button" aria-label="Open 17"/><path class="fm-rib fm-drain" d="M340.7,456.0 C340.7,414.2 343.7,414.2 343.7,380.0" stroke-width="1.10" data-stage="2" data-i="19" tabindex="0" role="button" aria-label="Open 18"/><path class="fm-rib fm-drain" d="M351.7,456.0 C351.7,414.2 354.7,414.2 354.7,380.0" stroke-width="1.10" data-stage="2" data-i="20" tabindex="0" role="button" aria-label="Open 19"/><path class="fm-rib fm-drain" d="M545.8,456.0 C545.8,414.2 548.8,414.2 548.8,380.0" stroke-width="1.10" data-stage="2" data-i="21" tabindex="0" role="button" aria-label="Open 20"/><text x="437.5" y="500.0" class="fm-note fm-note-drain" text-anchor="middle" data-stage="2">3,352.250130 SOL + 72,402.662804 USDC borrowed with zero margin</text><circle class="fm-dot fm-dot-sol" cx="317.6" cy="358.0" r="4.5" data-stage="2" data-i="22" tabindex="0" role="button" aria-label="USDC sale"/><circle class="fm-dot fm-dot-sol" cx="353.2" cy="358.0" r="4.5" data-stage="2" data-i="23" tabindex="0" role="button" aria-label="USDC sale"/><circle class="fm-dot fm-dot-sol" cx="556.7" cy="358.0" r="4.5" data-stage="2" data-i="24" tabindex="0" role="button" aria-label="USDC sale"/><path class="fm-rib fm-sol-s" d="M363.6,380.0 C363.6,336.0 369.6,336.0 369.6,300.0" stroke-width="45.50" data-stage="2" data-i="25" tabindex="0" role="button" aria-label="To hop"/><path class="fm-rib fm-sol-s" d="M635.0,380.0 C635.0,336.0 641.0,336.0 641.0,300.0" stroke-width="1.10" data-stage="2" data-i="26" tabindex="0" role="button" aria-label="To hop"/><path class="fm-band fm-sol" d="M140.0,300.00 L364.4,300.00 L365.6,277.25 L406.0,277.25 L407.2,299.45 L438.7,299.45 L439.9,282.10 L440.0,282.10 L440.1,277.25 L452.8,277.25 L454.0,299.45 L635.8,299.45 L637.0,299.45 L726.2,299.45 L727.4,300.00 L998.8,300.00 L1000.0,299.45 L1000.0,300.55 L998.8,300.00 L727.4,300.00 L726.2,300.55 L637.0,300.55 L635.8,300.55 L454.0,300.55 L452.8,322.75 L440.1,322.75 L440.0,317.90 L439.9,317.90 L438.7,300.55 L407.2,300.55 L406.0,322.75 L365.6,322.75 L364.4,300.00 L140.0,300.00 Z" data-stage="2 3" data-i="27" tabindex="0" role="button" aria-label="Hop wallet SOL"/><path style="stroke:url(#lavarage-flowmap-grad)" class="fm-rib fm-bridge" d="M452.0,300.0 C452.0,217.5 678.6,217.5 678.6,150.0" stroke-width="45.50" data-stage="3" data-i="28" tabindex="0" role="button" aria-label="THORChain swap"/><path style="stroke:url(#lavarage-flowmap-grad)" class="fm-rib fm-bridge" d="M725.4,300.0 C725.4,217.5 747.9,217.5 747.9,150.0" stroke-width="1.10" data-stage="3" data-i="29" tabindex="0" role="button" aria-label="THORChain swap"/><path class="fm-band fm-eth" d="M140.0,150.00 L678.4,150.00 L679.6,127.25 L747.7,127.25 L748.9,127.00 L792.9,127.00 L794.1,150.00 L998.8,150.00 L1000.0,150.00 L1000.0,150.00 L998.8,150.00 L794.1,150.00 L792.9,173.00 L748.9,173.00 L747.7,172.75 L679.6,172.75 L678.4,150.00 L140.0,150.00 Z" data-stage="3" data-i="30" tabindex="0" role="button" aria-label="0xAd26 ETH"/><path class="fm-rib fm-eth-r" d="M792.1,150.0 C792.1,118.1 796.1,118.1 796.1,92.0" stroke-width="46.00" data-stage="3" data-i="31" tabindex="0" role="button" aria-label="To 0xD2D5"/><path class="fm-rib fm-eth-r fm-out" d="M833.5,92.0 C833.5,68.9 1000.0,68.9 1000.0,50.0" stroke-width="1.10" data-stage="4" data-i="32" tabindex="0" role="button" aria-label="To Tornado"/><path class="fm-rib fm-eth-r fm-out" d="M906.3,92.0 C906.3,68.9 1000.0,68.9 1000.0,50.0" stroke-width="20.11" data-stage="4" data-i="33" tabindex="0" role="button" aria-label="To Tornado"/><path class="fm-rib fm-eth-r fm-out" d="M954.3,92.0 C954.3,68.9 1000.0,68.9 1000.0,50.0" stroke-width="25.13" data-stage="4" data-i="34" tabindex="0" role="button" aria-label="To Tornado"/><path class="fm-band fm-eth" d="M140.0,92.00 L795.9,92.00 L797.1,69.00 L834.3,69.00 L835.5,69.38 L907.1,69.38 L908.3,79.43 L955.1,79.43 L956.3,91.45 L998.8,91.45 L1000.0,91.45 L1000.0,92.55 L998.8,92.55 L956.3,92.55 L955.1,104.57 L908.3,104.57 L907.1,114.62 L835.5,114.62 L834.3,115.00 L797.1,115.00 L795.9,92.00 L140.0,92.00 Z" data-stage="3 4" data-i="35" tabindex="0" role="button" aria-label="0xD2D5 ETH"/><text x="1010.0" y="48.0" class="fm-end fm-eth" text-anchor="start" data-stage="4">183 ETH</text><text x="1010.0" y="61.0" class="fm-end-s" text-anchor="start" data-stage="4">Tornado Cash</text><text x="1010.0" y="91.0" class="fm-end fm-muted" text-anchor="start">0.000001 ETH</text><text x="1010.0" y="104.0" class="fm-end-s" text-anchor="start">left at read</text><text x="1010.0" y="379.0" class="fm-end fm-muted" text-anchor="start">0.0007 SOL</text><text x="1010.0" y="392.0" class="fm-end-s" text-anchor="start">attacker at read</text><line class="fm-rib fm-sol-s" x1="700" x2="730" y1="472" y2="472" stroke-width="11.5"/><text x="738.0" y="476.0" class="fm-leg" text-anchor="start">width = 25% of 4,562 SOL (Solana) / of 182.98 ETH (Ethereum)</text></svg>
+              </div>
+              <p class="fm-hint">Time runs left to right with breaks (gap lengths along the bottom). USDC-pool ribbons are drawn at the attacker's realised USDC→SOL rate (0.017604 SOL per USDC); that width is an inference, and the USDC amounts in their tooltips are chain facts. Scroll sideways on small screens.</p>
+              <script type="application/json" class="fm-tips">["<p class=\"fm-tt-h\">Mayan fill \u00b7 21:12:28Z<\/p><div class=\"fm-tt-rows\"><div><span>Sent on Ethereum<\/span><b>0.039992 ETH by 0x0447\u20266cAB (via LI.FI)<\/b><\/div><div><span>Received<\/span><b>1.007520959 SOL<\/b><\/div><div><span>Share<\/span><b>0.02%<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/2pDANAjyksijqptYQKwn3KQVELtcaz7fFduGXh5mKguFT9HijeWbXbYKqVcaq1GxJkgfzCc1aqQNjo77HfrtMdxD\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><a href=\"https://solscan.io/tx/498ukk8qhr7GsBksb5YSeGuvQo1bT5NxMSQYvnqxvpt22L2suVxpNPNt4DL81GxBpK1rz3bkbvX8s71JKLFZ2m1p\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Attacker Dmbk\u2026rgU \u00b7 SOL + wSOL held<\/p><div class=\"fm-tt-rows\"><div><span>SOL borrowed<\/span><b>3,352.250129585<\/b><\/div><div><span>USDC borrowed<\/span><b>72,402.662804<\/b><\/div><div><span>USDC sold for SOL<\/span><b>72,402.666137 \u2192 1,274.571280 SOL<\/b><\/div><div><span>Peak held<\/span><b>4,511.763360 SOL<\/b><\/div><div><span>Sent to 3KAr\u2026QpL8<\/span><b>4,561.622264762 SOL<\/b><\/div><div><span>At read<\/span><b>0.000660 SOL<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/account/Dmbku99KBVBeoHDgZtksc8Ax7JQArScrGzykPRXLgrgU\" target=\"_blank\" rel=\"noopener\">Solscan account<\/a><\/p>", "<p class=\"fm-tt-h\">Open 1 \u00b7 21:38:51Z \u00b7 SOL pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>355.000000000 SOL<\/b><\/div><div><span>Vault after<\/span><b>2,968.912181113 SOL<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>185,000,000 raw units of MEW1gQ\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/5DSLcJyAk5H2CxVkDhKkqifhKdJ7uC57E3onraRHZHY3ANay5goYBJRypzbfYf8frNmv718Lobqnp8iD4UgCv5XL\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 2 \u00b7 21:48:06Z \u00b7 SOL pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>352.982311387 SOL<\/b><\/div><div><span>Vault after<\/span><b>2,615.929869726 SOL<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>1,774,490,751 raw units of ED5nyy\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/2FtTyX866fPYKZnp22P8q8pYfxWfC2kwN6A5nF7oDytCgnK6KDCRNAyKrZZ1t3KoQxyfQzDJuQpzUPXfJHzdXxw2\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 3 \u00b7 21:48:20Z \u00b7 SOL pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>352.224099046 SOL<\/b><\/div><div><span>Vault after<\/span><b>2,263.705770680 SOL<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>1,770,679,113,223 raw units of 7GCihg\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/5TKrwgUAFyfzZ7Pq27eZ15Pn8wRXQ3qddj7MULQLdybWJhpkakoWFyA3paDzSjSAfvTuFKiGQiosX4J3BHb2HugL\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 4 \u00b7 21:48:35Z \u00b7 SOL pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>263.995753284 SOL<\/b><\/div><div><span>Vault after<\/span><b>2,000.459381484 SOL<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>132,714,305 raw units of 63LfDm\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/5ugVVuJzcsPCTEA2GJXxyJfnHDp2ESHBBJyVkwynUArrCfgJkQWGnbWfbzxjAT1adB984EjJo471TD7N9qUJpKn6\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 5 \u00b7 21:48:49Z \u00b7 SOL pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>263.995753284 SOL<\/b><\/div><div><span>Vault after<\/span><b>1,737.188060000 SOL<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>1,327,143,053 raw units of KENJSU\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/53a2LtubcMQpTu4q9HPbH56aHmBxEfR35y7RXtVe4kgL9F5Te9QXG3usTPYvUjFt2JQY6YuGTBsujLwBj5fD5UEm\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 6 \u00b7 21:49:02Z \u00b7 SOL pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>263.995753284 SOL<\/b><\/div><div><span>Vault after<\/span><b>1,473.220446946 SOL<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>1,327,143,053 raw units of CzLSuj\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/xbJcspJZiA3V1Unqe7f1UnJmy4sRdQAXrjRCYqxcyMbwnr4t2xsMSFoZAZqTBodHbzgbTzKDmFpiKnpwLgfKKhg\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 7 \u00b7 21:49:16Z \u00b7 SOL pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>263.995753284 SOL<\/b><\/div><div><span>Vault after<\/span><b>1,209.411555894 SOL<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>1,327,143,053,487 raw units of 5z3EqY\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/CyUn3Tqi6V71pCfM5JRaRGqMMbMhkLm5HtYEKvaX1pmgGcMrUSGQs64WP1mJ9MhETch1ThijwHxwLJAuJd6y4fr\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 8 \u00b7 21:49:29Z \u00b7 SOL pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>247.500000000 SOL<\/b><\/div><div><span>Vault after<\/span><b>962.137212149 SOL<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>1,078,321,076,878 raw units of PEAQjk\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/24Q6m5idnXbQRdMenDptTaLkJ9fiEMtm4LUW5nhryEaP4owSazPTwvBLqrAmQmw9HWozJpVSHuWLGZ3Wjk4L3g7G\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 9 \u00b7 21:49:43Z \u00b7 SOL pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>247.500000000 SOL<\/b><\/div><div><span>Vault after<\/span><b>714.904255083 SOL<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>107,832,107,687 raw units of Morpho\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/Jhm4hi9xymUXYeLrYwt8BavUKRiuzEFvA5PuJszuoGtuiA1hsgr4LuXCTTjGiRDse6hKirNV1jesj9EQf4Zuz19\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 10 \u00b7 21:49:56Z \u00b7 SOL pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>246.348723050 SOL<\/b><\/div><div><span>Vault after<\/span><b>468.907608981 SOL<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>1,238,428,999 raw units of ukHH6c\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/56Gev2ejpgnt3rgz76YzbwBo1VrpxydUpjLFZFK89WT2zhANjPKb59b2rmrzD73LSPun7pMeKjDNFqGEvNViAih3\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 11 \u00b7 21:50:17Z \u00b7 SOL pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>240.398603170 SOL<\/b><\/div><div><span>Vault after<\/span><b>253.428448138 SOL<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>1,208,516,926 raw units of 61V8vB\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/5iHBXScXFCBsqjCBAwLucpzCWXMZirSh8wwcZvfaiCo8AgPyA8WP2rpT6qHtjUTb9gGk7XRJuKVhcSSQw9gvVbrJ\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 12 \u00b7 21:50:30Z \u00b7 SOL pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>222.750000000 SOL<\/b><\/div><div><span>Vault after<\/span><b>30.678448138 SOL<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>1,119,794,964 raw units of Ce2gx9\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/28yM5Fdp8sDZdkL3Waaadf6QmbxvkxSjLUuFCYvQGfnjQAsHYH8ePFTC1f5v5VM3hPKzVUZRYSXwASo99aPuTBiB\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 13 \u00b7 21:52:52Z \u00b7 USDC pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>14,808.435851 USDC<\/b><\/div><div><span>Vault after<\/span><b>50,214.692534 USDC<\/b><\/div><div><span>Width<\/span><b>\u2248260.69 SOL at the attacker's realised USDC\u2192SOL rate (inference)<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>128,648,544 raw units of 63LfDm\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-infer\">Inference<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/axEt7fBW9NYxm9kFdhGmXJVSwbtG2wmrmB5enjQ6rtChEN1wPC7PvucFmxeQRXeF9xZnSqNe19ZrMjMBTkqSENq\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 14 \u00b7 21:54:11Z \u00b7 USDC pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>19,800.000000 USDC<\/b><\/div><div><span>Vault after<\/span><b>30,416.238390 USDC<\/b><\/div><div><span>Width<\/span><b>\u2248348.56 SOL at the attacker's realised USDC\u2192SOL rate (inference)<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>149,077,798,716 raw units of Morpho\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-infer\">Inference<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/4ToH94j1uJ7jUyS911TgV7MvnXqP3LwCqPV67d9TL3gfGA1cJikVH73C6RkLdLHUuwm99CwSYHE9MhJjBhXusFdN\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 15 \u00b7 21:54:23Z \u00b7 USDC pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>14,850.000000 USDC<\/b><\/div><div><span>Vault after<\/span><b>15,566.238390 USDC<\/b><\/div><div><span>Width<\/span><b>\u2248261.42 SOL at the attacker's realised USDC\u2192SOL rate (inference)<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>1,118,083,490 raw units of SLXdx4\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-infer\">Inference<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/4SsvrGhsCpUBXkriuXCKq9xeNtFmtM9hbrj2gvTBh8nXmUVzQm4nM1HT1HXaZBGp2hq8WTq2tLGtj8iK3r84sbjT\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 16 \u00b7 22:03:25Z \u00b7 USDC pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>14,808.435851 USDC<\/b><\/div><div><span>Vault after<\/span><b>2,693.859264 USDC<\/b><\/div><div><span>Width<\/span><b>\u2248260.69 SOL at the attacker's realised USDC\u2192SOL rate (inference)<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>1,337,944,860,143 raw units of 5z3EqY\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-infer\">Inference<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/3u1B6rzix5GTsnnqxg9dhc3QEXvQmWtyJKAKL21yZBpF7tGQyk5EBfuWUV6usUrgk5xUNjU7agRFYpaDnd5aGe2n\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 17 \u00b7 22:03:42Z \u00b7 USDC pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>2,693.859264 USDC<\/b><\/div><div><span>Vault after<\/span><b>0.000000 USDC<\/b><\/div><div><span>Width<\/span><b>\u224847.42 SOL at the attacker's realised USDC\u2192SOL rate (inference)<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>243,390,672 raw units of KENJSU\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-infer\">Inference<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/CUaTiBWiyAHxTmJQzQVHMeJYuES9kGfNFrzb85krmVpv18hbikR7wLv9E4uypC9Lg87rm2U75fYxbWYKRu5bqKg\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 18 \u00b7 22:05:26Z \u00b7 SOL pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>31.563379796 SOL<\/b><\/div><div><span>Vault after<\/span><b>0.000000000 SOL<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>165,031,182 raw units of H74CYm\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/2GRbmUNrNVk4NsdFCA97chotvUDvxnoP2iYwSoQdH141Udtucb1DLfpH6DAUWYE1ScKu2cGEVdFm9jmUmRrA49Ks\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 19 \u00b7 22:08:20Z \u00b7 USDC pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>2,700.626330 USDC<\/b><\/div><div><span>Vault after<\/span><b>13.570987 USDC<\/b><\/div><div><span>Width<\/span><b>\u224847.54 SOL at the attacker's realised USDC\u2192SOL rate (inference)<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>244,002,077 raw units of KENJSU\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-infer\">Inference<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/2W5ZzGfJ6V175ghbZHQZJJSp6C1uAvjTaDFy9jexKZc7QiVbaLhVLj4G9j8a13sNAUxCc8ExVBJd82w8Wj7BQ2T6\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Open 20 \u00b7 22:59:36Z \u00b7 USDC pool<\/p><div class=\"fm-tt-rows\"><div><span>Borrowed<\/span><b>2,741.305508 USDC<\/b><\/div><div><span>Vault after<\/span><b>27.689955 USDC<\/b><\/div><div><span>Width<\/span><b>\u224848.26 SOL at the attacker's realised USDC\u2192SOL rate (inference)<\/b><\/div><div><span>Margin paid (user_pays)<\/span><b>0<\/b><\/div><div><span>Collateral<\/span><b>2,575,845 raw units of PEPEqn\u2026<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-infer\">Inference<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/2ngc5WcLFiGZxNZowqtz1TDAuie8QznDKfCjDPeCXwtGLhYL6DyXuwBCNgTkZXiSUjwCg6ZuTJ3QUjf6vDLDJ4pg\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">USDC \u2192 SOL \u00b7 21:59:19Z<\/p><div class=\"fm-tt-rows\"><div><span>Sold<\/span><b>49,458.438073 USDC<\/b><\/div><div><span>SOL gained<\/span><b>867.528617276<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/LUiMVm1vvWrhehNSAS1NM3JRZ88Mi6uGf216BPATn6AKVaAJsgh48dE3caUivHGXQSUbWKYExxUh6kEVarnUWqd\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">USDC \u2192 SOL \u00b7 22:08:43Z<\/p><div class=\"fm-tt-rows\"><div><span>Sold<\/span><b>20,202.921445 USDC<\/b><\/div><div><span>SOL gained<\/span><b>357.231378679<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/4MJKheAiqFprH3H3JtVP2fsMurDvJzy7fj95nTTUwfwnNcQsoHbahoK2c9npRg6XMzkCfABLwdMe2Tg2PJo7H71\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">USDC \u2192 SOL \u00b7 23:02:30Z<\/p><div class=\"fm-tt-rows\"><div><span>Sold<\/span><b>2,741.306619 USDC<\/b><\/div><div><span>SOL gained<\/span><b>49.811283627<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/3PLwyKn5AfScuxdGgRwGC5jncRDqdQoHTqXc3D4QeFVLs4JcLkfQaQdwfMKyRjbnTbYGqfgmEA89VXpGiUk2vBzw\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Attacker \u2192 3KAr\u2026QpL8 \u00b7 22:11:29Z<\/p><div class=\"fm-tt-rows\"><div><span>SOL<\/span><b>4,511.762629654<\/b><\/div><div><span>Share<\/span><b>98.9%<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/dbaygxyPYYt5qm4sgzWnbKngh5Ar6Gb4Wkc6roiTYNEkquWVZCV2RnXLoiEJra6HXEZq7scLJ7q3r8NdjgJCuTt\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Attacker \u2192 3KAr\u2026QpL8 \u00b7 23:23:11Z<\/p><div class=\"fm-tt-rows\"><div><span>SOL<\/span><b>49.859635108<\/b><\/div><div><span>Share<\/span><b>1.1%<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/9EfRWUc4TTW6i2nsgogCptLyieYsKWkCZ3xHgy8pLLEvcvMtP1bVkSmqfs6EVhNec9QZ3ZBKi5CmLf2MmfqP4Bi\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">Hop wallet 3KAr\u2026QpL8<\/p><div class=\"fm-tt-rows\"><div><span>In from attacker<\/span><b>4,561.622264762 SOL<\/b><\/div><div><span>Round trip<\/span><b>4,511.751797 SOL out through program 4yBT18\u2026, back as 3,550.448393 + 961.301607<\/b><\/div><div><span>To THORChain<\/span><b>4,511.7 + 50.0 SOL<\/b><\/div><div><span>At read<\/span><b>0.003034 SOL<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/account/3KAr5AFUELC2eNzRdRKKAGzcvCj54WBiwPN7aNtBQpL8\" target=\"_blank\" rel=\"noopener\">Solscan account<\/a><\/p>", "<p class=\"fm-tt-h\">THORChain swap \u00b7 in 22:34:50Z \u2192 out 01:00:11Z<\/p><div class=\"fm-tt-rows\"><div><span>Solana deposit<\/span><b>4,511.700000000 SOL to vault Bk3W5G\u2026<\/b><\/div><div><span>Memo<\/span><b>=:e:0xAd26371e632EC1B55fFa4a8E303e30863E887f15:17673101661/0/1670<\/b><\/div><div><span>Ethereum payout<\/span><b>180.97512778 ETH (router transferOut, memo OUT:F2EhKsN7Fsi8\u2026)<\/b><\/div><div><span>Lag<\/span><b>145 min<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/F2EhKsN7Fsi83yMGv7kRUWfcJuVvnTpRvMt3VqXeM2PtFP1Jgvu89wbzfK2WRG1nvhoViFn1wDyyRcYpSzwDnTq\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><a href=\"https://etherscan.io/tx/0xbd9259ac3c2c6c5de29006a920b5870c5309762b013be0a01abb4d05df4cc0d6\" target=\"_blank\" rel=\"noopener\">Etherscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">THORChain swap \u00b7 in 01:05:15Z \u2192 out 01:07:23Z<\/p><div class=\"fm-tt-rows\"><div><span>Solana deposit<\/span><b>50.000000000 SOL to vault EkeHgi\u2026<\/b><\/div><div><span>Memo<\/span><b>=:e:0xAd26371e632EC1B55fFa4a8E303e30863E887f15:199013031/0/18<\/b><\/div><div><span>Ethereum payout<\/span><b>2.00541137 ETH (router transferOut, memo OUT:5LSLpm75XZPe\u2026)<\/b><\/div><div><span>Lag<\/span><b>2 min<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://solscan.io/tx/5LSLpm75XZPejLAZjfwbV8JksfxWwxwaUfDtUZim6w939zSLM9oiLNvgGs4FMAMzHZSjBRwqGSCoXk5iSVHr5xYQ\" target=\"_blank\" rel=\"noopener\">Solscan tx<\/a><a href=\"https://etherscan.io/tx/0xad88e6f023228d109fde93382e6f05b96e8ab8ad59b40d2a4b96fc9fb10c2d8f\" target=\"_blank\" rel=\"noopener\">Etherscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">0xAd26\u20267f15 \u00b7 THORChain recipient<\/p><div class=\"fm-tt-rows\"><div><span>From THORChain router<\/span><b>180.97512778 + 2.00541137 ETH<\/b><\/div><div><span>Forwarded to 0xD2D5<\/span><b>182.98046881 ETH<\/b><\/div><div><span>At read<\/span><b>0.000025 ETH \u00b7 nonce 1<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://etherscan.io/address/0xad26371e632ec1b55ffa4a8e303e30863e887f15\" target=\"_blank\" rel=\"noopener\">Etherscan address<\/a><\/p>", "<p class=\"fm-tt-h\">0xAd26 \u2192 0xD2D5 \u00b7 01:12:11Z<\/p><div class=\"fm-tt-rows\"><div><span>ETH<\/span><b>182.98046881<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://etherscan.io/tx/0xe3c1108038961828a847ab9f838a494c0fcd41ccb1a8eb48550398a33c239370\" target=\"_blank\" rel=\"noopener\">Etherscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">0xD2D5 \u2192 0x6c63\u2026 \u00b7 03:25:23Z<\/p><div class=\"fm-tt-rows\"><div><span>ETH<\/span><b>3.00030000<\/b><\/div><div><span>Then to Tornado Cash<\/span><b>3 \u00d7 1 ETH, 03:26:59\u201303:29:35Z<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://etherscan.io/tx/0x9f4056a7c068d058fc0e471cbb4d99627cef041a8c8171fa0ce040bbb0d71b13\" target=\"_blank\" rel=\"noopener\">Etherscan tx<\/a><a href=\"https://etherscan.io/tx/0xb974e895faacaaf4f5947e225bed1f841bb475a869017940c141586e65893ee1\" target=\"_blank\" rel=\"noopener\">Etherscan tx<\/a><a href=\"https://etherscan.io/tx/0x3823d4b7a41c1f9dcb3961bd611f31ff8e836f977b0d6faba19bee7a12e7fe75\" target=\"_blank\" rel=\"noopener\">Etherscan tx<\/a><a href=\"https://etherscan.io/tx/0x1c3fdfa2af3b4f9a1ce3437876c640bd5520f50b1bea8191a597faabb7b95833\" target=\"_blank\" rel=\"noopener\">Etherscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">0xD2D5 \u2192 0x3966\u2026 \u00b7 03:43:35Z<\/p><div class=\"fm-tt-rows\"><div><span>ETH<\/span><b>80.00100000<\/b><\/div><div><span>Then to Tornado Cash<\/span><b>8 \u00d7 10 ETH, 03:44:59\u201303:52:23Z<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://etherscan.io/tx/0x43a3d2000cc07eb209e18db60c44770500cc35af7566950e4e7d0d45dc628065\" target=\"_blank\" rel=\"noopener\">Etherscan tx<\/a><a href=\"https://etherscan.io/tx/0x5f2998d4b21bd77f462163957e0739b5faa61e0c4ef34b765c1dd7fdcfa719cf\" target=\"_blank\" rel=\"noopener\">Etherscan tx<\/a><a href=\"https://etherscan.io/tx/0xea7edcf7bfff549f98eb3162f3b86c0cc850b5eacfb816136c4ee9aec73ffede\" target=\"_blank\" rel=\"noopener\">Etherscan tx<\/a><a href=\"https://etherscan.io/tx/0x3625e9513429900596c70f689b9b94aba6cd15857afd68097bdf56c2fdbaa689\" target=\"_blank\" rel=\"noopener\">Etherscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">0xD2D5 \u2192 0xe4c2\u2026 \u00b7 03:55:35Z<\/p><div class=\"fm-tt-rows\"><div><span>ETH<\/span><b>99.97915572<\/b><\/div><div><span>Then to Tornado Cash<\/span><b>1 \u00d7 100 ETH, 03:58:23\u201303:58:23Z<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://etherscan.io/tx/0x6e68da10f1243544cffc88d2f2875754d3e2a4138f7601340f042e4d8faa76b6\" target=\"_blank\" rel=\"noopener\">Etherscan tx<\/a><a href=\"https://etherscan.io/tx/0xfcf1b1669837cd38b9d2aa2e9b91b4ad2bef2fa3981d61d85b57124ced9769b3\" target=\"_blank\" rel=\"noopener\">Etherscan tx<\/a><\/p>", "<p class=\"fm-tt-h\">0xD2D5\u20262cd1<\/p><div class=\"fm-tt-rows\"><div><span>In<\/span><b>182.98046881 ETH from 0xAd26<\/b><\/div><div><span>Out<\/span><b>3.000300 + 80.001000 + 99.979156 ETH<\/b><\/div><div><span>At read<\/span><b>0.000001156 ETH \u00b7 nonce 3<\/b><\/div><\/div><p class=\"fm-tt-k fm-k-chain\">Chain fact<\/p><p class=\"fm-tt-l\"><a href=\"https://etherscan.io/address/0xd2d5da7720c368d08c97b78199fae2488e492cd1\" target=\"_blank\" rel=\"noopener\">Etherscan address<\/a><\/p>"]</script>
+              <script type="application/json" class="fm-caps">{"0": "Zero-margin loans took 3,352.25 SOL and 72,402.66 USDC out of Lavarage's lending vaults. The attacker turned the USDC into SOL, moved 4,561.62 SOL through THORChain to Ethereum (182.98 ETH), and put 183 ETH into Tornado Cash.", "1": "21:12:28Z: a Mayan order from 0x0447\u20266cAB (0.039992 ETH) delivers 1.0075 SOL, the attacker wallet's first funds.", "2": "21:38\u201322:59Z: 20 borrow + add-collateral pairs, each co-signed by Lavarage's key 9EvJn4\u2026, with user_pays = 0 and junk collateral. They took the SOL vault to zero (3,352.250130 SOL) and took 72,402.662804 USDC from the USDC vault, leaving 27.689955 USDC. The USDC was sold for SOL and 4,561.62 SOL went to the hop wallet 3KAr\u2026QpL8.", "3": "The hop wallet swapped 4,511.7 + 50.0 SOL to ETH via THORChain (memo =:e:0xAd26\u2026). The router paid 180.975 + 2.005 ETH, and 0xAd26 forwarded 182.9805 ETH to 0xD2D5.", "4": "03:25\u201303:58Z: 0xD2D5 split the ETH across three fresh wallets, which made 3 \u00d7 1, 8 \u00d7 10 and 1 \u00d7 100 ETH Tornado Cash deposits (183 ETH). The 100 ETH deposit was topped up by the funding address 0x0447."}</script>
+            </figure><h3>On Solana</h3><p><span class="pill">Chain fact</span> The borrowed wSOL was unwrapped in <a href="https://solscan.io/tx/5DeDzcLSAxEJdBACroLuWevh9Mt1j9Cjy8DWZ7nXSZ7SieKSsZYi4MfRmoKBEQVdmPFoHveVH8pyufGokAfiTuon"><code>5DeDzc…Tuon</code></a> and <a href="https://solscan.io/tx/14jQQFnriNJy96pvxXHdx82zMs5AioPzw2uBJBaAcXH81GZ7LR8MssVxNLnx3YNuCsL7v23LVNkLrUW4qYAhwb5"><code>14jQQF…hwb5</code></a>. The USDC was sold for SOL in three swaps: <a href="https://solscan.io/tx/LUiMVm1vvWrhehNSAS1NM3JRZ88Mi6uGf216BPATn6AKVaAJsgh48dE3caUivHGXQSUbWKYExxUh6kEVarnUWqd"><code>LUiMVm…UWqd</code></a> 49,458.438073 USDC → 867.528617 SOL; <a href="https://solscan.io/tx/4MJKheAiqFprH3H3JtVP2fsMurDvJzy7fj95nTTUwfwnNcQsoHbahoK2c9npRg6XMzkCfABLwdMe2Tg2PJo7H71"><code>4MJKhe…7H71</code></a> 20,202.921445 USDC → 357.231379 SOL; <a href="https://solscan.io/tx/3PLwyKn5AfScuxdGgRwGC5jncRDqdQoHTqXc3D4QeFVLs4JcLkfQaQdwfMKyRjbnTbYGqfgmEA89VXpGiUk2vBzw"><code>3PLwyK…vBzw</code></a> 2,741.306619 USDC → 49.811284 SOL. The attacker sent 4,511.762629654 + 49.859635108 SOL to the hop (<a href="https://solscan.io/tx/dbaygxyPYYt5qm4sgzWnbKngh5Ar6Gb4Wkc6roiTYNEkquWVZCV2RnXLoiEJra6HXEZq7scLJ7q3r8NdjgJCuTt"><code>dbaygx…CuTt</code></a> , <a href="https://solscan.io/tx/9EfRWUc4TTW6i2nsgogCptLyieYsKWkCZ3xHgy8pLLEvcvMtP1bVkSmqfs6EVhNec9QZ3ZBKi5CmLf2MmfqP4Bi"><code>9EfRWU…P4Bi</code></a>). Before swapping, the hop ran the SOL through program <code>4yBT18tBcWqCDK8p3RMXdmZMjHr3wJM7jM6HVYemEqGh</code> and got it back: <a href="https://solscan.io/tx/36xUDDUqwiD3MfBSkMiCoQywBYG8mZmHaQXRcdYFzH7RtqpqSc2scMYrdX2hJwUV3oRppT9XAXbDEM6973i33DHn"><code>36xUDD…3DHn</code></a> sent 4,511.751797303 SOL out; <a href="https://solscan.io/tx/e6z423JrNHZ2T5NxKUauWqybi2g3j61U6VK896NLBrKxyTva1XJyVxkb7QDU7SRtV4BWusn1Kkww3PVL6TFi8yM"><code>e6z423…i8yM</code></a> and <a href="https://solscan.io/tx/55aNhjw5T4n6TkgwxKXrTrWyqkLL7QRuKqpJRVc1dJBS5CkXtpP46WJxXc4icqH9Mbt9VoFt3dKU27ddQVmcAeFQ"><code>55aNhj…AeFQ</code></a> brought 3,550.448393024 + 961.301606976 back. <span class="pill">Inference · low</span> The round trip probably served as obfuscation; the program is unidentified.</p><h3>THORChain (SOL → ETH)</h3><p><span class="pill">Chain fact</span> Each Ethereum payout is a THORChain router <code>transferOut</code> (selector <code>0x574da717</code>) whose memo is <code>OUT:</code> + the Solana deposit signature. That pairs the legs exactly.</p><div class="table-scroll"><table class="hash-table"><thead><tr><th>Deposit</th><th>Solana tx</th><th>SOL</th><th>Memo</th><th>Vault</th><th>Payout</th><th>Ethereum tx</th><th>ETH</th><th>Router memo</th></tr></thead><tbody><tr><td>2026-12-14T22:34:50Z</td><td><a href="https://solscan.io/tx/F2EhKsN7Fsi83yMGv7kRUWfcJuVvnTpRvMt3VqXeM2PtFP1Jgvu89wbzfK2WRG1nvhoViFn1wDyyRcYpSzwDnTq"><code>F2EhKs…DnTq</code></a></td><td>4,511.700000000 SOL</td><td><code>=:e:0xAd26371e632EC1B55fFa4a8E303e30863E887f15:17673101661/0/1670</code></td><td><a href="https://solscan.io/account/Bk3W5GEaDu8uKqNkPHnoUntRRxDirt1jbzUZVhBjprvs"><code>Bk3W5GEaDu8uKqNkPHnoUntRRxDirt1jbzUZVhBjprvs</code></a></td><td>2026-12-15T01:00:11Z</td><td><a href="https://etherscan.io/tx/0xbd9259ac3c2c6c5de29006a920b5870c5309762b013be0a01abb4d05df4cc0d6"><code>0xbd9259…c0d6</code></a></td><td>180.97512778 ETH</td><td><code>OUT:F2EhKsN7Fsi83yMG…</code></td></tr><tr><td>2026-12-15T01:05:15Z</td><td><a href="https://solscan.io/tx/5LSLpm75XZPejLAZjfwbV8JksfxWwxwaUfDtUZim6w939zSLM9oiLNvgGs4FMAMzHZSjBRwqGSCoXk5iSVHr5xYQ"><code>5LSLpm…5xYQ</code></a></td><td>50.000000000 SOL</td><td><code>=:e:0xAd26371e632EC1B55fFa4a8E303e30863E887f15:199013031/0/18</code></td><td><a href="https://solscan.io/account/EkeHgiJN6LstdWbqzzmDkc44JP1u9manq93A7EnuBsbw"><code>EkeHgiJN6LstdWbqzzmDkc44JP1u9manq93A7EnuBsbw</code></a></td><td>2026-12-15T01:07:23Z</td><td><a href="https://etherscan.io/tx/0xad88e6f023228d109fde93382e6f05b96e8ab8ad59b40d2a4b96fc9fb10c2d8f"><code>0xad88e6…2d8f</code></a></td><td>2.00541137 ETH</td><td><code>OUT:5LSLpm75XZPejLAZ…</code></td></tr></tbody></table></div><p><span class="pill">Chain fact</span> <a href="https://solscan.io/account/Bk3W5GEaDu8uKqNkPHnoUntRRxDirt1jbzUZVhBjprvs"><code>Bk3W5GEaDu8uKqNkPHnoUntRRxDirt1jbzUZVhBjprvs</code></a>'s own transactions carry THORChain vault memos: <code>OUT:71FED5F74DDF711B5AFB…</code> and <code>MIGRATE:</code> on its sends and receipts. It moves thousands of SOL for many unrelated users, so it is not an attacker wallet.</p><h3>On Ethereum</h3><p><span class="pill">Chain fact</span> 0xAd26 received the two payouts and forwarded 182.98046881 ETH to 0xD2D5 in one transaction (<a href="https://etherscan.io/tx/0xe3c1108038961828a847ab9f838a494c0fcd41ccb1a8eb48550398a33c239370"><code>0xe3c110…9370</code></a>). 0xD2D5's three outgoing transactions (nonce 3) went to fresh wallets:</p><div class="table-scroll"><table class="hash-table"><thead><tr><th>Time</th><th>Tx</th><th>To</th><th>ETH</th><th>Tornado deposits</th><th>Recipient nonce</th></tr></thead><tbody><tr><td>2026-12-15T03:25:23Z</td><td><a href="https://etherscan.io/tx/0x9f4056a7c068d058fc0e471cbb4d99627cef041a8c8171fa0ce040bbb0d71b13"><code>0x9f4056…1b13</code></a></td><td><a href="https://etherscan.io/address/0x6c6351b7579e7612f610c2b30e0cb59f6b741c09"><code>0x6c6351b7579e7612f610c2b30e0cb59f6b741c09</code></a></td><td>3.00030000 ETH</td><td>3</td><td>nonce 3</td></tr><tr><td>2026-12-15T03:43:35Z</td><td><a href="https://etherscan.io/tx/0x43a3d2000cc07eb209e18db60c44770500cc35af7566950e4e7d0d45dc628065"><code>0x43a3d2…8065</code></a></td><td><a href="https://etherscan.io/address/0x39668317c0c13796a36ad1b780e67d74d59e0260"><code>0x39668317c0c13796a36ad1b780e67d74d59e0260</code></a></td><td>80.00100000 ETH</td><td>8</td><td>nonce 8</td></tr><tr><td>2026-12-15T03:55:35Z</td><td><a href="https://etherscan.io/tx/0x6e68da10f1243544cffc88d2f2875754d3e2a4138f7601340f042e4d8faa76b6"><code>0x6e68da…76b6</code></a></td><td><a href="https://etherscan.io/address/0xe4c2355473a4c3c7bfc3faaa7ac9aada60fe965f"><code>0xe4c2355473a4c3c7bfc3faaa7ac9aada60fe965f</code></a></td><td>99.97915572 ETH</td><td>1</td><td>nonce 2</td></tr></tbody></table></div><details class="fold"><summary>The 12 Tornado Cash deposits</summary><div class="table-scroll"><table class="hash-table"><thead><tr><th>Time</th><th>From</th><th>Pool</th><th>Tx</th></tr></thead><tbody><tr><td>2026-12-15T03:26:59Z</td><td><a href="https://etherscan.io/address/0x6c6351b7579e7612f610c2b30e0cb59f6b741c09"><code>0x6c6351b7579e7612f610c2b30e0cb59f6b741c09</code></a></td><td>1 ETH pool</td><td><a href="https://etherscan.io/tx/0xb974e895faacaaf4f5947e225bed1f841bb475a869017940c141586e65893ee1"><code>0xb974e8…3ee1</code></a></td></tr><tr><td>2026-12-15T03:28:47Z</td><td><a href="https://etherscan.io/address/0x6c6351b7579e7612f610c2b30e0cb59f6b741c09"><code>0x6c6351b7579e7612f610c2b30e0cb59f6b741c09</code></a></td><td>1 ETH pool</td><td><a href="https://etherscan.io/tx/0x3823d4b7a41c1f9dcb3961bd611f31ff8e836f977b0d6faba19bee7a12e7fe75"><code>0x3823d4…fe75</code></a></td></tr><tr><td>2026-12-15T03:29:35Z</td><td><a href="https://etherscan.io/address/0x6c6351b7579e7612f610c2b30e0cb59f6b741c09"><code>0x6c6351b7579e7612f610c2b30e0cb59f6b741c09</code></a></td><td>1 ETH pool</td><td><a href="https://etherscan.io/tx/0x1c3fdfa2af3b4f9a1ce3437876c640bd5520f50b1bea8191a597faabb7b95833"><code>0x1c3fdf…5833</code></a></td></tr><tr><td>2026-12-15T03:44:59Z</td><td><a href="https://etherscan.io/address/0x39668317c0c13796a36ad1b780e67d74d59e0260"><code>0x39668317c0c13796a36ad1b780e67d74d59e0260</code></a></td><td>10 ETH pool</td><td><a href="https://etherscan.io/tx/0x5f2998d4b21bd77f462163957e0739b5faa61e0c4ef34b765c1dd7fdcfa719cf"><code>0x5f2998…19cf</code></a></td></tr><tr><td>2026-12-15T03:45:47Z</td><td><a href="https://etherscan.io/address/0x39668317c0c13796a36ad1b780e67d74d59e0260"><code>0x39668317c0c13796a36ad1b780e67d74d59e0260</code></a></td><td>10 ETH pool</td><td><a href="https://etherscan.io/tx/0xea7edcf7bfff549f98eb3162f3b86c0cc850b5eacfb816136c4ee9aec73ffede"><code>0xea7edc…fede</code></a></td></tr><tr><td>2026-12-15T03:46:35Z</td><td><a href="https://etherscan.io/address/0x39668317c0c13796a36ad1b780e67d74d59e0260"><code>0x39668317c0c13796a36ad1b780e67d74d59e0260</code></a></td><td>10 ETH pool</td><td><a href="https://etherscan.io/tx/0x3625e9513429900596c70f689b9b94aba6cd15857afd68097bdf56c2fdbaa689"><code>0x3625e9…a689</code></a></td></tr><tr><td>2026-12-15T03:47:47Z</td><td><a href="https://etherscan.io/address/0x39668317c0c13796a36ad1b780e67d74d59e0260"><code>0x39668317c0c13796a36ad1b780e67d74d59e0260</code></a></td><td>10 ETH pool</td><td><a href="https://etherscan.io/tx/0xe0b449c81c56944c4f659d427b109125c2fc9454fea7fc0d371bfcc563e720a6"><code>0xe0b449…20a6</code></a></td></tr><tr><td>2026-12-15T03:48:35Z</td><td><a href="https://etherscan.io/address/0x39668317c0c13796a36ad1b780e67d74d59e0260"><code>0x39668317c0c13796a36ad1b780e67d74d59e0260</code></a></td><td>10 ETH pool</td><td><a href="https://etherscan.io/tx/0xd007eb9e30a3973fe533c13c8a72d09d06ba9d94c518b8a80912144d49a0c792"><code>0xd007eb…c792</code></a></td></tr><tr><td>2026-12-15T03:49:47Z</td><td><a href="https://etherscan.io/address/0x39668317c0c13796a36ad1b780e67d74d59e0260"><code>0x39668317c0c13796a36ad1b780e67d74d59e0260</code></a></td><td>10 ETH pool</td><td><a href="https://etherscan.io/tx/0x433650b94ecfcb967a6258c043d1074ee2f28ec18b21a9c1f1ec1457b48bd164"><code>0x433650…d164</code></a></td></tr><tr><td>2026-12-15T03:50:59Z</td><td><a href="https://etherscan.io/address/0x39668317c0c13796a36ad1b780e67d74d59e0260"><code>0x39668317c0c13796a36ad1b780e67d74d59e0260</code></a></td><td>10 ETH pool</td><td><a href="https://etherscan.io/tx/0x2155c1ef0f0457a0c00f2c6c9119216edd503847f52d0339f49c9e04f2f40b33"><code>0x2155c1…0b33</code></a></td></tr><tr><td>2026-12-15T03:52:23Z</td><td><a href="https://etherscan.io/address/0x39668317c0c13796a36ad1b780e67d74d59e0260"><code>0x39668317c0c13796a36ad1b780e67d74d59e0260</code></a></td><td>10 ETH pool</td><td><a href="https://etherscan.io/tx/0x68322fbbb14df9a3a98af64c21b389a853f87e844997743ac745d8fca72cb0e1"><code>0x68322f…b0e1</code></a></td></tr><tr><td>2026-12-15T03:58:23Z</td><td><a href="https://etherscan.io/address/0xe4c2355473a4c3c7bfc3faaa7ac9aada60fe965f"><code>0xe4c2355473a4c3c7bfc3faaa7ac9aada60fe965f</code></a></td><td>100 ETH pool</td><td><a href="https://etherscan.io/tx/0xfcf1b1669837cd38b9d2aa2e9b91b4ad2bef2fa3981d61d85b57124ced9769b3"><code>0xfcf1b1…69b3</code></a></td></tr></tbody></table></div></details><p><span class="pill">Chain fact</span> The 100 ETH deposit wallet had received 99.979156 ETH from 0xD2D5 and, 48 s before that, 0.037212 ETH from the funding address 0x0447. That ties the funder to the exit. Read at block 26,649,702: 0xD2D5 0.000001156 ETH; 0xAd26 0.000025201 ETH; the deposit wallets hold under 0.001 ETH each. The only other outgoing transfer is 0.016315 ETH from 0xe4c2… to <code>0xd75fe88f58344bc85e0216756965c125335f525c</code> (<a href="https://etherscan.io/tx/0x5f3b8e4670da58270c17a9cfcc730b84cec2515a550efe49eb51b3b78891c4d6"><code>0x5f3b8e…c4d6</code></a>), not identified.</p><p><span class="pill">Reported</span> StalkChain reported ~183 ETH into 0xD2D5 and then Tornado. The chain matches: 182.98 ETH in, 183 ETH deposited including the top-up.</p>
+            </details>
+          </section>
+
+          <section class="article-section" id="root-cause">
+            <details class="section-fold">
+              <summary><h2>Root cause</h2></summary>
+<h3><span class="pill">Reported</span></h3><p>Lavarage has not published a root cause at the read time; it said SIRN (Asymmetric Research) is investigating.</p><h3>What the chain shows <span class="pill">Chain fact</span></h3><ul><li>The lending vaults paid out each borrow in full to the trader's own token account, while the trader paid nothing (<code>user_pays = 0</code>).</li><li>The program accepted add-collateral with junk collateral and a co-signed payload of extreme values (u64::MAX, 10<sup>18</sup>). Normal opens carry finite values and a Jupiter swap.</li><li>Lavarage's own key <a href="https://solscan.io/account/9EvJn4BxgPrYYTD1ixeft22EMrw5Htt43qLv27jro5fJ"><code>9EvJn4BxgPrYYTD1ixeft22EMrw5Htt43qLv27jro5fJ</code></a> co-signed all 28 attacker opens, including those after the 23:13:49Z upgrade.</li><li>The program was upgraded within ~65 minutes of the first drain, and the current build contains oracle-feed checks.</li></ul><h3>Inference</h3><p><span class="pill">Inference · medium</span> Collateral and loan-to-value checks relied on a value carried in instruction data and trusted because the backend key co-signed, not on an on-chain price. The attacker either got the backend signing service to approve arbitrary payloads, or obtained the key itself. The co-signatures on attempts after the upgrade fit a signing service that does not check payloads better than a manual key compromise, but this is not proven. <span class="pill">Inference · low</span> <code>discount_bps = 10000</code> may also have zeroed the required margin. Without the pre-attack source, which field did the damage cannot be said.</p>
+            </details>
+          </section>
+
+          <section class="article-section" id="response">
+            <details class="section-fold">
+              <summary><h2>Response</h2></summary>
+<p><span class="pill">Reported</span> Lavarage paused the protocol, named the attacker addresses, and offered a 10% bounty for a 90% return by 17 Dec 02:00 UTC to <a href="https://solscan.io/account/HgAEcU7k76rBupadeTxFbJhrygdURFgUDdGGfPa2i22o"><code>HgAEcU7k76rBupadeTxFbJhrygdURFgUDdGGfPa2i22o</code></a> (Solana) or <a href="https://etherscan.io/address/0x20f152cCE3829B9Ed148e0A78e00e2db423b40Cf"><code>0x20f152cCE3829B9Ed148e0A78e00e2db423b40Cf</code></a> (Ethereum).</p><p><span class="pill">Chain fact</span> The program was upgraded at 23:13:49Z on 14 Dec and twice on 15 Dec. At the read time (2026-12-17T11:15:36Z), the Solana return address has no transaction after the exploit and the Ethereum one has never received a transfer. The SOL vault holds 6.928327958 SOL and the USDC vault 331.089489 USDC.</p>
+            </details>
+          </section>
+
+          <section class="article-section" id="lessons">
+            <details class="section-fold">
+              <summary><h2>Lessons</h2></summary>
+<ul><li>Never let a borrow be paid out before the program has verified, on chain, that the position holds collateral worth more than the loan at an oracle price.</li><li>A backend co-signature is authentication, not validation. The program must bound every economic field (margin, discount, price) itself.</li><li>Reject borrows with zero margin or 100% discount at the program level.</li><li>Monitor for opens whose borrowed funds do not reach the position account, and for single opens that take a large share of a vault.</li><li>Publish verifiable builds so third parties can audit what is deployed.</li></ul>
+            </details>
+          </section>
+
+          <section class="article-section" id="gaps">
+            <details class="section-fold">
+              <summary><h2>Coverage gaps</h2></summary>
+<ul><li>No official post-mortem; the program is not verified and the pre-attack ELF was not recovered. The meaning of the 41-byte add-collateral payload is inferred from comparing transactions.</li><li>How the attacker obtained co-signatures from <code>9EvJn4…</code> (signing-service abuse vs key compromise) is unknown.</li><li>No USD loss is computed; no project USD figure was verified.</li><li>Lavarage says part of the funds went to CEXs. This trace found no exchange deposit; everything that reached Ethereum went to Tornado Cash, apart from 0.016315 ETH to an unidentified address. A CEX leg may exist outside the traced path (e.g. the junk-collateral sales or the funder's history).</li><li>Program <code>4yBT18…</code> (hop round trip) and the second THORChain vault <code>EkeHgi…</code> are not otherwise identified; the THORChain label rests on memo formats and the router contract.</li><li>The funder 0x0447's earlier history (Nov 2026 inflows from <code>0x681b54…</code> and <code>0x370a7e…</code>) is not traced.</li><li>Tornado withdrawals cannot be linked to these deposits from chain data.</li><li>The PANews article and the StalkChain post were not read directly here.</li></ul>
+            </details>
+          </section>
+
+          <section class="article-section" id="references">
+            <details class="section-fold">
+              <summary><h2>References</h2></summary>
+<ul><li><a href="https://x.com/Lavaragexyz/status/2132709558993002959">Lavarage — incident notice (X, pointer)</a></li><li><a href="https://x.com/Lavaragexyz/status/2132765646178131995">Lavarage — attacker addresses (X, pointer)</a></li><li><a href="https://x.com/Lavaragexyz/status/2132766514315231406">Lavarage — bounty offer (X, pointer)</a></li><li><a href="https://panews.io/articles/01a2787a-a72d-7777-9155-ae26bf35d918">PANews report</a></li><li><a href="https://www.npmjs.com/package/@lavarage/sdk">@lavarage/sdk on npm (8.0.17)</a></li><li><a href="https://verify.osec.io/status/1avaAUcjccXCjSZzwUvB2gS3DzkkieV2Mw8CjdN65uu">OtterSec verified-build status</a></li><li><a href="https://explorer-api.mayan.finance/v3/swap/trx/2pDANAjyksijqptYQKwn3KQVELtcaz7fFduGXh5mKguFT9HijeWbXbYKqVcaq1GxJkgfzCc1aqQNjo77HfrtMdxD">Mayan explorer API, funding order</a></li><li><a href="/incident/lavarage-staking-pool-exploit-dec-2026">Wiki incident entry</a></li></ul>
+            </details>
+          </section>
+
+          <section class="article-section" id="appendix-a">
+            <details class="section-fold">
+              <summary><h2>Appendix A — all hashes (CSV)</h2></summary>
+<p>85 signatures and hashes cited on this page.</p><p><a class="download-link" href="/investigations/lavarage-staking-pool-investigation-hashes.csv" download>Download CSV (85 rows)</a></p>
+            </details>
+          </section>
+
+          <p class="muted">Labels: chain fact = read from Solana or Ethereum by this investigation; reported = stated by the project or a third party; inference = this investigation's reading, with confidence.</p>
+        </article>
+      </main>
+    </div>
+    <script src="/investigations/investigation.js"></script>
+    <script>
+      (function () {
+        function openTo(id) {
+          var el = id && document.getElementById(id);
+          if (!el) return;
+          var own = el.querySelector(':scope > details.section-fold');
+          if (own) own.open = true;
+          for (var d = el.closest('details'); d; d = d.parentElement && d.parentElement.closest('details')) d.open = true;
+          el.scrollIntoView();
+        }
+        document.addEventListener('click', function (e) {
+          var a = e.target.closest('a[href^="#"]');
+          if (a) { e.preventDefault(); history.pushState(null, '', a.getAttribute('href')); openTo(a.getAttribute('href').slice(1)); }
+          var b = e.target.closest('[data-fold]');
+          if (b) document.querySelectorAll('details.section-fold').forEach(function (d) { d.open = b.dataset.fold === 'open'; });
+        });
+        window.addEventListener('hashchange', function () { openTo(location.hash.slice(1)); });
+        if (location.hash) openTo(location.hash.slice(1));
+      })();
+    </script>
+  </body>
+</html>
