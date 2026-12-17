@@ -26,6 +26,14 @@ export const investigationDrafts: InvestigationDraft[] = [
     published: false,
   },
   {
+    incidentId: "gmx-solana-order-timing-dec-2026",
+    title: "GMX-Solana order-timing arbitrage",
+    date: "2026-12-05",
+    href: "/investigations/gmx-solana-order-timing-investigation.html",
+    status: "draft",
+    published: false,
+  },
+  {
     incidentId: "loopscale-genesis-vault-nov-2026",
     title: "Loopscale Genesis Vault exploits",
     date: "2026-11-01",
