@@ -122,8 +122,10 @@
       var b = box.getBoundingClientRect(), r = el.getBoundingClientRect();
       var x = ev && ev.clientX ? ev.clientX : r.left + r.width / 2, y = ev && ev.clientY ? ev.clientY : r.top + r.height / 2;
       var left = x - b.left + box.scrollLeft + 14, top = y - b.top + 14;
-      if (left + 340 > box.scrollLeft + box.clientWidth) left = x - b.left + box.scrollLeft - 344;
-      tt.style.left = Math.max(4, left) + "px"; tt.style.top = Math.min(top, box.clientHeight - 40) + "px";
+      var maxLeft = box.scrollLeft + box.clientWidth - tt.offsetWidth - 4;
+      if (left > maxLeft) left = x - b.left + box.scrollLeft - tt.offsetWidth - 14;
+      tt.style.left = Math.max(box.scrollLeft + 4, Math.min(left, maxLeft)) + "px";
+      tt.style.top = Math.max(4, Math.min(top, box.clientHeight - tt.offsetHeight - 4)) + "px";
     }
     function show(el, ev) { tt.innerHTML = tips[+el.dataset.i]; tt.hidden = false; place(el, ev); }
     function unpin() { if (pinned) pinned.classList.remove("fm-pin"); pinned = null; tt.classList.remove("fm-pinned"); tt.hidden = true; }
