@@ -1,5 +1,33 @@
 [
   {
+    "id": "drift-v1-refund-vault-dec-2026",
+    "title": "Drift V1 legacy refund vault exploit",
+    "date": "2026-12-17",
+    "category": "application",
+    "severity": "high",
+    "estimatedLossUsd": null,
+    "lossDescription": "Circular.fi's Ben reported about 540,000 USDC in unclaimed refunds affected. PandaSecurity measured a 540,096.43 USDC vault decrease through December 17; Arisk later estimated approximately 540,300 USDC stolen. These estimates are not a reconciled net-loss figure.",
+    "summary": "On December 16–18, 2026 UTC, Drift V1's legacy Solana refund vault was drained, affecting unclaimed refunds owed to former users. This is separate from Drift's April 2026 multisig exploit.",
+    "details": "Circular.fi's Ben reported that a claimed account retained its trading balance, which could be moved through order-expiry fees to a fresh account and claimed again. Stalkchain reported that the vault fell from 540,258.530896 USDC to 162.100896 USDC on December 17 and later to 0.003021 USDC. A sampled December 17 transaction shows a successful 0.3 USDC vault decrease and SettlePosition and ClaimCollateral instructions; it does not independently prove the complete loop or total loss.",
+    "rootCause": "Circular.fi's Ben attributed the exploit to a refund claim that did not clear the account's trading balance, allowing a previously paid entitlement to be moved and claimed again. This mechanism is reported rather than independently reconstructed here.",
+    "response": "Ben warned remaining V1 users on December 17. A project-specific response, recovery and reimbursement plan had not been confirmed in the sources reviewed; later developments may change this.",
+    "tags": ["drift", "legacy-program", "refund", "accounting", "usdc"],
+    "sources": [
+      {"label": "Circular.fi's Ben — incident disclosure", "url": "https://x.com/bencirc/status/2133651105376796874"},
+      {"label": "Circular.fi's Ben — warning", "url": "https://x.com/bencirc/status/2133603439007666499"},
+      {"label": "PandaSecurity — refund vault analysis", "url": "https://www.panda-security.xyz/blog/drift-v1-refund-claim-balance-drain/"},
+      {"label": "Stalkchain — vault analysis and update", "url": "https://stalkchain.com/news/drift-v1-refund-vault-drained-540k-usdc-solana"},
+      {"label": "Arisk — reported later loss estimate", "url": "https://x.com/Arisk_io/status/2133844945643700335"},
+      {"label": "Solscan — sample 0.3 USDC claim", "url": "https://solscan.io/tx/4QCzPQccLBG98X86nKfSD8zfoPG2Dk939VLZze8o63enR3RN917skhpyXHjbjNuZXwuSqNogeXHdEHNGDzF78mZ"}
+    ],
+    "lesson": "Retired programs that retain user assets need ongoing monitoring and settlement designs that extinguish paid entitlements.",
+    "mitigations": [
+      "Ensure claims atomically debit or extinguish the underlying entitlement.",
+      "Test whether balances can be transferred or reused after a claim, including through order fees.",
+      "Monitor legacy vaults and plan secure handling of unclaimed funds during protocol wind-down."
+    ]
+  },
+  {
     "id": "omnipair-v1-pool-exploit-dec-2026",
     "title": "Omnipair V1 pool pricing exploit",
     "date": "2026-12-14",
