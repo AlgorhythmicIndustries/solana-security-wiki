@@ -82,6 +82,14 @@ export const investigationDrafts: InvestigationDraft[] = [
     published: false,
   },
   {
+    incidentId: "proxima-wallet-log-exposure-nov-2026",
+    title: "Proxima wallet key exposure through monitoring logs",
+    date: "2026-11-14",
+    href: "/investigations/proxima-wallet-log-exposure-investigation.html",
+    status: "draft",
+    published: false,
+  },
+  {
     incidentId: "loopscale-genesis-vault-nov-2026",
     title: "Loopscale Genesis Vault exploits",
     date: "2026-11-01",
