@@ -10,6 +10,14 @@ export interface InvestigationDraft {
 /** Static HTML IR notes served from /investigations/. Not live wiki articles. */
 export const investigationDrafts: InvestigationDraft[] = [
   {
+    incidentId: "drift-v1-refund-vault-dec-2026",
+    title: "Drift v1 legacy refund vault exploit",
+    date: "2026-12-17",
+    href: "/investigations/drift-v1-refund-vault-investigation.html",
+    status: "draft",
+    published: false,
+  },
+  {
     incidentId: "latitude-sol-prime-validator-drain-dec-2026",
     title: "Latitude.sh incident and SOL Prime validator wallet drain",
     date: "2026-12-07",
