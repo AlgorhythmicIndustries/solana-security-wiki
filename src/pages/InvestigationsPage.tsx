@@ -18,7 +18,7 @@ export function InvestigationsPage() {
         coverage gaps.
       </p>
       <p className="muted">
-        {sorted.length} investigations (Drift v1 legacy refund vault exploit through OptiFi).
+        {sorted.length} investigations (Gala Bridge cross-chain exploit (Solana leg) through OptiFi).
       </p>
       <ul className="timeline">
         {sorted.map((d) => {

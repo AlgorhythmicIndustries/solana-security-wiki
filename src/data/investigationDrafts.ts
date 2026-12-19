@@ -10,6 +10,14 @@ export interface InvestigationDraft {
 /** Static HTML IR notes served from /investigations/. Not live wiki articles. */
 export const investigationDrafts: InvestigationDraft[] = [
   {
+    incidentId: "gala-bridge-exploit-dec-2026",
+    title: "Gala Bridge cross-chain exploit (Solana leg)",
+    date: "2026-12-18",
+    href: "/investigations/gala-bridge-investigation.html",
+    status: "draft",
+    published: false,
+  },
+  {
     incidentId: "drift-v1-refund-vault-dec-2026",
     title: "Drift v1 legacy refund vault exploit",
     date: "2026-12-17",
