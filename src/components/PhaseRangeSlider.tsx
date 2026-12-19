@@ -161,6 +161,8 @@ export function PhaseRangeSlider({
   const endHandlePct = ((rangeEndPhase + 1) / N) * 100;
 
   const resetRange = () => onRangeChange(0, N - 1);
+  const upcomingEndPhase = Math.max(0, N - 2);
+  const showUpcomingOnly = () => onRangeChange(0, upcomingEndPhase);
 
   return (
     <div className="timeline-slider phase-range-slider">
@@ -172,6 +174,14 @@ export function PhaseRangeSlider({
           <strong>{simdPhaseLabel(SIMD_PIPELINE_PHASES[rangeEndPhase])}</strong>
         </span>
         <div className="timeline-slider-actions">
+          <button
+            type="button"
+            className="timeline-slider-reset"
+            onClick={showUpcomingOnly}
+            disabled={rangeStartPhase === 0 && rangeEndPhase === upcomingEndPhase}
+          >
+            Upcoming only
+          </button>
           <button
             type="button"
             className="timeline-slider-reset"

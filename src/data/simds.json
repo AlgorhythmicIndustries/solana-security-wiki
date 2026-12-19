@@ -4,122 +4,35 @@
       "id": "simd-0326-alpenglow",
       "number": 326,
       "title": "Alpenglow consensus protocol (Votor)",
-      "phase": "scheduled",
-      "phaseDetail": "Approved by governance (Sep 2025, 98.94% YES). Private cluster testing. Agave 4.1 release targeted Q3 2026, mainnet activation late 2026.",
+      "phase": "activated",
+      "phaseDetail": "Votor activated on mainnet at Epoch 1064 (slot 459,653,000, October 21, 2026) via Agave 4.3 following September 2025 governance approval (~98.3–98.9% YES). Companion Rotor block propagation, Smart Sampling, and pool-based stake distribution remain deferred to follow-on SIMDs.",
       "category": "consensus",
-      "shortDescription": "Replaces Proof-of-History and TowerBFT with Votor — a BLS-aggregated, off-chain voting protocol that reduces deterministic finality from ~12.8s to ~150ms and tolerates 20% Byzantine + 20% offline stake.",
-      "securityImplications": "Alpenglow's safety story is qualitatively different from TowerBFT's. The Votor design provides explicit machine-checked safety and liveness proofs against a 20+20 fault model (20% adversarial, 20% offline) — a level of formal rigor the current protocol does not have. Vote aggregation moves from on-chain transactions (consuming ~75% of block space, exposed to censorship and reordering games) to off-chain BLS aggregation, removing an attack surface where adversarial leaders could selectively include or exclude validator votes. Finality dropping from ~12.8s to ~150ms compresses the window in which an attacker who has compromised a key (multisig signer, hot wallet, oracle) can race a fix or front-run a recovery transaction; this is directly relevant to incidents like Drift, where the laundering window from drain to bridged-out USDC was hours, but pre-signed multisig transactions sat dormant for days.\n\nThe migration itself is the largest single risk. Alpenglow completely replaces consensus, including all voting logic — there is no graceful fallback to TowerBFT once activated. The SIMD acknowledges this explicitly. Three components from the Alpenglow whitepaper (Rotor block propagation, lazy/asynchronous execution, and pool-based stake distribution) are deferred to follow-on SIMDs, meaning the activated version is partial and Solana will run a hybrid (new Votor + old Turbine) consensus stack for some period — a configuration that has not existed before and whose interaction failure modes are only exercisable on mainnet.",
-      "relatedIncidents": [],
+      "shortDescription": "Replaced Proof-of-History timing dependencies and TowerBFT with Votor — an off-chain, BLS-aggregated direct voting protocol that drops deterministic finality from ~12.8s to ~150ms and tolerates 20% Byzantine + 20% offline stake.",
+      "securityImplications": "Alpenglow's safety model is qualitatively stronger than TowerBFT's. Votor provides machine-checked safety and liveness proofs under a 20+20 fault model (20% adversarial stake, 20% offline stake) — formal rigor the legacy protocol lacked. Moving vote aggregation from on-chain transactions (previously consuming ~50–75% of block space and exposed to leader censorship and reordering) to off-chain BLS12-381 certificates eliminated a major voting attack surface. Compressing deterministic finality from ~12.8s to ~150ms also tightens settlement guarantees for exchanges and bridges and narrows short-window race conditions, though it does not prevent long-running key-compromise or social-engineering drains like the April 2026 Drift exploit.\n\nEven after mainnet activation in October 2026, two major security frontiers remain open. First, because Rotor (the proposed Turbine replacement), Smart Sampling, and pool-based stake distribution were explicitly split out to follow-on SIMDs, Solana currently operates a hybrid Votor + Turbine stack whose long-term edge cases under adversarial shred propagation remain to be hardened. Second, Alpenglow's BLS12-381 vote aggregation relies on classical elliptic-curve cryptography vulnerable to Shor's algorithm — which is why core developers rapidly drafted SIMD-0772 (parallel ML-DSA-44 finality votes, targeted February 2027) and the longer-term Quantumglow hash-based consensus architecture (late 2027). Downstream, collapsing legacy confirmed/finalized states into near-instant certificates also requires RPCs, bridges, and custody pipelines to audit any assumptions hardcoded around multi-slot confirmation windows.",
+      "relatedIncidents": ["drift-protocol-apr-2026", "turbine-giant-block-feb-2023"],
       "supersedes": [],
-      "dependencies": ["simd-0185-vote-account-state", "simd-0296-bls-syscalls"],
+      "dependencies": [
+        "simd-0185-vote-account-v4",
+        "simd-0388-bls12-381-syscalls",
+        "simd-0387-bls-pubkey-vote-account",
+        "simd-0357-validator-admission-ticket"
+      ],
       "sources": [
         {"label": "SIMD-0326 (proposal)", "url": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0326-alpenglow.md"},
         {"label": "Alpenglow whitepaper v1.1 (Anza)", "url": "https://www.anza.xyz/alpenglow-1-1"},
         {"label": "Blockworks — governance vote passes", "url": "https://blockworks.com/news/solana-governance-passes-alpenglow"},
-        {"label": "Alchemy — consensus upgrade explained", "url": "https://www.alchemy.com/blog/solana-alpenglow"},
-        {"label": "Helius — Defi Dev Corp on SIMD-0326", "url": "https://defidevcorp.beehiiv.com/p/simd-0326"}
-      ]
-    },
-    {
-      "id": "simd-0204-slashable-event-verification",
-      "number": 204,
-      "title": "Slashable Event Verification",
-      "phase": "scheduled",
-      "phaseDetail": "Accepted. Feature gate activation pending; rollout coordinated with prerequisite SIMD-0180.",
-      "category": "validator_accountability",
-      "shortDescription": "Introduces an on-chain Slashing program (S1ashing11111111111111111111111111111111111) that verifies and records cryptographic proofs of validator misbehavior — initially limited to duplicate block production. No financial penalties yet; this is the verification substrate that future slashing SIMDs build on.",
-      "securityImplications": "SIMD-0204 is the first formal step toward programmatic slashing on Solana, a feature Solana has notably lacked relative to peer Proof-of-Stake networks. Today, validator misbehavior is handled through social coordination — affected stake is identified after the fact, validators are removed from delegation programs, and there is no on-chain economic penalty. This works for honest mistakes but provides no deterrent against deliberate consensus attacks. The September 2022 mainnet halt, caused by a validator producing duplicate blocks in a single slot, took eight hours to resolve and exposed the absence of automated misbehavior accountability.\n\nThe deliberately narrow scope is itself a security choice. By verifying only one violation type (duplicate blocks) and recording proofs without imposing penalties, SIMD-0204 separates the hard problem (cryptographic proof of misbehavior) from the contentious problem (what penalty applies, and how to handle false positives from honest hardware failures). The Slashing program is non-upgradable except through validator software updates, removing a class of governance-attack risk where a compromised authority could disable enforcement. The on-chain ProofReport accounts also create a public, immutable record that delegators, dashboards, and SFDP can use to make informed delegation decisions — moving slashing-adjacent accountability into the network even before slashing itself activates.",
-      "relatedIncidents": [],
-      "supersedes": [],
-      "dependencies": ["simd-0180-vote-account-leader-schedule"],
-      "sources": [
-        {"label": "SIMD-0204 (proposal)", "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/204"},
-        {"label": "Anza — first step to slashing", "url": "https://www.anza.xyz/blog/simd-0204-the-first-step-to-slashing-on-solana"},
-        {"label": "Helius — bringing slashing to Solana", "url": "https://www.helius.dev/blog/bringing-slashing-to-solana"},
-        {"label": "Harkness Institute analysis", "url": "https://medium.com/@hrknsinst/simd-0204-building-the-foundation-for-slashing-on-solana-25ea26daf491"}
-      ]
-    },
-    {
-      "id": "simd-0212-programmatic-slashing",
-      "number": 212,
-      "title": "Programmatic Slashing",
-      "phase": "review",
-      "phaseDetail": "In review. Builds on SIMD-0204; defines economic penalties and slashing percentages. No governance vote scheduled yet.",
-      "category": "validator_accountability",
-      "shortDescription": "Defines actual stake penalties for validator violations recorded by SIMD-0204's Slashing program. Translates verifiable proofs of misbehavior into automatic stake reductions, applied to both validator and delegator stake.",
-      "securityImplications": "SIMD-0212 is where slashing acquires teeth. The interaction with SIMD-0204 follows the standard pattern from Ethereum's beacon chain: 0204 establishes an immutable record of misbehavior, and 0212 attaches economic consequences. The contentious design decisions concentrate here — what percentage of stake is slashed for duplicate blocks vs. consensus-equivocation vs. liveness failures, what fraction of slashed stake is burned vs. redistributed, and how delegator stake is treated when their chosen validator misbehaves. These choices materially affect the delegation market: harsh slashing centralizes stake toward operationally-mature validators (helpful for security, bad for decentralization), while lenient slashing fails to deter genuinely malicious behavior.\n\nThe security upside is well-established from peer networks: programmatic slashing is one of the most effective deterrents against the equivocation and double-signing attacks that compromise consensus safety. The downside is that mature slashing systems also introduce a new failure mode — false-positive slashing from operational mistakes (key rotation errors, multi-instance bugs) can wipe out stake from honest operators. Ethereum's beacon chain has slashed under 0.1% of validators, almost all from operational error rather than malice; the sequencing of 0204 (logging without penalty) before 0212 (penalty) is partly intended to surface false-positive rates before financial consequences attach.",
-      "relatedIncidents": [],
-      "supersedes": [],
-      "dependencies": ["simd-0204-slashable-event-verification"],
-      "sources": [
-        {"label": "Helius — bringing slashing to Solana (covers SIMD-0212)", "url": "https://www.helius.dev/blog/bringing-slashing-to-solana"},
-        {"label": "Anza — slashing roadmap context", "url": "https://www.anza.xyz/blog/simd-0204-the-first-step-to-slashing-on-solana"}
-      ]
-    },
-    {
-      "id": "simd-0180-vote-account-leader-schedule",
-      "number": 180,
-      "title": "Use Vote Account Address to Key Leader Schedule",
-      "phase": "scheduled",
-      "phaseDetail": "Accepted (late 2024). Feature gate activation pending; prerequisite for SIMD-0204 slashing rollout.",
-      "category": "validator_accountability",
-      "shortDescription": "Changes Solana's leader election to key off the vote account public key (which represents staked authority) instead of the validator identity key. Subtle protocol-level change with significant downstream implications for slashing attribution.",
-      "securityImplications": "Today's leader schedule is keyed on validator identity, which is decoupled from the stake account that delegated authority to that validator. This indirection makes it hard to definitively attribute a misbehaving block to a specific quantity of stake — the validator identity could be temporarily controlled by a compromised key, the stake delegation could have moved, or multiple stake accounts could be associated with the same identity. For social coordination this is acceptable. For automated programmatic slashing, this ambiguity is fatal: you cannot deterministically slash 'whichever stake authorized this validator at this slot' without an unambiguous mapping.\n\nSIMD-0180 fixes the substrate. By keying leader election directly on the vote account address, every block-producing slot is tied to a specific staked authority that can be slashed unambiguously. This is why the slashing roadmap depends on it: SIMD-0204 records proofs against vote accounts, SIMD-0212 will slash vote accounts. The change is subtle enough that it has minimal direct user-visible impact, but it is a hard prerequisite for the entire validator accountability story. It also incidentally improves analytics: validator behavior over time can now be tracked against the specific stake that authorized it, rather than requiring inference from off-chain databases.",
-      "relatedIncidents": [],
-      "supersedes": [],
-      "dependencies": [],
-      "sources": [
-        {"label": "SIMD-0180 (proposal)", "url": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0180-vote-account-keyed-leader-schedule.md"},
-        {"label": "Helius — slashing prerequisite context", "url": "https://www.helius.dev/blog/bringing-slashing-to-solana"}
-      ]
-    },
-    {
-      "id": "simd-async-execution-roadmap",
-      "number": 324,
-      "title": "Asynchronous Program Execution (roadmap: SIMDs 0083, 0192, 0290, 0295, 0297, 0298, 0307)",
-      "phase": "review",
-      "phaseDetail": "Tracking issue #324. Coordinated set of SIMDs in various states: SIMD-0083 (Relax Entry Constraints) accepted; SIMD-0192/0290/0295/0297 (relaxation SIMDs) in review; SIMD-0298 (consensus on execution) and SIMD-0307 (block footer) in review.",
-      "category": "execution",
-      "shortDescription": "A coordinated set of proposals that decouples consensus voting from transaction execution, allowing validators to vote on a block immediately upon receipt instead of after fully executing it. Prerequisite for multiple concurrent proposers and shorter block times.",
-      "securityImplications": "The current Solana model couples consensus and execution: validators must replay every transaction in a block before voting on it. This provides a strong implicit security property — every voting validator has independently verified that the block's claimed state transitions are correct — but it forces consensus latency to track the slowest computationally-expensive transaction. The async execution roadmap loosens this coupling by allowing votes to be cast on receipt of a structurally-valid block, with execution following asynchronously and reconciled later via a separate consensus channel (SIMD-0298: bank_hash in block footer).\n\nThe security tradeoffs are substantial and not yet fully understood. The relaxation SIMDs (0192, 0290, 0295, 0297) systematically convert what are currently 'protocol violations' (invalidate the block) into 'runtime errors' (transaction fails, block is still valid) — for example, SIMD-0192 makes invalid address-lookup-table references a runtime error rather than a block validity issue. This is necessary because validators voting before execution cannot know which transactions will fail. But it also means an attacker who can construct a block containing many transactions that fail at runtime can cause validators to vote for blocks they would currently reject, with delayed economic impact. The compensating control is SIMD-0298's post-hoc consensus on execution results via the block footer — but this introduces a new consensus failure mode where validators agree on a block but disagree on what executing it produced. The migration also opens the door to multiple concurrent proposers (Constellation), which is its own security story.",
-      "relatedIncidents": [],
-      "supersedes": [],
-      "dependencies": [],
-      "sources": [
-        {"label": "Async Execution roadmap (issue #324)", "url": "https://github.com/solana-foundation/solana-improvement-documents/issues/324"},
-        {"label": "Helius — Asynchronous Program Execution", "url": "https://www.helius.dev/blog/asynchronous-program-execution"},
-        {"label": "SIMD-0083 — Relax Entry Constraints", "url": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0083-relax-entry-constraints.md"},
-        {"label": "Original APExB SIMD (PR #45)", "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/45"}
-      ]
-    },
-    {
-      "id": "simd-constellation-mcp",
-      "number": null,
-      "title": "Constellation: Multiple Concurrent Proposers (MCP)",
-      "phase": "draft",
-      "phaseDetail": "Anza published the Constellation whitepaper in March 2026; SIMD not yet formally numbered. Public debate ongoing. Vote expected in 2026 — late Q2 or Q3 estimated.",
-      "category": "consensus",
-      "shortDescription": "Replaces single-leader block proposal with multiple concurrent proposers operating on a 50ms economic tick. Each proposer includes transactions in parallel and broadcasts erasure-coded shreds to attesters; ordering is deterministic once enough symbols are decoded.",
-      "securityImplications": "MCP attacks two security problems that single-leader designs structurally cannot solve. First is censorship resistance: under single-leader, the slot's leader has unilateral inclusion authority for that slot's window, which has been the root cause of pervasive sandwich attacks, oracle-update front-running, and the structural advantages that incentivize private mempools and validator-side MEV extraction. Constellation's erasure-coded multi-proposer model means censoring a transaction requires colluding with a stake-weighted majority of concurrent proposers, raising the cost of inclusion attacks by orders of magnitude. Second is leader-corruption blast radius: today, a compromised leader key can selectively include malicious transactions or reorder for a full slot. Under MCP, the same compromise can affect at most one proposer's contribution to a 50ms tick.\n\nThe security cost is significant added complexity in the proposer-attester protocol. Concurrent proposers can include conflicting transactions touching the same accounts, which the protocol resolves via deterministic post-decode ordering; this introduces new failure modes around fee manipulation (the SIMD requires every fee-payer account to maintain ~0.001 SOL minimum reserve to prevent griefing) and slashing (proposer accountability under MCP is a separate, unresolved design point per the current draft). MCP is also coupled to async execution — without it, validators cannot vote in 50ms on blocks they have not executed. The overall effect is a protocol that is more secure against the censorship and front-running threats but has more places to make implementation mistakes, and the post-Drift threat model (sophisticated long-running social engineering) is largely orthogonal to what MCP addresses.",
-      "relatedIncidents": [],
-      "supersedes": [],
-      "dependencies": ["simd-0326-alpenglow", "simd-async-execution-roadmap"],
-      "sources": [
-        {"label": "Constellation proposal tracker (Anza)", "url": "https://constellation.anza.xyz/"},
-        {"label": "Helius — What is Constellation?", "url": "https://www.helius.dev/blog/constellation"},
-        {"label": "SolanaFloor — community divided", "url": "https://solanafloor.com/news/solana-community-divided-over-anza-mcp-proposal-impact-validators-perps-trading"},
-        {"label": "Messari — State of Solana Q4 2025", "url": "https://messari.io/report/state-of-solana-q4-2025"}
+        {"label": "Alchemy — consensus upgrade explained", "url": "https://www.alchemy.com/blog/solana-alpenglow"}
       ]
     },
     {
       "id": "simd-0153-zk-elgamal-proof-program",
       "number": 153,
-      "title": "ZK ElGamal Proof Program (currently disabled pending re-audit)",
-      "phase": "scheduled",
-      "phaseDetail": "Accepted and originally activated. Disabled via feature gate at epoch 805 (June 19, 2025) following critical Fiat-Shamir vulnerability disclosure. Pending re-enablement after Code4rena audit (August 2025) and follow-on fixes.",
+      "title": "ZK ElGamal Proof Program",
+      "phase": "activated",
+      "phaseDetail": "Re-enabled on mainnet on June 17, 2026, ending the year-long security pause triggered at Epoch 805 (June 19, 2025) after two soundness vulnerabilities and the August 2025 Code4rena public audit.",
       "category": "cryptography",
-      "shortDescription": "Native built-in program for verifying zero-knowledge proofs over the ElGamal encryption scheme. Required for Token-2022 confidential transfers (encrypted balances and transfer amounts). Currently disabled on mainnet and devnet.",
-      "securityImplications": "SIMD-0153 has a unique status in the security-relevant SIMD landscape: it is the only major SIMD that has been activated, exploited (in proof-of-concept), patched twice, and then disabled outright pending re-audit. The original April 2025 vulnerability arose because certain algebraic components were omitted from the Fiat-Shamir hashing process — meaning an attacker could construct arbitrary 'proofs' that the program would accept as valid, allowing forgery of confidential token balances and arbitrary minting of confidential Token-2022 supply. The April 2025 patch addressed the immediate issue. A second, separate vulnerability in the same program led to the broader June 2025 decision to disable confidential transfers entirely (via Token-2022 program update on June 11, then ZK ElGamal program disable on June 19) and submit the entire codebase for a Code4rena public audit (August 2025).\n\nThe security implication for protocol designers is the difficulty of native-built-in cryptographic primitives. Unlike a regular on-chain program that can be upgraded by its authority, the ZK ElGamal Proof program is part of the validator client itself — patching it requires a coordinated software upgrade across a supermajority of stake, and disabling it requires a feature gate activation. The April 2025 incident response (super-majority adoption of the patch within ~48 hours) was successful but reveals an operational dependency: a critical-severity bug in a native program requires hours of coordinated validator action to remediate, with no way to disable the feature in the meantime. The re-enabled version of SIMD-0153, when it arrives, will reflect lessons learned — but the fundamental constraint remains, and any future native zero-knowledge or cryptographic SIMD inherits the same operational risk profile.",
+      "shortDescription": "Native built-in program for verifying zero-knowledge proofs over ElGamal ciphertexts, powering Token-2022 confidential transfers (encrypted balances and transfer amounts). Restored on mainnet in June 2026 after re-audits and validator patches.",
+      "securityImplications": "SIMD-0153 remains the canonical cautionary case study for native cryptographic primitives on Solana: it was activated, hit with two separate soundness bugs in 2025 (an April 2025 Fiat-Shamir transcript omission allowing arbitrary proof forgery and confidential supply minting, followed by a June 2025 sigma-OR 'phantom challenge' bug), disabled outright via feature gate at Epoch 805, subjected to a public Code4rena audit (August 2025), and finally restored to mainnet on June 17, 2026 after validator-wide upgrades.\n\nAlthough confidential transfers are live again, the structural operational risk SIMD-0153 exposed has not disappeared. Unlike a standard upgradeable BPF program that a multisig can pause or patch immediately, a native built-in program or syscall lives inside validator client binaries: fixing a critical bug requires hours of coordinated stake-supermajority software upgrades across Agave and Firedancer, and disabling it requires a feature gate activation at an epoch boundary. Every subsequent native cryptographic SIMD — including newly activated BLS12-381 syscalls (SIMD-0388), upcoming secp256r1 syscalls (SIMD-0565), and the 2027 post-quantum verifier suite — inherits this exact operational blast radius and requires matching pre-activation formal audit rigor.",
       "relatedIncidents": ["zk-elgamal-vulnerability-apr-2025", "zk-elgamal-disable-jun-2025"],
       "supersedes": ["simd-zk-token-proof-program"],
       "dependencies": [],
@@ -131,20 +44,270 @@
       ]
     },
     {
-      "id": "simd-0296-bls-syscalls",
-      "number": 296,
+      "id": "simd-0388-bls12-381-syscalls",
+      "number": 388,
       "title": "BLS12-381 syscalls",
-      "phase": "review",
-      "phaseDetail": "In review (last updated November 2025). Required for Alpenglow.",
+      "phase": "activated",
+      "phaseDetail": "Activated on mainnet at Epoch 986 (June 2026). Prerequisite for SIMD-0387 (validator BLS proof-of-possession) and Alpenglow (SIMD-0326). (Note: earlier trackers misattributed this proposal to SIMD-0296, which is Larger Transactions.)",
       "category": "cryptography",
-      "shortDescription": "Adds a new family of syscalls providing native support for cryptographic operations on the BLS12-381 elliptic curve — pairing-friendly curve required for efficient aggregate signatures.",
-      "securityImplications": "BLS12-381 syscalls are the substrate that makes Alpenglow's off-chain vote aggregation efficient. Without native support, BLS verification would have to run as on-chain BPF code, which is orders of magnitude slower and would defeat the latency improvements Alpenglow targets. The 128-bit security level provided by BLS12-381 is the standard for production aggregate-signature schemes and matches the level used by Ethereum's beacon chain.\n\nThe security consideration most worth flagging is that adding native cryptographic syscalls is precisely the surface that produced the SIMD-0153 ZK ElGamal incidents: native primitives cannot be upgraded as easily as on-chain programs, and bugs in their implementation are typically critical-severity. The BLS12-381 syscalls will be exposed to all on-chain programs, not just consensus, meaning any application that wants to verify BLS signatures (cross-chain bridges, threshold signing schemes, validator-attestation protocols) gains a new high-trust building block. Implementation correctness — particularly subgroup checks, point validation, and protection against invalid-curve attacks — is critical and will require the same audit rigor that the post-disclosure SIMD-0153 codebase received.",
+      "shortDescription": "Adds a family of native runtime syscalls for pairing-friendly BLS12-381 elliptic-curve operations (group arithmetic, point validation, and pairings), enabling compact aggregate signatures and proof-of-possession verification.",
+      "securityImplications": "BLS12-381 syscalls provide the cryptographic substrate for Alpenglow's off-chain vote aggregation and validator proof-of-possession checks (SIMD-0387) at the ~128-bit classical security level used by Ethereum's beacon chain. Running pairing math natively avoids orders-of-magnitude slower BPF implementations and exposes a high-trust primitive to all on-chain applications — including cross-chain light clients, bridges, threshold signing schemes, and validator-attestation protocols.\n\nExposing pairing-friendly curve operations directly inside validator runtimes carries the same high-severity audit surface demonstrated by SIMD-0153: subtle bugs in subgroup membership checks, point-on-curve validation, invalid-curve handling, or cross-client edge cases between Agave and Firedancer can enable signature forgery or consensus splits. Longer term, BLS12-381 is also vulnerable to quantum discrete-log attacks via Shor's algorithm, which is why protocols building bridges or custody controls on these syscalls should design cryptographic agility alongside Solana's SIMD-0772 and Quantumglow roadmap.",
       "relatedIncidents": [],
       "supersedes": [],
       "dependencies": [],
       "sources": [
-        {"label": "SIMD-0296 (proposal)", "url": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0296-bls-syscalls.md"},
+        {"label": "SIMD-0388 (proposal)", "url": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0388-bls12-381-syscalls.md"},
         {"label": "SIMD Mirror (status tracker)", "url": "https://simd.mixy.one/"}
+      ]
+    },
+    {
+      "id": "simd-0387-bls-pubkey-vote-account",
+      "number": 387,
+      "title": "BLS Pubkey Management in Vote Account",
+      "phase": "activated",
+      "phaseDetail": "Activated on mainnet at Epoch 999 (July 8, 2026). Enables validators to register BLS12-381 public keys with cryptographic proof-of-possession in Vote Account v4 (SIMD-0185, activated Epoch 949); enforced for consensus admission by SIMD-0357.",
+      "category": "validator_accountability",
+      "shortDescription": "Defines on-chain registration, rotation, and proof-of-possession verification for validator BLS public keys inside Vote Account v4, providing the consensus-key substrate for Alpenglow.",
+      "securityImplications": "Aggregate BLS signature schemes are vulnerable to rogue-key attacks if an adversarial validator can register a malicious public key crafted to cancel out honest validators' keys inside an aggregated certificate. SIMD-0387 mitigates this at registration time by requiring an on-chain Proof of Possession (PoP) verified via SIMD-0388's BLS12-381 syscalls before a vote account's BLS key is accepted.\n\nOperationally, SIMD-0387 introduces an additional hot consensus keypair that validators must safeguard and rotate cleanly alongside their identity key while keeping the vote-account withdraw authority strictly cold. As demonstrated by the October 2026 Blockdaemon five-validator compromise, any compromise of a vote account's withdraw or update authority allows an attacker to disrupt or hijack validator participation across epoch boundaries — making strict key-role separation essential under Alpenglow.",
+      "relatedIncidents": ["solana-validator-key-compromise-oct-2026"],
+      "supersedes": [],
+      "dependencies": ["simd-0185-vote-account-v4", "simd-0388-bls12-381-syscalls"],
+      "sources": [
+        {"label": "SIMD-0387 (proposal)", "url": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0387-bls-pubkey-management-in-vote-account.md"},
+        {"label": "SIMD-0185 — Vote Account v4", "url": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0185-vote-account-v4.md"}
+      ]
+    },
+    {
+      "id": "simd-0357-validator-admission-ticket",
+      "number": 357,
+      "title": "Alpenglow Validator Admission Ticket (VAT)",
+      "phase": "activated",
+      "phaseDetail": "Activated on mainnet at Epoch 1006 (July 22, 2026) ahead of Alpenglow Votor activation at Epoch 1064. Enforces registered BLS pubkeys, replaces per-vote fees with a burned per-epoch admission fee, and caps the active voting set at the top 2,000 eligible validators.",
+      "category": "validator_accountability",
+      "shortDescription": "Replaces legacy on-chain per-vote transaction fees with a recurring Validator Admission Ticket (VAT) automatically deducted and burned from vote accounts each epoch, while excluding validators without registered BLS keys or sufficient balance.",
+      "securityImplications": "Eliminating on-chain vote transactions under Alpenglow removed the natural economic friction that previously discouraged Sybil validator proliferation. SIMD-0357 restores Sybil resistance and keeps off-chain BLS certificate aggregation bounded by charging a fixed burned fee per epoch (scaled to ~0.8–1.6 SOL depending on slot parameters) and capping the active voting set to the top 2,000 highest-staked eligible validators.\n\nThe mechanism introduces concrete operational and centralization security tradeoffs. Because the VAT is deducted automatically from each vote account above its rent-exempt minimum at epoch boundaries, a validator whose operational balance is drained or mismanaged silently loses consensus eligibility, block production, and inflation rewards for the next epoch — increasing the operational impact of hot-wallet or vote-account drains like the late-2026 validator compromises. Meanwhile, a fixed per-epoch SOL burn raises the minimum viable stake floor, creating steady economic pressure toward stake consolidation.",
+      "relatedIncidents": ["solana-validator-key-compromise-oct-2026", "latitude-sol-prime-validator-drain-dec-2026"],
+      "supersedes": [],
+      "dependencies": ["simd-0185-vote-account-v4", "simd-0387-bls-pubkey-vote-account"],
+      "sources": [
+        {"label": "SIMD-0357 (proposal)", "url": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0357-alpenglow_validator_admission_ticket.md"},
+        {"label": "SIMD-0326 — Alpenglow consensus", "url": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0326-alpenglow.md"}
+      ]
+    },
+    {
+      "id": "simd-0180-vote-account-leader-schedule",
+      "number": 180,
+      "title": "Use Vote Account Address to Key Leader Schedule",
+      "phase": "activated",
+      "phaseDetail": "Activated on mainnet at Epoch 841 (following testnet activation at Epoch 829). Establishes unambiguous stake-to-leader attribution required by SIMD-0204 and SIMD-0212.",
+      "category": "validator_accountability",
+      "shortDescription": "Changed Solana's epoch leader schedule to key off the vote account public key (representing staked authority) rather than the validator identity key — an essential accountability substrate for programmatic slashing.",
+      "securityImplications": "Historically, keying the leader schedule on validator identity decoupled block production from the stake delegated to a validator's vote account. That indirection prevented deterministic slashing attribution if an identity key was compromised, rotated, or linked across multiple stake configurations. By binding every leader slot directly to a vote account address, SIMD-0180 closed that attribution gap.\n\nWith SIMD-0180 live on mainnet since Epoch 841, validator misbehavior and block-production performance can be tied unambiguously on-chain to the staked vote account that authorized the slot. This unblocked the slashing pipeline (SIMD-0204 proof recording and future SIMD-0212 economic enforcement) and simplified forensic attribution during validator key-compromise incidents.",
+      "relatedIncidents": ["duplicate-block-outage-sep-2022", "solana-validator-key-compromise-oct-2026"],
+      "supersedes": [],
+      "dependencies": [],
+      "sources": [
+        {"label": "SIMD-0180 (proposal)", "url": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0180-vote-account-leader-schedule.md"},
+        {"label": "Helius — bringing slashing to Solana", "url": "https://www.helius.dev/blog/bringing-slashing-to-solana"}
+      ]
+    },
+    {
+      "id": "simd-0742-txv1-size-limit",
+      "number": 742,
+      "title": "Increase TxV1 Size Limit to 8,192 Bytes (Post-Quantum Payload Expansion)",
+      "phase": "scheduled",
+      "phaseDetail": "Accepted / merged late November 2026 (Andrew Fitzgerald, Anza). Doubles v1 transaction size from 4,096 bytes (SIMD-0296 / SIMD-0385, activated Sep 2026) to 8,192 bytes behind a feature gate; targeted for January 2027 activation, with companion SIMD-0743 (128 account locks) and a follow-on 12 KB target for February 2027.",
+      "category": "cryptography",
+      "shortDescription": "Doubles the maximum serialized size of version 1 transactions from 4 KB to 8 KB (leaving legacy/v0 transactions capped at 1,232 bytes) to accommodate multi-kilobyte post-quantum signatures and public keys.",
+      "securityImplications": "A single NIST-standardized ML-DSA-44 signer requires 3,732 bytes (1,312-byte public key + 2,420-byte signature) — nearly 39x Ed25519's 96-byte combined footprint — and conservative hash-based fallback schemes like SLH-DSA-128s require ~7,888 bytes. Without SIMD-0742 (paired with companion SIMD-0743 raising v1 account locks from 64 to 128), multi-signer wallets, DAOs, and DeFi routers could not fit post-quantum authorizations inside a single atomic transaction.\n\nRaising transaction envelope ceilings from 1.2 KB → 4 KB → 8 KB (and toward 12 KB) expands network-layer DoS surfaces across QUIC TPU ingestion, sigverify queues, shred propagation, and RPC deserializers. Validators and fee markets must accurately price bandwidth and verification work for large transactions — especially given that SIMD-0553 (resource-based fees / SGP-0003) did not pass its August 2026 governance vote, leaving fee pricing for heavier payloads an active operational concern.",
+      "relatedIncidents": [],
+      "supersedes": [],
+      "dependencies": ["simd-0296-larger-transactions", "simd-0385-transaction-v1"],
+      "sources": [
+        {"label": "SIMD-0742 (proposal)", "url": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0742-increase-txv1-size-limit.md"},
+        {"label": "SIMD-0743 — Increase TxV1 Account Lock Limit to 128 (PR #743)", "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/743"},
+        {"label": "SIMD-0296 — Larger Transactions (4 KB baseline)", "url": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0296-larger-transactions.md"}
+      ]
+    },
+    {
+      "id": "simd-0565-secp256r1-syscalls",
+      "number": 565,
+      "title": "secp256r1 (NIST P-256) Curve Syscalls",
+      "phase": "scheduled",
+      "phaseDetail": "Accepted and shipped in Solana 2.0 validator clients (Agave v4.5.0 / Firedancer v26.11.0, December 2026). Feature gate (9zGxwrbGA4BUxBPYFiwHWqGLG1D5W48SrT9V5PRBqMtv) pending mainnet activation once stake upgrades.",
+      "category": "cryptography",
+      "shortDescription": "Extends Solana's native elliptic-curve syscalls to NIST P-256 (secp256r1), allowing on-chain BPF programs and CPIs to perform curve math and verify WebAuthn/Passkey/Secure Enclave signatures directly.",
+      "securityImplications": "End-user key theft — via browser extensions, clipboard malware, drainer phishing, and hot-wallet key exports — remains the dominant loss vector across Solana's incident timeline. While the earlier SIMD-0075 precompile (activated mid-2025) enabled basic secp256r1 signature checks as top-level transaction instructions, SIMD-0565 brings native P-256 curve operations directly into on-chain programs and cross-program invocations. That unlocks hardware-enclave-backed smart wallets, passkey multisigs, and session-key policies where private keys never leave an Apple Secure Enclave, Android Keystore, or FIDO2 authenticator.\n\nTwo security caveats apply. First, as with SIMD-0153 and SIMD-0388, native curve syscalls live inside validator clients and must maintain strict point-validation and bit-identical behavior across both Agave and Firedancer. Second, secp256r1 is still a classical elliptic curve broken by Shor's algorithm: wallets adopting passkey custody should treat P-256 as a near-term upgrade against classical key-exfiltration malware while planning long-term compatibility with Solana's post-quantum signer roadmap (SIMD-0759 and the PQ Key Registry).",
+      "relatedIncidents": [],
+      "supersedes": [],
+      "dependencies": [],
+      "sources": [
+        {"label": "SIMD-0565 (PR #565)", "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/565"},
+        {"label": "SIMD Mirror (status tracker)", "url": "https://simd.mixy.one/"}
+      ]
+    },
+    {
+      "id": "simd-0579-keccak-p1600-syscall",
+      "number": 579,
+      "title": "Keccak-p[1600] Program Syscall (sol_keccak_p1600)",
+      "phase": "scheduled",
+      "phaseDetail": "Accepted (PR #579); targeted for Q1 2027 activation alongside Solana's post-quantum migration stack.",
+      "category": "cryptography",
+      "shortDescription": "Exposes the raw 1,600-bit (200-byte) Keccak-p[1600] permutation (12 and 24 rounds) as a low-compute native syscall for on-chain SHA-3/SHAKE256, hash-based post-quantum verifiers, and STARK proofs.",
+      "securityImplications": "Hash-based post-quantum schemes (Winternitz OTS, XMSS, SLH-DSA) and hash-based STARK verifiers (such as Ed25519-PoKoS emergency seed recovery) avoid algebraic lattice assumptions entirely, reducing security to collision and preimage resistance of cryptographic permutations. Previously, running SHAKE256 or custom Keccak-sponge constructions in sBPF bytecode consumed excessive compute units, discouraging conservative hash-based verification on-chain.\n\nExposing Keccak-p[1600] natively slashes verification CU costs by roughly half for hash-based constructions, making application-layer PQ vaults, multi-scheme redundancy, and zero-knowledge STARK verifiers practical inside standard compute budgets. Because Keccak-p[1600] is a clean, well-specified symmetric permutation without algebraic group edge cases (unlike elliptic-curve pairings or ElGamal sigma proofs), its native implementation carries a far narrower soundness-bug surface than SIMD-0153, though accurate CU metering remains important to prevent compute-underpricing DoS.",
+      "relatedIncidents": [],
+      "supersedes": [],
+      "dependencies": [],
+      "sources": [
+        {"label": "SIMD-0579 (PR #579)", "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/579"},
+        {"label": "SIMD Mirror (status tracker)", "url": "https://simd.mixy.one/"}
+      ]
+    },
+    {
+      "id": "simd-0204-slashable-event-verification",
+      "number": 204,
+      "title": "Slashable Event Verification",
+      "phase": "scheduled",
+      "phaseDetail": "Accepted and implemented in validator clients (feature gate sProgVaNWkYdP2eTRAy1CPrgb3b9p8yXCASrPEqo6VJ); prerequisite SIMD-0180 is now live on mainnet (Epoch 841). Observational verification substrate only — no financial penalties until SIMD-0212.",
+      "category": "validator_accountability",
+      "shortDescription": "Introduces an enshrined, immutable on-chain Slashing program (S1ashing11111111111111111111111111111111111) that verifies and records cryptographic proofs of validator misbehavior — initially limited to duplicate block production — without imposing financial penalties yet.",
+      "securityImplications": "SIMD-0204 is the foundational on-chain evidence layer for programmatic slashing on Solana. Historically, validator misbehavior has been handled through off-chain social coordination and delegation-program removals, which provide no automated economic deterrent against deliberate consensus attacks — a gap exposed by the September 2022 duplicate-block outage that halted mainnet for roughly eight hours.\n\nThe deliberately narrow scope is a security design choice: separating cryptographic proof verification (SIMD-0204) from economic stake burning (SIMD-0212) lets the network measure operational false-positive rates before attaching financial penalties. At feature activation, the runtime deploys the Slashing program from a hardcoded build-verified buffer with upgrade authority set to None, removing governance-hijack risk. With prerequisite SIMD-0180 now live on mainnet, duplicate-block proof reports map unambiguously to vote accounts — though post-Alpenglow equivocation proof types will require follow-on extensions beyond duplicate blocks.",
+      "relatedIncidents": ["duplicate-block-outage-sep-2022"],
+      "supersedes": [],
+      "dependencies": ["simd-0180-vote-account-leader-schedule"],
+      "sources": [
+        {"label": "SIMD-0204 (proposal)", "url": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0204-slashable-event-verification.md"},
+        {"label": "Anza — first step to slashing", "url": "https://www.anza.xyz/blog/simd-0204-the-first-step-to-slashing-on-solana"},
+        {"label": "Helius — bringing slashing to Solana", "url": "https://www.helius.dev/blog/bringing-slashing-to-solana"}
+      ]
+    },
+    {
+      "id": "simd-async-execution-roadmap",
+      "number": 324,
+      "title": "Asynchronous Program Execution (roadmap: SIMDs 0083, 0192, 0290, 0295, 0297, 0298, 0307)",
+      "phase": "scheduled",
+      "phaseDetail": "Tracking issue #324 — partial rollout live on mainnet. SIMD-0083 accepted; SIMD-0290 (fee-payer), SIMD-0297 (invalid durable nonce), SIMD-0298 (bank_hash in block footer), and SIMD-0307 (block footer) active; remaining relaxation SIMDs (0192, 0295) and full decoupled asynchronous execution still rolling out.",
+      "category": "execution",
+      "shortDescription": "Coordinated set of proposals decoupling consensus voting from transaction replay so validators can vote on structurally valid blocks immediately and reconcile execution results asynchronously via block footers.",
+      "securityImplications": "Traditional Solana consensus couples voting and execution: every voting validator replays every transaction in a block before voting, guaranteeing immediate state-transition verification at the cost of tying consensus latency to worst-case transaction execution. In 2026, key foundational pieces of the APE roadmap landed on mainnet — notably SIMD-0290 and SIMD-0297 (converting invalid fee-payer and invalid durable-nonce transactions from block-invalidating faults into transaction-level no-ops, addressing classes of failures reminiscent of the June 2022 durable-nonce outage) and SIMD-0307 / SIMD-0298 (adding static block footers carrying bank_hash outside vote transactions).\n\nAs the remaining relaxation proposals (SIMD-0192 account resolution, SIMD-0295 CU limit overages) and full decoupled execution roll out, the security model shifts materially. Demoting protocol violations to runtime no-ops prevents single malformed transactions from crashing block production, but allows leaders to pack failing transactions into blocks that validators vote on prior to execution — creating delayed economic feedback and a new consensus-vs-execution divergence surface that relies on post-hoc bank_hash reconciliation in the block footer. Full async execution also remains a hard prerequisite for 50ms multi-proposer designs like New Constellation.",
+      "relatedIncidents": ["durable-nonce-outage-jun-2022"],
+      "supersedes": [],
+      "dependencies": [],
+      "sources": [
+        {"label": "Async Execution roadmap (issue #324)", "url": "https://github.com/solana-foundation/solana-improvement-documents/issues/324"},
+        {"label": "Helius — Asynchronous Program Execution", "url": "https://www.helius.dev/blog/asynchronous-program-execution"},
+        {"label": "SIMD-0083 — Relax Entry Constraints", "url": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0083-relax-entry-constraints.md"},
+        {"label": "SIMD-0298 — Bank Hash in Block Footer", "url": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0298-bank-hash-in-block-footer.md"},
+        {"label": "SIMD-0307 — Add Block Footer", "url": "https://github.com/solana-foundation/solana-improvement-documents/blob/main/proposals/0307-add-block-footer.md"}
+      ]
+    },
+    {
+      "id": "simd-0759-typed-transaction-signers",
+      "number": 759,
+      "title": "Typed Transaction Signers (v2 Transaction Format)",
+      "phase": "review",
+      "phaseDetail": "In active review (PR #759, opened December 2026 by Dean Little / Blueshift & Andrew Fitzgerald / Anza). Targeted for February 2027 mainnet rollout alongside the native PQ Key Registry and Discussion #763 (BLAKE3 message-hash txids).",
+      "category": "cryptography",
+      "shortDescription": "Introduces an opt-in v2 transaction format (version 0x82) replacing the Ed25519-only Signatures array with TypedSignatures, allowing post-quantum accounts (starting with ML-DSA-44) to natively sign transactions and pay SOL fees.",
+      "securityImplications": "SIMD-0759 severs Solana's foundational hard coupling to Ed25519 for transaction authorization and fee payment. By tagging each signature with a 1-byte scheme ID (0x00 = Ed25519, 0x01 = ML-DSA-44) and carrying inline public-key metadata, accounts derived from post-quantum keys can transact natively while existing programs checking AccountInfo.is_signer work without ABI rewrites. Paired with the native PQ Key Registry (linking existing Ed25519 addresses to ML-DSA-44, Falcon-512, or SLH-DSA-128s backup keys) and Discussion #763 (replacing signature-derived txids with deterministic 32-byte BLAKE3 message hashes to prevent malleability/deduplication confusion from randomized PQ signatures), it forms the core of Solana's Q1 2027 asset-protection rollout.\n\nThe accelerated February 2027 target is the chief security risk. Core transaction deserialization, address derivation, and signature-verification paths sit directly on the consensus boundary across Agave and Firedancer; compressing review and differential-fuzzing windows raises the risk of parsing discrepancies or verification bugs. At the ecosystem layer, wallet migration flows and mixed Ed25519/PQ custody transitions also create a prime social-engineering and phishing window, and institutional MPC/HSM wallets must proactively register keys because emergency seed-recovery proofs (Ed25519-PoKoS) only cover standard mnemonic derivation.",
+      "relatedIncidents": [],
+      "supersedes": [],
+      "dependencies": ["simd-0742-txv1-size-limit"],
+      "sources": [
+        {"label": "SIMD-0759 (PR #759)", "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/759"},
+        {"label": "Discussion #763 — BLAKE3 Message-Hash TxIDs", "url": "https://github.com/solana-foundation/solana-improvement-documents/discussions/763"},
+        {"label": "NIST FIPS 204 — ML-DSA Standard", "url": "https://csrc.nist.gov/pubs/fips/204"}
+      ]
+    },
+    {
+      "id": "simd-0607-remove-floating-point",
+      "number": 607,
+      "title": "Remove Floating Point from Runtime",
+      "phase": "review",
+      "phaseDetail": "Introduced August 2026 (Tao Zhu / Anza & Tom Pointon / Firedancer); under active review with precision and rounding amendments. Mandatory consensus-safety prerequisite before activating SIMD-0550 (faster disinflation, passed via SGP-0002).",
+      "category": "execution",
+      "shortDescription": "Replaces IEEE-754 floating-point arithmetic (such as powf) in consensus-critical runtime calculations — including inflation schedules, staking rewards, and rent — with deterministic integer arithmetic.",
+      "securityImplications": "Floating-point math is a classic source of subtle consensus bugs in multi-client blockchains. Transcendental functions and rounding modes can diverge by a single least-significant bit across CPU microarchitectures, compiler optimizations, or standard math libraries (Rust/Agave vs. C/Firedancer). Because Solana validators must compute bit-for-bit identical bank_hash values on every slot and epoch boundary, even a 1-lamport discrepancy in staking-reward or inflation calculations between Agave and Firedancer causes a consensus split or chain halt.\n\nSIMD-0607 eliminates that non-determinism class by specifying exact integer/fixed-point arithmetic and rounding rules. Core client teams explicitly gated activation of SIMD-0550 (the faster SOL disinflation schedule approved under SGP-0002) behind SIMD-0607 precisely to prevent reward-schedule changes from triggering cross-client state divergence. As Firedancer's mainnet stake share grows, eliminating non-deterministic runtime primitives is a quiet but critical pillar of consensus safety.",
+      "relatedIncidents": [],
+      "supersedes": [],
+      "dependencies": [],
+      "sources": [
+        {"label": "SIMD-0607 (PR #607)", "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/607"},
+        {"label": "SIMD Mirror (status tracker)", "url": "https://simd.mixy.one/"}
+      ]
+    },
+    {
+      "id": "simd-0212-programmatic-slashing",
+      "number": 212,
+      "title": "Programmatic Slashing",
+      "phase": "review",
+      "phaseDetail": "Still in review/discussion with no governance vote scheduled yet. Following Alpenglow's mainnet activation (October 2026), slashing rules originally scoped to TowerBFT lockouts must be realigned with Votor's certificate-based consensus before stake-burning enforcement activates.",
+      "category": "validator_accountability",
+      "shortDescription": "Defines economic stake penalties (such as quadratic/parabolic burn curves applied to validator and delegator stake) for verified protocol violations logged by SIMD-0204's Slashing program.",
+      "securityImplications": "SIMD-0212 is where Solana's slashing framework acquires actual economic teeth: translating immutable proof records from SIMD-0204 into automatic stake reductions at epoch boundaries. The core security tension remains unchanged — severe slashing deters equivocation and double-signing attacks but pushes delegators toward large, operationally-mature validators (hurting decentralization) and magnifies the blast radius of honest operator errors such as key-rotation mistakes or duplicate-instance failovers.\n\nA major 2026 shift is consensus realignment: early SIMD-0212 drafts targeted TowerBFT lockout violations alongside duplicate blocks, but Alpenglow (SIMD-0326) deprecated TowerBFT in October 2026. Economic slashing enforcement must therefore be specified cleanly against Alpenglow's Votor voting rules and BLS certificate accountability before going to governance — meaning Solana remains in a no-principal-slashing regime going into 2027.",
+      "relatedIncidents": ["duplicate-block-outage-sep-2022"],
+      "supersedes": [],
+      "dependencies": ["simd-0204-slashable-event-verification", "simd-0326-alpenglow"],
+      "sources": [
+        {"label": "Helius — bringing slashing to Solana (covers SIMD-0212)", "url": "https://www.helius.dev/blog/bringing-slashing-to-solana"},
+        {"label": "Anza — slashing roadmap context", "url": "https://www.anza.xyz/blog/simd-0204-the-first-step-to-slashing-on-solana"}
+      ]
+    },
+    {
+      "id": "simd-0772-pq-consensus-safety",
+      "number": 772,
+      "title": "Post-Quantum Consensus Safety for Alpenglow",
+      "phase": "draft",
+      "phaseDetail": "Draft PR #772 (opened mid-December 2026 by Charlie Li & Ashwin Sekar). Targeted for February 2027 mainnet rollout as an interim quantum-finality layer on top of Alpenglow ahead of full hash-based consensus (Quantumglow, late 2027).",
+      "category": "consensus",
+      "shortDescription": "Adds an opt-in parallel ML-DSA-44 validator voting track alongside Alpenglow's classical BLS12-381 votes so finalized blocks earn a quantum-resistant safety proof once >=60% of registered stake signs across consecutive epochs.",
+      "securityImplications": "Alpenglow's October 2026 activation delivered ~150ms finality via BLS12-381 aggregate signatures, which remain vulnerable to a cryptographically relevant quantum computer. SIMD-0772 decouples near-term consensus safety from full consensus redesign: by having validators register ML-DSA-44 keys and cast parallel post-quantum finality votes, finalized history and exchange deposits become immune to quantum rollback roughly nine months ahead of Quantumglow's late-2027 transition to hash-based Ax (Alpenglow XMSS) consensus.\n\nCrucially, SIMD-0772 protects consensus safety (preventing historical rewrites) rather than liveness (keeping block production running under active quantum forgery of classical BLS/Ed25519 keys). Operational tradeoffs include verifying non-aggregated 2,420-byte ML-DSA-44 votes across the validator set without degrading Alpenglow's latency envelope, managing a new validator post-quantum key lifecycle, and avoiding split finality views between nodes enforcing PQ finality checkpoints and those relying solely on classical Votor certificates.",
+      "relatedIncidents": [],
+      "supersedes": [],
+      "dependencies": ["simd-0326-alpenglow"],
+      "sources": [
+        {"label": "SIMD-0772 (PR #772)", "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/772"},
+        {"label": "NIST FIPS 204 — ML-DSA Standard", "url": "https://csrc.nist.gov/pubs/fips/204"}
+      ]
+    },
+    {
+      "id": "simd-constellation-mcp",
+      "number": null,
+      "title": "New Constellation: Multiple Concurrent Proposers (MCP)",
+      "phase": "draft",
+      "phaseDetail": "Redesigned in November 2026 via the 'New Constellation' v1.0 whitepaper (Quentin Kniep & Roger Wattenhofer, initially codenamed Spectral). Still a research proposal with no formal MCP SIMD number or vote yet; companion geo-infrastructure PRs (SIMD-0674, SIMD-0675) opened September 2026.",
+      "category": "consensus",
+      "shortDescription": "Redesigned leaderless multi-proposer blueprint replacing single-leader slots with three co-located validators in a regional hub collaboratively building every block in 50ms slots on top of Alpenglow.",
+      "securityImplications": "The expected mid-2026 vote on Anza's original March 2026 Constellation paper (16 concurrent proposers + 256 attesters) never occurred; instead, Solana Foundation researchers published the substantially redesigned 'New Constellation' v1.0 paper in November 2026. Moving to three co-located proposers per regional hub tightly integrated with Alpenglow targets the same core single-leader flaws — unilateral censorship, oracle-update front-running, and full-slot blast radius from a compromised leader — while simplifying erasure-coding and cross-continent coordination.\n\nHowever, security and MEV researchers (including Anagram and Helius) have flagged acute new failure modes before any formal SIMD locks down the spec: shrinking each slot's proposer set to three co-located validators lowers the collusion threshold for high-stake operators occupying overlapping regional hubs, creates new transaction-stuffing and ordering-game incentives, and relies on unresolved economic groundwork (notably, fee-restructuring proposal SIMD-0553 / SGP-0003 failed its August 2026 governance vote). Proposer slashing accountability under MCP also remains unspecified, and like the original design, MCP addresses consensus-layer censorship rather than off-chain key compromise or social engineering.",
+      "relatedIncidents": ["drift-protocol-apr-2026"],
+      "supersedes": [],
+      "dependencies": [
+        "simd-0326-alpenglow",
+        "simd-async-execution-roadmap",
+        "simd-0674-0675-geo-leader-schedule"
+      ],
+      "sources": [
+        {"label": "Constellation proposal tracker (Anza)", "url": "https://constellation.anza.xyz/"},
+        {"label": "Helius — What is Constellation?", "url": "https://www.helius.dev/blog/constellation"},
+        {"label": "SIMD-0674 — Validator Location Registration (PR #674)", "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/674"},
+        {"label": "SIMD-0675 — Geo-Aware Leader Schedule (PR #675)", "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/675"}
+      ]
+    },
+    {
+      "id": "simd-0674-0675-geo-leader-schedule",
+      "number": 674,
+      "title": "Validator Location Registration & Geo-Aware Leader Schedule (SIMD-0674 / 0675)",
+      "phase": "draft",
+      "phaseDetail": "Open draft PRs (#674, #675) introduced September 29, 2026 by Anza & ETH Zurich researchers; active community scrutiny over centralization and MEV tradeoffs. Not yet accepted or scheduled.",
+      "category": "consensus",
+      "shortDescription": "Paired proposals enabling validators to register physical locations on-chain (SIMD-0674) so the stake-weighted leader schedule can cluster geographically neighboring leaders sequentially (SIMD-0675), cutting handover latency and preparing regional hubs for New Constellation.",
+      "securityImplications": "Grouping consecutive slot leaders within the same geographic region reduces inter-slot network propagation delay and establishes the geographic substrate needed by New Constellation's regional hubs. From a security standpoint, however, introducing geography directly into leader election creates three material attack and resilience surfaces.\n\nFirst is location spoofing and latency gaming: because SIMD-0674 relies on self-reported locations without cryptographic proof-of-location, validators have economic incentives to misreport coordinates to capture advantageous consecutive-slot placement or MEV adjacency. Second is regional centralization and correlated infrastructure risk: rewarding physical proximity pulls stake into a handful of dense datacenter hubs, amplifying correlated jurisdictional, BGP-hijack, and single-provider compromise risks (underscored by the December 2026 Latitude.sh hosting incident affecting multiple validators). Third, scheduling neighboring leaders back-to-back increases multi-slot MEV coordination and localized censorship risks.",
+      "relatedIncidents": ["latitude-sol-prime-validator-drain-dec-2026"],
+      "supersedes": [],
+      "dependencies": [],
+      "sources": [
+        {"label": "SIMD-0674 — Validator Location Registration (PR #674)", "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/674"},
+        {"label": "SIMD-0675 — Geo-Aware Leader Schedule (PR #675)", "url": "https://github.com/solana-foundation/solana-improvement-documents/pull/675"}
       ]
     }
   ]

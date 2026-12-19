@@ -914,7 +914,7 @@ html[data-theme="light"] .video-resource-kind {
 .phase-range-slider-grid {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 2px;
   pointer-events: none;
   z-index: 0;
@@ -1030,6 +1030,12 @@ html[data-theme="light"] .video-resource-kind {
 
 html[data-theme="light"] .pill.simd-phase-scheduled {
   color: var(--text);
+}
+
+.pill.simd-phase-activated {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
 }
 
 .simd-num-pill {

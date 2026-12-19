@@ -1,5 +1,10 @@
-/** Lifecycle phases for not-yet-fully-shipped security-relevant SIMDs (early → closer to activation). */
-export const SIMD_PIPELINE_PHASES = ["draft", "review", "scheduled"] as const;
+/** Lifecycle phases for security-relevant SIMDs (early draft → live on mainnet). */
+export const SIMD_PIPELINE_PHASES = [
+  "draft",
+  "review",
+  "scheduled",
+  "activated",
+] as const;
 
 export type SimdPipelinePhase = (typeof SIMD_PIPELINE_PHASES)[number];
 
@@ -7,6 +12,7 @@ const PHASE_LABEL: Record<SimdPipelinePhase, string> = {
   draft: "Draft",
   review: "In review",
   scheduled: "Scheduled",
+  activated: "Activated",
 };
 
 export function isSimdPipelinePhase(p: string): p is SimdPipelinePhase {
@@ -19,7 +25,7 @@ export function simdPhaseIndex(phase: string): number {
   return SIMD_PIPELINE_PHASES.length;
 }
 
-/** Sort key: scheduled first, then review, then draft; unknown phases last. */
+/** Sort key: activated first, then scheduled, then review, then draft; unknown phases last. */
 export function simdPhaseListOrder(phase: string): number {
   const p = simdPhaseIndex(phase);
   if (p < 0 || p >= SIMD_PIPELINE_PHASES.length) return 99;

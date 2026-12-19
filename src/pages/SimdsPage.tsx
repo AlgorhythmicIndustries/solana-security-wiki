@@ -25,7 +25,13 @@ function phasePillClass(phase: string): string {
   if (p === 0) return "pill simd-phase-draft";
   if (p === 1) return "pill simd-phase-review";
   if (p === 2) return "pill simd-phase-scheduled";
+  if (p === 3) return "pill simd-phase-activated";
   return "pill";
+}
+
+function simdSearchText(s: Simd): string {
+  const numStr = s.number != null ? `${s.number} simd-${s.number} simd-${String(s.number).padStart(4, "0")}` : "";
+  return `${s.id} ${numStr} ${s.title} ${s.shortDescription} ${s.securityImplications} ${s.phaseDetail}`.toLowerCase();
 }
 
 function filterSimds(
@@ -41,8 +47,7 @@ function filterSimds(
     if (p < startPhase || p > endPhase) return false;
     if (category !== "all" && s.category !== category) return false;
     if (!q) return true;
-    const hay = `${s.title} ${s.shortDescription} ${s.securityImplications} ${s.phaseDetail}`.toLowerCase();
-    return hay.includes(q);
+    return simdSearchText(s).includes(q);
   });
 }
 
@@ -51,8 +56,7 @@ function filterSimdsPrePhase(list: Simd[], query: string, category: string): Sim
   return list.filter((s) => {
     if (category !== "all" && s.category !== category) return false;
     if (!q) return true;
-    const hay = `${s.title} ${s.shortDescription} ${s.securityImplications} ${s.phaseDetail}`.toLowerCase();
-    return hay.includes(q);
+    return simdSearchText(s).includes(q);
   });
 }
 
@@ -100,21 +104,34 @@ export function SimdsPage() {
       </p>
       <h1>Solana Improvement Documents (security)</h1>
       <p className="muted">
-        SIMDs with meaningful security or validator-accountability impact that are{" "}
-        <strong>not yet fully implemented on mainnet</strong> in their described
-        end state—or remain gated, in flux, or dependent on follow-on work. Each
-        entry includes a short summary, lifecycle phase, and our analysis of the
-        security tradeoffs. Primary sources are linked; verify details against the
-        official SIMD repo. Sources: <br /> 
-        <ul>
-        <li><a href="https://github.com/solana-foundation/solana-improvement-documents" target="_blank" rel="noreferrer">
-          solana-improvement-documents
-        </a></li>
-        <li><a href="https://simd.mixy.one" target="_blank" rel="noreferrer">
-          SIMD Mirror (status tracker)
-        </a></li>
-        </ul>
+        SIMDs with meaningful security, cryptographic, or validator-accountability
+        impact across their lifecycle—from early drafts and active reviews through
+        scheduled feature gates and{" "}
+        <strong>recently activated mainnet milestones</strong> whose follow-on work
+        or security tradeoffs are still unfolding. Each entry includes a short
+        summary, lifecycle phase, and our analysis of the security tradeoffs. For
+        deep-dive post-quantum coverage (ML-DSA-44, Falcon-512, PQ Key Registry,
+        Quantumglow), see the{" "}
+        <Link to="/quantum-migration">Post-Quantum Migration Guide</Link>. Primary
+        sources are linked; verify live feature-gate status against the official
+        SIMD repo. <strong>Last updated: December 2026.</strong>
       </p>
+      <ul className="muted simd-inline-list">
+        <li>
+          <a
+            href="https://github.com/solana-foundation/solana-improvement-documents"
+            target="_blank"
+            rel="noreferrer"
+          >
+            solana-improvement-documents
+          </a>
+        </li>
+        <li>
+          <a href="https://simd.mixy.one" target="_blank" rel="noreferrer">
+            SIMD Mirror (status tracker)
+          </a>
+        </li>
+      </ul>
 
       <div className="filters simd-filters">
         <div className="field">
@@ -122,7 +139,7 @@ export function SimdsPage() {
           <input
             id="simd-q"
             type="search"
-            placeholder="slashing, BLS, async execution…"
+            placeholder="slashing, post-quantum, Alpenglow, passkeys…"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             autoComplete="off"
@@ -154,8 +171,9 @@ export function SimdsPage() {
 
       <p className="muted">
         Showing <strong>{filtered.length}</strong> of {prePhaseFiltered.length} in
-        view (of {simds.length} total), ordered by phase then title: scheduled first,
-        then in review, then draft (closest to activation at the top).
+        view (of {simds.length} total), ordered by phase then title: activated
+        first, then scheduled, then in review, then draft. Use{" "}
+        <strong>Upcoming only</strong> above to focus strictly on unshipped work.
       </p>
 
       <ul className="timeline simd-timeline">
@@ -266,9 +284,11 @@ export function SimdsPage() {
       )}
 
       <footer className="footer-note">
-        Phase labels follow the data in each SIMD; &quot;scheduled&quot; includes
-        accepted work waiting on feature gates or coordinated rollout. This page is
-        editorial—always confirm status in{" "}
+        Phase labels reflect editorial tracking as of December 2026: &quot;activated&quot;
+        covers major recently shipped security SIMDs (including phased upgrades with
+        deferred follow-ons such as Alpenglow&apos;s Rotor), while &quot;scheduled&quot;
+        includes accepted work waiting on feature gates or coordinated rollout.
+        Always confirm live status in{" "}
         <a
           href="https://github.com/solana-foundation/solana-improvement-documents"
           target="_blank"
