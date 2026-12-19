@@ -1,5 +1,32 @@
 [
   {
+    "id": "gala-bridge-exploit-dec-2026",
+    "title": "Gala Bridge cross-chain exploit",
+    "date": "2026-12-18",
+    "category": "application",
+    "severity": "high",
+    "estimatedLossUsd": null,
+    "lossDescription": "Anceta estimated approximately $4.5 million in realized sales across Solana and Ethereum, including roughly 444 ETH originating on Solana. This is not a reconciled victim-loss figure. PeckShield separately estimated approximately $5.8 million of Ethereum-side affected value; the estimates measure different things and should not be added.",
+    "summary": "On December 18, 2026, Gala's bridges on Solana and Ethereum experienced an exploit involving bridge-asset withdrawals and unauthorized GALA minting. Anceta reported that Solana bridge users' deposited assets were affected.",
+    "details": "Anceta reported that the Solana bridge's trusted signer was changed before 20 withdrawals involving 19 tokens and SOL, followed by an approximately 184.4 billion GALA mint. That mint size is not a dollar-loss figure. A sampled Solana transaction shows 11,085.603695 USDC leaving a token account, and another shows approximately 184.38 billion units of the reported GALA mint credited to the same destination owner. These samples do not independently establish the full loss or authorization status. Anceta also reported that Solana's bridge program was deleted after the incident.",
+    "rootCause": "Anceta reported that the Solana bridge trusted one signing key and that its trusted key was changed shortly before the withdrawals. The circumstances in which the relevant keys were obtained or used remain unknown; a key compromise is not independently established.",
+    "response": "Anceta reported that the Solana bridge program was deleted after the exploit. It found no Gala statement by 20:37 UTC on December 18; an official recovery or reimbursement plan has not been confirmed in the sources reviewed.",
+    "tags": ["gala", "bridge", "solana", "ethereum", "access-control", "unauthorized-mint"],
+    "sources": [
+      {"label": "Anceta Research — cross-chain investigation and methodology", "url": "https://anceta.com/research/gala-hack-184-billion-gala-solana-ethereum-traced"},
+      {"label": "PeckShield — Ethereum-side affected-value estimate", "url": "https://x.com/PeckShieldAlert/status/2134147261219377268"},
+      {"label": "Solscan — sampled USDC withdrawal", "url": "https://solscan.io/tx/42cPQLW8eMC4iupaptAEzCkrcrix7rJk4rL4FjC9x3qY1FUbJaTki9D936drr94FGxAadu5ZF82fxUzNd7aKsKLZ"},
+      {"label": "Solscan — sampled GALA mint", "url": "https://solscan.io/tx/45usJFdcSrR7UimBWqXvQtkU9faknDrEhxhatSTyY6LyMiDTL4WiirqBJuLFZvoqs3mQGpg7zNKw8cNKG5igXHRV"},
+      {"label": "Solscan — reported bridge program deletion", "url": "https://solscan.io/tx/2mY9HkS4Gxtdwgum3PfdY6BZGjHxqvxZvz4ELkpUB4eBRLxdsXTNgiWwYVdSPAqFr794HJkdVKxgRfTgnLSARBLV"}
+    ],
+    "lesson": "Bridge signing and administrative authority should not depend on a single key, and large cross-chain withdrawals and mints need independent limits and monitoring.",
+    "mitigations": [
+      "Require independent signers and protect administrative key rotations with appropriate authorization and monitoring.",
+      "Enforce rate and value limits on cross-chain withdrawals and token mints.",
+      "Rehearse incident response and communicate the status of bridge deposits and user recovery."
+    ]
+  },
+  {
     "id": "drift-v1-refund-vault-dec-2026",
     "title": "Drift V1 legacy refund vault exploit",
     "date": "2026-12-17",
