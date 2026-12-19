@@ -10,6 +10,22 @@ export interface InvestigationDraft {
 /** Static HTML IR notes served from /investigations/. Not live wiki articles. */
 export const investigationDrafts: InvestigationDraft[] = [
   {
+    incidentId: "gala-bridge-exploit-dec-2026",
+    title: "Gala Bridge cross-chain exploit (Solana leg)",
+    date: "2026-12-18",
+    href: "/investigations/gala-bridge-investigation.html",
+    status: "draft",
+    published: false,
+  },
+  {
+    incidentId: "drift-v1-refund-vault-dec-2026",
+    title: "Drift v1 legacy refund vault exploit",
+    date: "2026-12-17",
+    href: "/investigations/drift-v1-refund-vault-investigation.html",
+    status: "draft",
+    published: false,
+  },
+  {
     incidentId: "latitude-sol-prime-validator-drain-dec-2026",
     title: "Latitude.sh incident and SOL Prime validator wallet drain",
     date: "2026-12-07",
@@ -54,6 +70,14 @@ export const investigationDrafts: InvestigationDraft[] = [
     title: "DiversiFi vault price-service compromise",
     date: "2026-11-27",
     href: "/investigations/diversifi-vault-price-manipulation-investigation.html",
+    status: "draft",
+    published: false,
+  },
+  {
+    incidentId: "bullpen-beta-account-drain-nov-2026",
+    title: "Bullpen legacy beta account compromise: Ansem wallet drain",
+    date: "2026-11-24",
+    href: "/investigations/bullpen-beta-account-drain-investigation.html",
     status: "draft",
     published: false,
   },
