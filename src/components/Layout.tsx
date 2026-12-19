@@ -11,6 +11,7 @@ const primary = [
 
 const resources = [
   ["/simds", "Security SIMDs"],
+  ["/quantum-migration", "Quantum migration"],
   ["/videos", "Video resources"],
   ["/resources", "Tools & audit reports"],
   ["/resources#references", "References & surveys"],

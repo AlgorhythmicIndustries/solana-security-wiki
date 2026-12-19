@@ -8,6 +8,7 @@ import { VideosPage } from "./pages/VideosPage";
 import { MiscResourcesPage } from "./pages/MiscResourcesPage";
 import { SimdsPage } from "./pages/SimdsPage";
 import { InvestigationsPage } from "./pages/InvestigationsPage";
+import { QuantumMigrationPage } from "./pages/QuantumMigrationPage";
 
 export default function App() {
   return (
@@ -22,6 +23,7 @@ export default function App() {
           <Route path="/videos" element={<VideosPage />} />
           <Route path="/resources" element={<MiscResourcesPage />} />
           <Route path="/simds" element={<SimdsPage />} />
+          <Route path="/quantum-migration" element={<QuantumMigrationPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

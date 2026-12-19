@@ -66,6 +66,7 @@
             <div class="nav-popover">
               <div class="mobile-menu"></div>
               <a href="/simds">Security SIMDs</a>
+              <a href="/quantum-migration">Quantum migration</a>
               <a href="/videos">Video resources</a>
               <a href="/resources">Tools &amp; audit reports</a>
               <a href="/resources#references">References &amp; surveys</a>
