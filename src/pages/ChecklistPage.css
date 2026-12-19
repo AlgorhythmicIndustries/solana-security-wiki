@@ -1,0 +1,83 @@
+/* Checklist page priority headers & shifts summary (/checklist) */
+.checklist-shifts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+
+.checklist-shifts-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow);
+}
+
+.checklist-shifts-panel h3 {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0 0 0.65rem;
+}
+
+.checklist-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.checklist-section-head h2 {
+  margin: 0;
+}
+
+.pill.priority-rising {
+  border-color: var(--pill-high-bd);
+  color: var(--pill-high-fg);
+}
+
+.pill.priority-sustained {
+  border-color: var(--accent-dim);
+  color: var(--accent);
+}
+
+.pill.priority-baseline {
+  border-color: var(--pill-medium-bd);
+  color: var(--pill-medium-fg);
+}
+
+.pill.priority-receded {
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+
+.checklist-shifts-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+
+.checklist-shifts-list li {
+  margin-bottom: 0.45rem;
+}
+
+.checklist-shifts-list li:last-child {
+  margin-bottom: 0;
+}
+
+.checklist-shifts-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.toc-tag {
+  font-size: 0.78rem;
+}
