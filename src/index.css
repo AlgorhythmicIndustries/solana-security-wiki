@@ -106,6 +106,13 @@ code {
   letter-spacing: 0.06em;
 }
 
+.stat-sub {
+  margin: 0.35rem 0 0;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: var(--text-muted);
+}
+
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -1027,4 +1034,105 @@ html[data-theme="light"] .pill.simd-phase-scheduled {
 
 .simd-num-pill {
   font-variant-numeric: tabular-nums;
+}
+
+/* Trends page breakdown tables (/trends) */
+.trends-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0;
+}
+
+.trends-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+  box-shadow: var(--shadow);
+  overflow-x: auto;
+}
+
+.trends-panel h3 {
+  font-family: var(--font-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0 0 0.65rem;
+}
+
+.trends-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+.trends-table th {
+  text-align: left;
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 0 0.4rem 0.45rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.trends-table th:first-child,
+.trends-table td:first-child {
+  padding-left: 0;
+}
+
+.trends-table th:last-child,
+.trends-table td:last-child {
+  padding-right: 0;
+}
+
+.trends-table td {
+  padding: 0.45rem 0.4rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent);
+  white-space: nowrap;
+}
+
+.trends-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.trends-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.trends-table .mono {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+}
+
+.trends-bar-cell {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.trends-bar-track {
+  display: inline-flex;
+  justify-content: flex-end;
+  width: 3.25rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--bg-elevated);
+  overflow: hidden;
+}
+
+.trends-bar {
+  display: block;
+  height: 100%;
+  min-width: 3px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-dim), var(--accent));
 }
