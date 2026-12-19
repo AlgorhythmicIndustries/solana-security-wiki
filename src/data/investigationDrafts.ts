@@ -74,6 +74,14 @@ export const investigationDrafts: InvestigationDraft[] = [
     published: false,
   },
   {
+    incidentId: "bullpen-beta-account-drain-nov-2026",
+    title: "Bullpen legacy beta account compromise: Ansem wallet drain",
+    date: "2026-11-24",
+    href: "/investigations/bullpen-beta-account-drain-investigation.html",
+    status: "draft",
+    published: false,
+  },
+  {
     incidentId: "loopscale-genesis-vault-nov-2026",
     title: "Loopscale Genesis Vault exploits",
     date: "2026-11-01",
