@@ -4,9 +4,14 @@ import { createDocument } from "@mixmark-io/domino";
 import { render, renderTools } from "../src/entry-server";
 import { origin, pages } from "../src/data/navigation";
 import { incidents } from "../src/data/incidents";
+import { references, referenceByUrl } from "../src/data/references";
 import { simds } from "../src/data/simds";
 import { investigationDrafts } from "../src/data/investigationDrafts";
-import { markdownPath, metadata } from "../src/lib/publication";
+import {
+  markdownPath,
+  metadata,
+  referenceRecord,
+} from "../src/lib/publication";
 import { asMarkdown } from "./markdown.mjs";
 
 const incidentPath = (id) => "/incident/" + encodeURIComponent(id);
@@ -61,6 +66,14 @@ function incidentRecord(i) {
     confidence: i.confidence ?? null,
     rootCauseStatus: i.rootCauseStatus ?? null,
     sources: i.sources.map(sourceInfo),
+    referenceUrls: [
+      ...new Set(
+        i.sources
+          .map((s) => referenceByUrl.get(s.url))
+          .filter(Boolean)
+          .map((ref) => absolute(ref.path)),
+      ),
+    ],
     investigationUrl: report ? absolute(reportPath(report)) : null,
     relatedUrls: (i.relatedIds ?? []).map((id) => absolute(incidentPath(id))),
     relatedSimds: simds
@@ -211,6 +224,7 @@ export function publications(template) {
       JSON.stringify(records, null, 2) + "\n",
     );
   json("incidents", incidents.map(incidentRecord));
+  json("references", references.map(referenceRecord));
   json(
     "simds",
     simds.map((s) => ({
@@ -229,6 +243,7 @@ export function publications(template) {
 ## Data
 
 - [Incidents](${origin}/data/incidents.json) — dates, loss estimates, sources, mitigations and related proposals
+- [References and surveys](${origin}/data/references.json) — sourceUrl links to the original publication. incidentUrls and referenceUrls connect exact URL citations in both directions.
 - [Security proposals](${origin}/data/simds.json) — phase, analysis, dependencies and references
 - [Investigation drafts](${origin}/data/investigations.json) — AI-generated notes, evidence links and transaction CSVs
 - [Sitemap](${origin}/sitemap.xml) — canonical HTML pages

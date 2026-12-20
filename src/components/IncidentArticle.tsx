@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { getIncidentById, incidents } from "../data/incidents";
+import { referenceByUrl } from "../data/references";
 import { getInvestigationDraft } from "../data/investigationDrafts";
 import { categoryLabel, formatDate, formatUsd } from "../lib/format";
 import type { Incident } from "../types";
@@ -27,13 +28,28 @@ function Loss({ inc }: { inc: Incident }) {
 function Sources({ inc }: { inc: Incident }) {
   return (
     <ol className="sources-list">
-      {inc.sources.map((s) => (
-        <li key={s.url}>
-          <a href={s.url} target="_blank" rel="noreferrer">
-            {s.label}
-          </a>
-        </li>
-      ))}
+      {inc.sources.map((s) => {
+        const reference = referenceByUrl.get(s.url);
+        return (
+          <li key={s.url}>
+            <a href={s.url} target="_blank" rel="noreferrer">
+              {s.label}
+            </a>
+            {reference && (
+              <div className="source-library-link">
+                <Link to={reference.path}>
+                  {reference.author} in the library ·{" "}
+                  {reference.incidentIds.length}{" "}
+                  {reference.incidentIds.length === 1
+                    ? "citation"
+                    : "citations"}{" "}
+                  →
+                </Link>
+              </div>
+            )}
+          </li>
+        );
+      })}
     </ol>
   );
 }

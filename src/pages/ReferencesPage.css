@@ -1,0 +1,349 @@
+.reference-library {
+  max-width: 78rem;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.reference-library:has(.reference-feature, .shared-citation) {
+  max-width: 58rem;
+}
+.reference-library :is(h1, h2, h3, p) {
+  margin: 0;
+}
+.reference-library h2 {
+  font-size: 1.22rem;
+}
+.reference-library h3 {
+  font-size: 1.05rem;
+}
+.reference-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  justify-content: space-between;
+}
+.reference-library > .page-title {
+  margin-bottom: 0.5rem;
+}
+.reference-library > p + .reference-controls {
+  margin-top: 1.25rem;
+}
+.reference-controls {
+  gap: 0.6rem;
+}
+.reference-controls > a {
+  flex: 1;
+}
+.reference-controls > input {
+  flex: 1;
+  min-width: 0;
+  max-width: 32rem;
+}
+@media (scripting: none) {
+  .reference-library :is(input, button, .reference-tabs) {
+    display: none;
+  }
+}
+.reference-library :is(input, button),
+.reference-button {
+  font: inherit;
+  color: inherit;
+}
+.reference-library input,
+.reference-library .reference-button {
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  border-radius: 8px;
+  padding: 0.6rem 0.85rem;
+}
+.reference-library input {
+  max-width: 100%;
+}
+.reference-library .reference-button {
+  display: inline-block;
+  font-weight: 500;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+.reference-library .reference-button:is(:hover, [aria-pressed="true"]) {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.reference-library :focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.reference-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.35rem;
+  margin: 0.7rem 0 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.reference-tabs button {
+  border: none;
+  background: none;
+  border-bottom: 2px solid transparent;
+  padding: 0.7rem 0;
+  margin-bottom: -1px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  color: var(--text-muted);
+}
+.reference-tabs button:hover,
+.reference-tabs button[aria-pressed="true"] {
+  color: var(--accent);
+}
+.reference-tabs button[aria-pressed="true"] {
+  border-color: currentColor;
+}
+.reference-tabs span {
+  font: 0.8rem var(--font-mono);
+}
+.reference-shelf {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.8rem 1.25rem;
+}
+.reference-card {
+  display: block;
+  border-radius: var(--radius);
+  color: inherit;
+}
+.reference-card:hover {
+  text-decoration: none;
+}
+.reference-card:hover .reference-title {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.reference-cover {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius);
+  isolation: isolate;
+}
+.reference-cover:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background:
+    linear-gradient(
+      90deg,
+      #0002,
+      transparent 2%,
+      #fff3 3%,
+      #0002 3.6%,
+      transparent 5%
+    ),
+    radial-gradient(#1112 0.65px, transparent 0.9px);
+  background-size:
+    100% 100%,
+    3px 3px;
+}
+.reference-cover svg {
+  width: 100%;
+  display: block;
+  aspect-ratio: 2.26;
+}
+.reference-cover span {
+  position: absolute;
+  top: 10%;
+  left: 8%;
+  font: 500 0.75rem/1 var(--font-mono);
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid;
+  padding: 0.12rem 0.12rem 0.22rem;
+  background-color: inherit;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .reference-cover svg {
+    transition: transform 0.3s ease;
+  }
+  .reference-card:hover svg {
+    transform: scale(1.04);
+  }
+}
+.reference-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.35rem;
+  font: 700 1.06rem/1.3 var(--font-display);
+  letter-spacing: -0.025em;
+  margin: 0.7rem 0 0.25rem;
+}
+.reference-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.08rem 0.45rem;
+  color: var(--text-muted);
+  font-size: 0.83rem;
+}
+.reference-meta span::before {
+  content: "·";
+  margin-right: 0.45rem;
+}
+.reference-feature {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 35% 1fr;
+  gap: 1.7rem;
+  margin: 2rem 0 2.5rem;
+}
+.reference-feature .reference-cover svg {
+  aspect-ratio: 1.55;
+}
+.reference-library :is(.reference-label, time) {
+  color: var(--text-muted);
+  font: 0.8rem/1.5 var(--font-mono);
+}
+.reference-feature h1 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  text-wrap: balance;
+  margin: 0.5rem 0 0.8rem;
+}
+.reference-feature .reference-button {
+  background: var(--accent);
+  color: var(--bg);
+  margin-top: 1rem;
+}
+.reference-feature .reference-button:hover {
+  color: var(--bg);
+}
+.reference-incident {
+  display: flex;
+  align-items: baseline;
+  gap: 1.3rem;
+  padding: 1.15rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.reference-incident time {
+  flex-shrink: 0;
+}
+.reference-incident details {
+  margin-top: 0.4rem;
+  font-size: 0.9rem;
+}
+.reference-incident summary {
+  cursor: pointer;
+  color: var(--text-muted);
+}
+.reference-incident p {
+  margin-top: 0.6rem;
+  max-width: 65ch;
+}
+.reference-other {
+  display: block;
+  margin-top: 0.45rem;
+  font-size: 0.9rem;
+}
+.shared-citation {
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.reference-tabs + .shared-citation {
+  padding-top: 0;
+}
+.shared-citation h2 {
+  margin: 0.35rem 0 1rem;
+}
+.reference-pair {
+  display: grid;
+  gap: 1.5rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.reference-pair .reference-card {
+  display: grid;
+  column-gap: 0.8rem;
+  grid-template-columns: 32% 1fr;
+  align-items: center;
+}
+.reference-pair .reference-title {
+  margin: 0;
+  font-size: 1rem;
+}
+.reference-pair .reference-cover {
+  grid-row: 1 / 3;
+  border-radius: 6px;
+}
+.reference-pair .reference-cover span {
+  display: none;
+}
+.reference-json {
+  margin-top: 1rem;
+}
+.reference-json pre {
+  white-space: pre-wrap;
+  padding: 1rem;
+  background: var(--bg-card);
+  border-radius: var(--radius);
+  font: 0.85rem/1.6 var(--font-mono);
+}
+@media (max-width: 65rem) {
+  .reference-shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 47rem) {
+  .reference-shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.35rem 0.85rem;
+  }
+
+  .reference-title,
+  .reference-pair .reference-title {
+    font-size: 0.95rem;
+  }
+  .reference-meta {
+    font-size: 0.78rem;
+    flex-direction: column;
+  }
+  .reference-meta span::before {
+    display: none;
+  }
+  .reference-tabs {
+    column-gap: 1rem;
+  }
+  .reference-tabs button {
+    font-size: 0.85rem;
+  }
+  .reference-feature {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin: 1rem 0 1.65rem;
+  }
+  .reference-feature .reference-cover svg {
+    aspect-ratio: 2.6;
+  }
+  .reference-incident {
+    flex-direction: column;
+    gap: 0.35rem;
+  }
+  .reference-pair {
+    gap: 1rem;
+  }
+  .reference-pair .reference-card {
+    display: block;
+  }
+  .reference-pair .reference-title {
+    margin: 0.5rem 0 0.25rem;
+  }
+  .reference-cover svg {
+    aspect-ratio: 1.85;
+  }
+  .reference-cover span {
+    font-size: 0.65rem;
+  }
+}
+@media (pointer: coarse) {
+  .reference-library :is(button, .reference-button, summary) {
+    min-height: var(--touch-min);
+  }
+}

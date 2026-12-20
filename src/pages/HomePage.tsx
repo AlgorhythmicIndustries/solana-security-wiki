@@ -306,7 +306,7 @@ export function HomePage() {
       <footer className="footer-note">
         <p>
           This archive draws on public audits, postmortems and{" "}
-          <Link to="/resources#references">community research</Link>. Estimates
+          <Link to="/references">community research</Link>. Estimates
           are approximate. Check the primary sources for each incident. Social
           engineering scams are included when they illustrate a technical
           vulnerability.

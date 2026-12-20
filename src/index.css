@@ -1195,3 +1195,16 @@ html[data-theme="light"] .pill.simd-phase-scheduled {
   .simd-filters, .qr-filter-bar, .timeline-slider-actions,
   .timeline-slider-handle, .timeline-slider-hint { display: none; }
 }
+
+.source-library-link {
+  font-size: 0.85em;
+  margin-top: 0.2rem;
+}
+.source-library-link a {
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.source-library-link a:hover {
+  color: var(--accent);
+}

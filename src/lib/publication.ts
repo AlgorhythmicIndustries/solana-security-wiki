@@ -1,4 +1,5 @@
 import { origin } from "../data/navigation";
+import { referenceById, type LibrarySource } from "../data/references";
 import { getIncidentById } from "../data/incidents";
 
 const descriptions: Record<string, [string, string]> = {
@@ -27,8 +28,12 @@ const descriptions: Record<string, [string, string]> = {
     "Solana migration milestones, implementation guides and references.",
   ],
   "/resources": [
-    "Tools, audits and references",
-    "Solana security tools, audit reports, incident databases and surveys.",
+    "Tools & audit reports",
+    "Solana security tools, curated lists and public audit reports.",
+  ],
+  "/references": [
+    "References & surveys",
+    "Explore security research, incident trackers, surveys and their citations in the Solana Security Wiki.",
   ],
   "/videos": [
     "Video resources",
@@ -40,19 +45,62 @@ export function markdownPath(path: string) {
   return path === "/" ? "/index.md" : path + ".md";
 }
 
+export function referenceRecord(ref: LibrarySource) {
+  const {
+    url,
+    title,
+    shortTitle,
+    id,
+    description,
+    author,
+    collection,
+    tag,
+    path,
+    incidentIds,
+  } = ref;
+  return {
+    id,
+    title,
+    shortTitle,
+    description,
+    author,
+    collection,
+    tag,
+    url: origin + path,
+    sourceUrl: url,
+    markdownUrl: origin + markdownPath(path),
+    incidentIds,
+    incidentUrls: incidentIds.map(
+      (id) => origin + "/incident/" + encodeURIComponent(id),
+    ),
+  };
+}
+
 export function metadata(path: string) {
+  const reference = path.startsWith("/references/")
+    ? referenceById.get(path.slice("/references/".length))
+    : undefined;
   const incident = path.startsWith("/incident/")
     ? getIncidentById(path.slice(10))
     : undefined;
   const [title, description] = incident
     ? [incident.title, incident.summary]
-    : (descriptions[path] ?? descriptions["/"]);
+    : reference
+      ? [reference.title, reference.description]
+      : (descriptions[path] ?? descriptions["/"]);
   return {
     "@context": "https://schema.org",
     "@type": incident ? "Article" : "WebPage",
     name: title,
     description,
     url: origin + path,
+    ...(reference && {
+      citation: {
+        "@type": "CreativeWork",
+        name: reference.title,
+        url: reference.url,
+      },
+    }),
     ...(incident && {
       headline: title,
       identifier: incident.id,

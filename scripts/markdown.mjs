@@ -40,7 +40,7 @@ export function asMarkdown(main, url) {
     slider.parentNode.insertBefore(counts, slider);
   }
   for (const el of copy.querySelectorAll(
-    "script, style, svg, nav, .toc, button, input, select, dialog, .archive-filters, .archive-heading, .filters, .histogram, .quarter-rail, .chart-period, .year-axis, .timeline-slider, .qr-filter-bar, .export-tools, .fm-scroll, .fm-steps, .reader-skip",
+    ".reference-cover, .reference-title [aria-hidden], script, style, svg, nav, .toc, button, input, select, dialog, .archive-filters, .archive-heading, .filters, .histogram, .quarter-rail, .chart-period, .year-axis, .timeline-slider, .qr-filter-bar, .export-tools, .fm-scroll, .fm-steps, .reader-skip",
   ))
     el.remove();
   for (const el of copy.querySelectorAll("a[href]")) {
@@ -50,7 +50,7 @@ export function asMarkdown(main, url) {
     el.setAttribute("src", new URL(el.getAttribute("src"), url).href);
   }
   for (const el of copy.querySelectorAll(
-    ".archive-row > *, .archive-stats > span, .incident-meta > span, .misc-resource-card > span, .misc-resource-header > span, .video-resource-meta > span",
+    ".reference-title, .archive-row > *, .archive-stats > span, .incident-meta > span, .misc-resource-card > span, .misc-resource-header > span, .video-resource-meta > span",
   )) {
     el.appendChild(copy.ownerDocument.createTextNode(" "));
   }

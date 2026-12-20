@@ -12,6 +12,7 @@ const urls = Array.from(
 );
 const archive = JSON.parse(readFileSync("src/data/incidents.json", "utf8"));
 const incidents = records("incidents");
+const library = records("references");
 const proposals = records("simds");
 const reports = records("investigations");
 assert.equal(incidents.length, archive.length);
@@ -49,9 +50,53 @@ for (const url of urls) {
   assert.ok(guide.includes(origin + path + ".md"), url);
   assert.ok(full.includes(md), url);
 }
+const libraryMarkdown = read("/references.md");
+assert.ok(guide.includes("/data/references.json"));
+assert.ok(library.length > 0);
+for (const key of ["id", "url", "sourceUrl"]) {
+  assert.equal(
+    new Set(library.map((ref) => ref[key])).size,
+    library.length,
+    key,
+  );
+}
+for (const ref of library) {
+  const matches = incidents.filter((i) =>
+    i.sources.some((s) => s.url === ref.sourceUrl),
+  );
+  assert.ok(
+    urls.includes(ref.url) && libraryMarkdown.includes(ref.url),
+    ref.id,
+  );
+  assert.deepEqual(
+    ref.incidentIds,
+    matches.map((i) => i.id),
+    ref.id,
+  );
+  assert.deepEqual(
+    ref.incidentUrls,
+    matches.map((i) => i.url),
+    ref.id,
+  );
+  const md = read(new URL(ref.markdownUrl).pathname);
+  assert.ok(md.includes(ref.sourceUrl), ref.id);
+  for (const incident of matches) {
+    assert.ok(md.includes(incident.url), incident.id);
+    assert.ok(
+      read(new URL(incident.markdownUrl).pathname).includes(ref.url),
+      ref.id,
+    );
+  }
+}
 for (const entry of archive) {
   const record = incidents.find((i) => i.id === entry.id);
   assert.ok(urls.includes(record.url), entry.id);
+  const expected = library.filter((ref) => ref.incidentIds.includes(entry.id));
+  assert.deepEqual(
+    record.referenceUrls.toSorted(),
+    expected.map((ref) => ref.url).sort(),
+    entry.id,
+  );
   assert.equal(record.estimatedLossUsd, entry.estimatedLossUsd);
   assert.deepEqual(
     record.sources.map((s) => s.url),
