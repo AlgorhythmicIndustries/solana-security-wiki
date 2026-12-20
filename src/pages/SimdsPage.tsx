@@ -1,4 +1,5 @@
-import { useCallback, useMemo, useState } from "react";
+import { useViewParams } from "../lib/useViewParams";
+import { useMemo } from "react";
 import { useWideScreen } from "../lib/useWideScreen";
 import { SplitReader } from "../components/SplitReader";
 import { Compare } from "../components/Compare";
@@ -71,24 +72,33 @@ function filterSimdsPrePhase(
 
 export function SimdsPage() {
   const wide = useWideScreen();
-  const { hash } = useLocation();
+  const { hash, search } = useLocation();
   const navigate = useNavigate();
-  const [query, setQuery] = useState("");
-  const [category, setCategory] = useState<string>("all");
-  const [rangeStartPhase, setRangeStartPhase] = useState(0);
-  const [rangeEndPhase, setRangeEndPhase] = useState(
-    SIMD_PIPELINE_PHASES.length - 1,
-  );
+  const { params, update } = useViewParams();
+  const query = params.get("q") ?? "";
+  const first = simdPhaseIndex(params.get("startPhase") ?? "");
+  const last = simdPhaseIndex(params.get("endPhase") ?? "");
+  const rangeEndPhase = Math.min(last, SIMD_PIPELINE_PHASES.length - 1);
+  const rangeStartPhase = first > rangeEndPhase ? 0 : first;
 
   const categories = useMemo(() => {
     const u = new Set(simds.map((s) => s.category));
     return [...u].sort();
   }, []);
 
-  const onPhaseRangeChange = useCallback((start: number, end: number) => {
-    setRangeStartPhase(start);
-    setRangeEndPhase(end);
-  }, []);
+  const category =
+    categories.find((c) => c === params.get("category")) ?? "all";
+  const onPhaseRangeChange = (start: number, end: number) =>
+    update(
+      {
+        startPhase: start === 0 ? undefined : SIMD_PIPELINE_PHASES[start],
+        endPhase:
+          end === SIMD_PIPELINE_PHASES.length - 1
+            ? undefined
+            : SIMD_PIPELINE_PHASES[end],
+      },
+      "",
+    );
 
   const prePhaseFiltered = useMemo(
     () => filterSimdsPrePhase(simds, query, category),
@@ -115,12 +125,8 @@ export function SimdsPage() {
     sortedFiltered.find((s) => s.id === hash.slice(1)) ?? sortedFiltered[0];
 
   function selectSimd(id: string) {
-    if (!sortedFiltered.some((item) => item.id === id)) {
-      setCategory("all");
-      setQuery("");
-      onPhaseRangeChange(0, SIMD_PIPELINE_PHASES.length - 1);
-    }
-    navigate(`#${id}`);
+    const visible = sortedFiltered.some((item) => item.id === id);
+    navigate({ search: visible ? search : "", hash: "#" + id });
   }
 
   function proposalLinks(title: string, ids: string[]) {
@@ -227,6 +233,35 @@ export function SimdsPage() {
     </article>
   );
 
+  const comparison = current && (
+    <Compare
+      pin="proposal"
+      current={current}
+      entries={simds}
+      suggested={sortedFiltered.find((s) => s.id !== current.id)}
+      label="Compare proposals"
+      fields={[
+        ["Proposal", simdHeading],
+        ["Phase", (s) => simdPhaseLabel(s.phase)],
+        ["Category", (s) => formatSimdCategory(s.category)],
+        ["Status", (s) => s.phaseDetail],
+        ["Summary", (s) => s.shortDescription],
+        ["Security analysis", (s) => s.securityImplications],
+        [
+          "Sources",
+          (s) =>
+            s.sources.map((src) => (
+              <p key={src.url}>
+                <a href={src.url} target="_blank" rel="noreferrer">
+                  {src.label}
+                </a>
+              </p>
+            )),
+        ],
+      ]}
+    />
+  );
+
   return (
     <article className="article simd-page">
       <div className="simd-intro">
@@ -267,7 +302,11 @@ export function SimdsPage() {
           </ul>
         </div>
         <div>
-          <div className="filters simd-filters">
+          <div
+            className="filters simd-filters"
+            role="search"
+            aria-label="Filter security proposals"
+          >
             <div className="field">
               <label htmlFor="simd-q">Search</label>
               <input
@@ -275,7 +314,7 @@ export function SimdsPage() {
                 type="search"
                 placeholder="slashing, post-quantum, Alpenglow, passkeys…"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => update({ q: e.target.value }, "")}
                 autoComplete="off"
               />
             </div>
@@ -284,7 +323,15 @@ export function SimdsPage() {
               <select
                 id="simd-cat"
                 value={category}
-                onChange={(e) => setCategory(e.target.value)}
+                onChange={(e) =>
+                  update(
+                    {
+                      category:
+                        e.target.value === "all" ? undefined : e.target.value,
+                    },
+                    "",
+                  )
+                }
               >
                 <option value="all">All categories</option>
                 {categories.map((c) => (
@@ -304,7 +351,7 @@ export function SimdsPage() {
             onSelect={wide ? selectSimd : undefined}
           />
 
-          <p className="muted">
+          <p className="muted" role="status">
             Showing <strong>{filtered.length}</strong> of{" "}
             {prePhaseFiltered.length} in view (of {simds.length} total), ordered
             by phase then title: activated first, then scheduled, then in
@@ -313,12 +360,13 @@ export function SimdsPage() {
           </p>
         </div>
       </div>
+      {!wide && params.has("compare") && comparison}
       {wide && current ? (
         <SplitReader
           entries={sortedFiltered}
           current={current}
           label={sortedFiltered.length === 1 ? "proposal" : "proposals"}
-          href={(s) => `#${s.id}`}
+          href={(s) => `${search}#${s.id}`}
           select={(s) => selectSimd(s.id)}
           row={(s) => (
             <>
@@ -334,31 +382,7 @@ export function SimdsPage() {
           actions={
             <>
               <span className="reader-label">Security proposal</span>
-              <Compare
-                current={current}
-                entries={simds}
-                suggested={sortedFiltered.find((s) => s.id !== current.id)}
-                label="Compare proposals"
-                fields={[
-                  ["Proposal", simdHeading],
-                  ["Phase", (s) => simdPhaseLabel(s.phase)],
-                  ["Category", (s) => formatSimdCategory(s.category)],
-                  ["Status", (s) => s.phaseDetail],
-                  ["Summary", (s) => s.shortDescription],
-                  ["Security analysis", (s) => s.securityImplications],
-                  [
-                    "Sources",
-                    (s) =>
-                      s.sources.map((src) => (
-                        <p key={src.url}>
-                          <a href={src.url} target="_blank" rel="noreferrer">
-                            {src.label}
-                          </a>
-                        </p>
-                      )),
-                  ],
-                ]}
-              />
+              {comparison}
             </>
           }
         >

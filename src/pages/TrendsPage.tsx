@@ -24,7 +24,7 @@ function formatCompactUsd(n: number | null | undefined): string {
   if (n >= 1_000) {
     return `$${(n / 1_000).toFixed(1).replace(/\.0$/, "")}k`;
   }
-  return `$${n.toLocaleString()}`;
+  return `$${n.toLocaleString("en-US")}`;
 }
 
 function lossFor(id: string): string {

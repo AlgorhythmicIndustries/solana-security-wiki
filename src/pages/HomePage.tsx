@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useEffect, useRef } from "react";
+import { useViewParams } from "../lib/useViewParams";
+import { Link } from "react-router-dom";
 import { ActivityChart } from "../components/ActivityChart";
 import { SignalWave } from "../components/SignalWave";
 import { incidents } from "../data/incidents";
@@ -27,22 +28,41 @@ const dataMax = sorted[0].date;
 const gross = incidents.reduce((sum, i) => sum + (i.estimatedLossUsd ?? 0), 0);
 const mitigated = incidents.filter((i) => i.mitigated).length;
 
+function dateParam(value: string | null, fallback: string) {
+  if (
+    !value ||
+    !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+    value < dataMin ||
+    value > dataMax
+  )
+    return fallback;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value
+    ? value
+    : fallback;
+}
+
 export function HomePage() {
   const wide = useWideScreen();
-  const [selected, setSelected] = useState("");
-  const [searchParams, setSearchParams] = useSearchParams();
-  const category = (searchParams.get("category") ?? "all") as
-    IncidentCategory | "all";
-  const [query, setQuery] = useState("");
-  const [year, setYear] = useState("all");
-  const [rangeStart, setRangeStart] = useState(dataMin);
-  const [rangeEnd, setRangeEnd] = useState(dataMax);
+  const { params, update } = useViewParams();
+  const selected = params.get("incident");
+  const rawCategory = params.get("category") ?? "";
+  const category = Object.hasOwn(categoryLabels, rawCategory)
+    ? (rawCategory as IncidentCategory)
+    : "all";
+  const query = params.get("q") ?? "";
+  const year = years.find((y) => y === params.get("year")) ?? "all";
+  const rangeStart = dateParam(params.get("from"), dataMin);
+  const rangeEnd = dateParam(params.get("to"), dataMax);
+  const start = rangeStart <= rangeEnd ? rangeStart : dataMin;
   const search = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const focusSearch = (event: KeyboardEvent) => {
       if (
         event.key !== "/" ||
+        document.querySelector("dialog[open]") ||
         event.metaKey ||
         event.ctrlKey ||
         event.altKey ||
@@ -57,23 +77,16 @@ export function HomePage() {
     return () => document.removeEventListener("keydown", focusSearch);
   }, []);
 
-  const onRangeChange = useCallback((start: string, end: string) => {
-    setRangeStart(start);
-    setRangeEnd(end);
-  }, []);
+  const onRangeChange = (from: string, to: string) =>
+    update({
+      from: from === dataMin ? undefined : from,
+      to: to === dataMax ? undefined : to,
+      incident: undefined,
+    });
 
   const matches = filterIncidents(sorted, { query, category, year });
-  const filtered = matches.filter(
-    (i) => i.date >= rangeStart && i.date <= rangeEnd,
-  );
+  const filtered = matches.filter((i) => i.date >= start && i.date <= rangeEnd);
   const current = filtered.find((inc) => inc.id === selected) ?? filtered[0];
-  const setCategory = (value: string) => {
-    const next = new URLSearchParams(searchParams);
-    if (value === "all") next.delete("category");
-    else next.set("category", value);
-    setSearchParams(next);
-  };
-
   return (
     <>
       <div className="archive-intro">
@@ -98,12 +111,16 @@ export function HomePage() {
           incidents={matches}
           dataMin={dataMin}
           dataMax={dataMax}
-          rangeStart={rangeStart}
+          rangeStart={start}
           rangeEnd={rangeEnd}
           onRangeChange={onRangeChange}
         />
       </div>
-      <div className="archive-filters">
+      <div
+        className="archive-filters"
+        role="search"
+        aria-label="Filter incidents"
+      >
         <div className="archive-search">
           <svg
             width="19"
@@ -124,7 +141,7 @@ export function HomePage() {
             type="search"
             placeholder="Search incidents"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => update({ q: e.target.value, incident: undefined })}
             autoComplete="off"
           />
           {!query && <kbd>/</kbd>}
@@ -133,7 +150,12 @@ export function HomePage() {
           id="cat"
           aria-label="Category"
           value={category}
-          onChange={(e) => setCategory(e.target.value)}
+          onChange={(e) =>
+            update({
+              category: e.target.value === "all" ? undefined : e.target.value,
+              incident: undefined,
+            })
+          }
         >
           <option value="all">All categories</option>
           {Object.entries(categoryLabels).map(([key, label]) => (
@@ -146,7 +168,12 @@ export function HomePage() {
           id="yr"
           aria-label="Year"
           value={year}
-          onChange={(e) => setYear(e.target.value)}
+          onChange={(e) =>
+            update({
+              year: e.target.value === "all" ? undefined : e.target.value,
+              incident: undefined,
+            })
+          }
         >
           <option value="all">All years</option>
           {years.map((y) => (
@@ -159,7 +186,7 @@ export function HomePage() {
         {(query ||
           category !== "all" ||
           year !== "all" ||
-          rangeStart !== dataMin ||
+          start !== dataMin ||
           rangeEnd !== dataMax) && (
           <div className="filter-status">
             {filtered.length
@@ -168,10 +195,14 @@ export function HomePage() {
             <button
               className="text-button"
               onClick={() => {
-                setQuery("");
-                setYear("all");
-                setCategory("all");
-                onRangeChange(dataMin, dataMax);
+                update({
+                  q: undefined,
+                  category: undefined,
+                  year: undefined,
+                  from: undefined,
+                  to: undefined,
+                  incident: undefined,
+                });
               }}
             >
               Clear filters
@@ -179,13 +210,16 @@ export function HomePage() {
           </div>
         )}
       </div>
+      {!wide && current && params.has("compare") && (
+        <CompareIncidents timeline inc={current} />
+      )}
       {wide && current ? (
         <SplitReader
           entries={filtered}
           current={current}
           label={filtered.length === 1 ? "incident" : "incidents"}
           href={(inc) => `/incident/${inc.id}`}
-          select={(inc) => setSelected(inc.id)}
+          select={(inc) => update({ incident: inc.id })}
           row={(inc) => (
             <>
               <span className="reader-meta">
@@ -209,6 +243,7 @@ export function HomePage() {
             <>
               <Link to={`/incident/${current.id}`}>Full incident ↗</Link>
               <CompareIncidents
+                timeline
                 inc={current}
                 suggested={filtered.find((i) => i.id !== current.id)}
               />
@@ -231,6 +266,7 @@ export function HomePage() {
                 <li key={inc.id}>
                   <Link
                     className="archive-row"
+                    aria-current={selected === inc.id ? "true" : undefined}
                     to={`/incident/${inc.id}`}
                     title={categoryLabel(inc.category)}
                   >

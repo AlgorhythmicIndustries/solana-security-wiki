@@ -1,3 +1,4 @@
+import { rangeKeys } from "../lib/rangeKeys";
 import {
   useCallback,
   useEffect,
@@ -20,8 +21,7 @@ const N = SIMD_PIPELINE_PHASES.length;
 
 /** Match `--phase-rail-y` (11px) + half rail (4px) + gap under rail */
 const PHASE_RAIL_CENTER_PX = 11;
-const PHASE_DOT_FIRST_TOP =
-  PHASE_RAIL_CENTER_PX + 4 + 5;
+const PHASE_DOT_FIRST_TOP = PHASE_RAIL_CENTER_PX + 4 + 5;
 const PHASE_DOT_STACK_PX = 10;
 
 interface PhaseRangeSliderProps {
@@ -97,14 +97,16 @@ export function PhaseRangeSlider({
     };
   }, [setFromClientX]);
 
-  const onHandleDown =
-    (which: Handle, e: ReactPointerEvent<HTMLButtonElement>) => {
-      e.preventDefault();
-      e.stopPropagation();
-      draggingRef.current = which;
-      e.currentTarget.setPointerCapture(e.pointerId);
-      setFromClientX(e.clientX, which);
-    };
+  const onHandleDown = (
+    which: Handle,
+    e: ReactPointerEvent<HTMLButtonElement>,
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+    draggingRef.current = which;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setFromClientX(e.clientX, which);
+  };
 
   const onTrackPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -171,7 +173,9 @@ export function PhaseRangeSlider({
       <div className="timeline-slider-header">
         <span className="timeline-slider-label">
           Phases:{" "}
-          <strong>{simdPhaseLabel(SIMD_PIPELINE_PHASES[rangeStartPhase])}</strong>
+          <strong>
+            {simdPhaseLabel(SIMD_PIPELINE_PHASES[rangeStartPhase])}
+          </strong>
           {" — "}
           <strong>{simdPhaseLabel(SIMD_PIPELINE_PHASES[rangeEndPhase])}</strong>
         </span>
@@ -180,7 +184,9 @@ export function PhaseRangeSlider({
             type="button"
             className="timeline-slider-reset"
             onClick={showUpcomingOnly}
-            disabled={rangeStartPhase === 0 && rangeEndPhase === upcomingEndPhase}
+            disabled={
+              rangeStartPhase === 0 && rangeEndPhase === upcomingEndPhase
+            }
           >
             Upcoming only
           </button>
@@ -196,9 +202,9 @@ export function PhaseRangeSlider({
       </div>
 
       <p className="timeline-slider-hint muted">
-        <strong>Drag</strong> the handles to narrow which lifecycle phases appear
-        below. Dots mark each SIMD; dimmed dots are outside the selected phase
-        band (after search / category filters).
+        <strong>Drag</strong> the handles to narrow which lifecycle phases
+        appear below. Dots mark each SIMD; dimmed dots are outside the selected
+        phase band (after search / category filters).
       </p>
 
       <div className="phase-range-slider-track">
@@ -218,79 +224,98 @@ export function PhaseRangeSlider({
           onPointerDown={onTrackPointerDown}
           role="presentation"
         >
-        <div className="timeline-slider-range-fill phase-range-slider-fill" style={{ left: `${leftPct}%`, width: `${widthPct}%` }} />
-        <div className="timeline-slider-dots">
-          {dots.map(({ simd, stack, sameCount }) => {
-            const p = simdPhaseIndex(simd.phase);
-            if (p < 0 || p >= N) return null;
-            const basePct = phaseCenterPct(p);
-            const jitter =
-              sameCount > 1
-                ? (stack - (sameCount - 1) / 2) * 2.8
-                : 0;
-            const pct = basePct + jitter;
-            if (pct < -8 || pct > 108) return null;
-            const active = inRange(simd);
-            return (
-              <div
-                key={simd.id}
-                className="timeline-slider-dot-slot"
-                style={{
-                  left: `${pct}%`,
-                  top: `${PHASE_DOT_FIRST_TOP + stack * PHASE_DOT_STACK_PX}px`,
-                  bottom: "auto",
-                }}
-              >
-                <a
-                  href={`#${simd.id}`}
-                  className={`timeline-slider-dot timeline-slider-dot--medium${active ? "" : " timeline-slider-dot--dim"}`}
-                  title={simd.title}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (onSelect && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
-                      e.preventDefault();
-                      onSelect(simd.id);
-                    }
+          <div
+            className="timeline-slider-range-fill phase-range-slider-fill"
+            style={{ left: `${leftPct}%`, width: `${widthPct}%` }}
+          />
+          <div className="timeline-slider-dots">
+            {dots.map(({ simd, stack, sameCount }) => {
+              const p = simdPhaseIndex(simd.phase);
+              if (p < 0 || p >= N) return null;
+              const basePct = phaseCenterPct(p);
+              const jitter =
+                sameCount > 1 ? (stack - (sameCount - 1) / 2) * 2.8 : 0;
+              const pct = basePct + jitter;
+              if (pct < -8 || pct > 108) return null;
+              const active = inRange(simd);
+              return (
+                <div
+                  key={simd.id}
+                  className="timeline-slider-dot-slot"
+                  style={{
+                    left: `${pct}%`,
+                    top: `${PHASE_DOT_FIRST_TOP + stack * PHASE_DOT_STACK_PX}px`,
+                    bottom: "auto",
                   }}
-                  onPointerDown={(e) => e.stopPropagation()}
-                  onMouseEnter={() => setHovered(simd)}
-                  onMouseLeave={() => setHovered(null)}
-                  onFocus={() => setHovered(simd)}
-                  onBlur={() => setHovered(null)}
-                  aria-label={`${simd.title}, ${simdPhaseLabel(simd.phase)}`}
-                />
-                {hovered?.id === simd.id && (
-                  <div className="timeline-slider-tooltip" role="tooltip">
-                    <span className="timeline-slider-tooltip-date">
-                      {simdPhaseLabel(simd.phase)}
-                    </span>
-                    <span className="timeline-slider-tooltip-title">
-                      {simd.title}
-                    </span>
-                    <span className="timeline-slider-tooltip-summary">
-                      {simd.shortDescription.slice(0, 220)}
-                      {simd.shortDescription.length > 220 ? "…" : ""}
-                    </span>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        <button
-          type="button"
-          className="timeline-slider-handle timeline-slider-handle--start"
-          style={{ left: `${clamp(startHandlePct, 0, 100)}%` }}
-          onPointerDown={(event) => onHandleDown("start", event)}
-          aria-label={`Phase range start, ${simdPhaseLabel(SIMD_PIPELINE_PHASES[rangeStartPhase])}`}
-        />
-        <button
-          type="button"
-          className="timeline-slider-handle timeline-slider-handle--end"
-          style={{ left: `${clamp(endHandlePct, 0, 100)}%` }}
-          onPointerDown={(event) => onHandleDown("end", event)}
-          aria-label={`Phase range end, ${simdPhaseLabel(SIMD_PIPELINE_PHASES[rangeEndPhase])}`}
-        />
+                >
+                  <a
+                    href={`#${simd.id}`}
+                    className={`timeline-slider-dot timeline-slider-dot--medium${active ? "" : " timeline-slider-dot--dim"}`}
+                    title={simd.title}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (onSelect && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+                        e.preventDefault();
+                        onSelect(simd.id);
+                      }
+                    }}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onMouseEnter={() => setHovered(simd)}
+                    onMouseLeave={() => setHovered(null)}
+                    onFocus={() => setHovered(simd)}
+                    onBlur={() => setHovered(null)}
+                    aria-label={`${simd.title}, ${simdPhaseLabel(simd.phase)}`}
+                  />
+                  {hovered?.id === simd.id && (
+                    <div className="timeline-slider-tooltip" role="tooltip">
+                      <span className="timeline-slider-tooltip-date">
+                        {simdPhaseLabel(simd.phase)}
+                      </span>
+                      <span className="timeline-slider-tooltip-title">
+                        {simd.title}
+                      </span>
+                      <span className="timeline-slider-tooltip-summary">
+                        {simd.shortDescription.slice(0, 220)}
+                        {simd.shortDescription.length > 220 ? "…" : ""}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+          <button
+            type="button"
+            className="timeline-slider-handle timeline-slider-handle--start"
+            style={{ left: `${clamp(startHandlePct, 0, 100)}%` }}
+            onPointerDown={(event) => onHandleDown("start", event)}
+            role="slider"
+            aria-label="First phase"
+            aria-valuemin={0}
+            aria-valuemax={rangeEndPhase}
+            aria-valuenow={rangeStartPhase}
+            aria-valuetext={simdPhaseLabel(
+              SIMD_PIPELINE_PHASES[rangeStartPhase],
+            )}
+            onKeyDown={rangeKeys(rangeStartPhase, 0, rangeEndPhase, (v) =>
+              onRangeChange(v, rangeEndPhase),
+            )}
+          />
+          <button
+            type="button"
+            className="timeline-slider-handle timeline-slider-handle--end"
+            style={{ left: `${clamp(endHandlePct, 0, 100)}%` }}
+            onPointerDown={(event) => onHandleDown("end", event)}
+            role="slider"
+            aria-label="Last phase"
+            aria-valuemin={rangeStartPhase}
+            aria-valuemax={N - 1}
+            aria-valuenow={rangeEndPhase}
+            aria-valuetext={simdPhaseLabel(SIMD_PIPELINE_PHASES[rangeEndPhase])}
+            onKeyDown={rangeKeys(rangeEndPhase, rangeStartPhase, N - 1, (v) =>
+              onRangeChange(rangeStartPhase, v),
+            )}
+          />
         </div>
       </div>
 
@@ -299,6 +324,32 @@ export function PhaseRangeSlider({
         <span className="timeline-slider-axis-center">pipeline order →</span>
         <span>{simdPhaseLabel(SIMD_PIPELINE_PHASES[N - 1])}</span>
       </div>
+      <details className="chart-data">
+        <summary>Proposal counts by phase</summary>
+        <table>
+          <caption className="sr-only">
+            Proposals before phase range selection
+          </caption>
+          <thead>
+            <tr>
+              {SIMD_PIPELINE_PHASES.map((phase) => (
+                <th scope="col" key={phase}>
+                  {simdPhaseLabel(phase)}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              {SIMD_PIPELINE_PHASES.map((phase) => (
+                <td key={phase}>
+                  {dotSimds.filter((s) => s.phase === phase).length}
+                </td>
+              ))}
+            </tr>
+          </tbody>
+        </table>
+      </details>
     </div>
   );
 }

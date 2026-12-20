@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import {useViewParams} from "../lib/useViewParams";
+import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import {
   developerChecklist,
@@ -58,8 +59,9 @@ function matchesAlgoFilter(
 }
 
 export function QuantumMigrationPage() {
-  const [simdTrack, setSimdTrack] = useState<SimdTrackFilter>("all");
-  const [algoFilter, setAlgoFilter] = useState<AlgoFamilyFilter>("all");
+  const {params,update} = useViewParams();
+  const simdTrack: SimdTrackFilter = quantumSimds.find(s => s.track === params.get("track"))?.track ?? "all";
+  const algoFilter = (["lattice", "hash", "elliptic-curve"] as const).find(f => f === params.get("family")) ?? "all";
 
   const filteredSimds = useMemo(
     () =>
@@ -397,12 +399,13 @@ export function QuantumMigrationPage() {
                   simdTrack === value ? "qr-filter-btn is-active" : "qr-filter-btn"
                 }
                 aria-pressed={simdTrack === value}
-                onClick={() => setSimdTrack(value)}
+                onClick={() => update({track: value === "all" ? undefined : value})}
               >
                 {label}
               </button>
             ))}
           </div>
+          <span className="sr-only" role="status">{filteredSimds.length} proposals shown</span>
 
           <ul className="timeline simd-timeline">
             {filteredSimds.map((simd) => (
@@ -496,12 +499,13 @@ export function QuantumMigrationPage() {
                     : "qr-filter-btn"
                 }
                 aria-pressed={algoFilter === value}
-                onClick={() => setAlgoFilter(value)}
+                onClick={() => update({family: value === "all" ? undefined : value})}
               >
                 {label}
               </button>
             ))}
           </div>
+          <span className="sr-only" role="status">{filteredAlgorithms.length} algorithms shown</span>
 
           <div className="qr-table-wrap">
             <table className="qr-table">

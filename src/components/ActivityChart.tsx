@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useViewParams } from "../lib/useViewParams";
 import type { Incident } from "../types";
 import { formatDate } from "../lib/format";
 import { timeToIsoDate } from "../lib/dates";
@@ -21,7 +21,8 @@ export function ActivityChart({
   rangeEnd,
   onRangeChange,
 }: Props) {
-  const [detail, setDetail] = useState(false);
+  const { params, update } = useViewParams();
+  const detail = params.get("view") === "detail";
   const firstYear = Number(dataMin.slice(0, 4));
   const lastYear = Number(dataMax.slice(0, 4));
   const years = Array.from(
@@ -55,7 +56,10 @@ export function ActivityChart({
     <section className="activity" aria-label="Incident activity">
       <div className="activity-head">
         <h2>{detail ? "Individual incidents" : "Incidents by quarter"}</h2>
-        <button className="text-button" onClick={() => setDetail(!detail)}>
+        <button
+          className="text-button"
+          onClick={() => update({ view: detail ? undefined : "detail" })}
+        >
           {detail ? "Quarterly view" : "Detail view"}
         </button>
         {!detail &&
@@ -146,6 +150,34 @@ export function ActivityChart({
           )}
         </>
       )}
+      <details className="chart-data">
+        <summary>Quarterly counts</summary>
+        <table>
+          <caption className="sr-only">
+            Incident counts by quarter before date range selection
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Year</th>
+              {[1, 2, 3, 4].map((n) => (
+                <th key={n} scope="col">
+                  Q{n}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {years.map((year, i) => (
+              <tr key={year}>
+                <th scope="row">{year}</th>
+                {quarters.slice(i * 4, i * 4 + 4).map((q) => (
+                  <td key={q.label}>{q.start > dataMax ? "—" : q.count}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </details>
     </section>
   );
 }

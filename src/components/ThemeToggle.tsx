@@ -1,20 +1,21 @@
-import { useEffect, useState } from "react";
-import {
-  applyTheme,
-  getThemeFromDocument,
-  type Theme,
-} from "../lib/theme";
+import { useSyncExternalStore } from "react";
+import { applyTheme, getThemeFromDocument } from "../lib/theme";
+
+function subscribe(listener: () => void) {
+  const observer = new MutationObserver(listener);
+  observer.observe(document.documentElement, {
+    attributeFilter: ["data-theme"],
+  });
+  return () => observer.disconnect();
+}
 
 export function ThemeToggle() {
-  const [theme, setTheme] = useState<Theme>(() => getThemeFromDocument());
-
-  useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
-
-  const toggle = () => {
-    setTheme((t) => (t === "dark" ? "light" : "dark"));
-  };
+  const theme = useSyncExternalStore(
+    subscribe,
+    getThemeFromDocument,
+    () => "dark",
+  );
+  const toggle = () => applyTheme(theme === "dark" ? "light" : "dark");
 
   const isDark = theme === "dark";
 

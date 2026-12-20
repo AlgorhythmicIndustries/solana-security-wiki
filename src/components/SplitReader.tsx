@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, type ReactNode } from "react";
 
-interface Props<T extends { id: string }> {
+interface Props<T extends { id: string; title: string }> {
   entries: T[];
   current: T;
   label: string;
@@ -11,7 +11,7 @@ interface Props<T extends { id: string }> {
   children: ReactNode;
 }
 
-export function SplitReader<T extends { id: string }>({
+export function SplitReader<T extends { id: string; title: string }>({
   entries,
   current,
   label,
@@ -53,7 +53,34 @@ export function SplitReader<T extends { id: string }>({
         >
           Skip to selected entry
         </a>
-        <div ref={list} className="reader-list">
+        <div
+          ref={list}
+          className="reader-list"
+          role="navigation"
+          aria-label={label}
+          onKeyDown={(event) => {
+            if (
+              event.altKey ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey
+            )
+              return;
+            const links = Array.from(event.currentTarget.querySelectorAll("a"));
+            const index = links.indexOf(event.target as HTMLAnchorElement);
+            if (index < 0) return;
+            const next = {
+              ArrowDown: index + 1,
+              ArrowUp: index - 1,
+              Home: 0,
+              End: links.length - 1,
+            }[event.key];
+            if (next === undefined) return;
+            event.preventDefault();
+            links[next]?.focus();
+            links[next]?.click();
+          }}
+        >
           {entries.map((item) => (
             <a
               key={item.id}
@@ -83,6 +110,9 @@ export function SplitReader<T extends { id: string }>({
         </div>
       </div>
       <div className="reader-detail" id="reader-detail" tabIndex={-1}>
+        <div className="sr-only" role="status">
+          Selected {current.title}
+        </div>
         <div className="reader-bar">{actions}</div>
         {children}
       </div>

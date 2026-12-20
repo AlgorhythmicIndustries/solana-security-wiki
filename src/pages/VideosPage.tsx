@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { videoResources } from "../data/videoResources";
 
-const dateFmt = new Intl.DateTimeFormat(undefined, {
+const dateFmt = new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
   timeZone: "UTC",
 });

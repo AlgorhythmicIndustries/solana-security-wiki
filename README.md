@@ -1,4 +1,23 @@
-# React + TypeScript + Vite
+# Solana Security Wiki
+
+Run `npm run dev` for local editing. Use **`npm run build`** for Cloudflare Pages, with `dist` as the publish directory. The build compiles the client, renders the public routes to HTML, generates the files below and checks the publication. The server build in `dist-ssr` runs only during generation. Use `npm run check:publication` to check an existing build.
+
+## Public data and citations
+
+- `/robots.txt` points to `/sitemap.xml`. The production origin is set in `src/data/navigation.ts`.
+- `/llms.txt` lists the datasets and Markdown pages. `/llms-full.txt` combines the page text.
+- Each public page links to Markdown at its extensionless path plus `.md`. The timeline uses `/index.md`. The page footer copies the canonical page, independent of interactive filters.
+- `/data/incidents.json`, `/data/simds.json` and `/data/investigations.json` contain arrays with stable links. Investigations are AI-generated drafts. The investigation index links to available evidence CSVs.
+
+Use `url` for the original page. In incident records, `date` and `endDate` describe the event. Set `publishedAt`, `updatedAt` and `verifiedAt` only when those dates are documented. Do not infer a verification date from the build. An unknown amount is null. Keep estimates, confirmed amounts and recoveries separate. Use `lossDescription` to explain how reported amounts relate. Explicit source classifications take precedence over the explorer and news host lists in `scripts/publish.mjs`. Unclassified links retain their original labels.
+
+## Shared views
+
+Copy the browser URL to share a search, range, selection or comparison. The timeline accepts `q`, `category`, `year`, `from`, `to`, `incident`, `compare` and `view=detail`. Security proposals use `q`, `category`, `startPhase`, `endPhase`, `compare` and a proposal ID fragment. Filtered views require JavaScript. Canonical HTML includes the unfiltered archive.
+
+## Development template
+
+### React + TypeScript + Vite
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 

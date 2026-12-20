@@ -1,3 +1,4 @@
+import { rangeKeys } from "../lib/rangeKeys";
 import {
   useCallback,
   useEffect,
@@ -142,14 +143,16 @@ export function TimelineRangeSlider({
     };
   }, [setFromClientX]);
 
-  const onHandleDown =
-    (which: Handle, e: ReactPointerEvent<HTMLButtonElement>) => {
-      e.preventDefault();
-      e.stopPropagation();
-      draggingRef.current = which;
-      e.currentTarget.setPointerCapture(e.pointerId);
-      setFromClientX(e.clientX, which);
-    };
+  const onHandleDown = (
+    which: Handle,
+    e: ReactPointerEvent<HTMLButtonElement>,
+  ) => {
+    e.preventDefault();
+    e.stopPropagation();
+    draggingRef.current = which;
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setFromClientX(e.clientX, which);
+  };
 
   const onTrackPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -246,6 +249,11 @@ export function TimelineRangeSlider({
 
   const inRange = (iso: string) => iso >= rangeStart && iso <= rangeEnd;
 
+  const day = 86400000;
+  const startDay = (isoDateToTime(rangeStart) - tMin) / day;
+  const endDay = (isoDateToTime(rangeEnd) - tMin) / day;
+  const lastDay = (tMax - tMin) / day;
+  const dayToIso = (n: number) => timeToIsoDate(tMin + n * day);
   const startT = isoDateToTime(rangeStart);
   const endT = isoDateToTime(rangeEnd);
   let startPct = timeToViewPct(startT);
@@ -292,8 +300,8 @@ export function TimelineRangeSlider({
 
       <p className="timeline-slider-hint muted">
         <strong>Scroll</strong> on the bar to zoom in or out (pointer over where
-        you want to zoom). <strong>Shift + scroll</strong> or horizontal trackpad
-        scroll pans when zoomed.
+        you want to zoom). <strong>Shift + scroll</strong> or horizontal
+        trackpad scroll pans when zoomed.
       </p>
 
       <div
@@ -316,9 +324,7 @@ export function TimelineRangeSlider({
             const basePct = timeToViewPct(isoDateToTime(inc.date));
             /** Spread same-calendar-day dots horizontally (data is day-granularity). */
             const jitter =
-              sameDayCount > 1
-                ? (stack - (sameDayCount - 1) / 2) * 0.55
-                : 0;
+              sameDayCount > 1 ? (stack - (sameDayCount - 1) / 2) * 0.55 : 0;
             const pct = basePct + jitter;
             if (basePct < 0 || basePct > 100) return null;
             const active = inRange(inc.date);
@@ -344,7 +350,11 @@ export function TimelineRangeSlider({
                   aria-label={`${inc.title}, ${formatDate(inc.date)}`}
                 />
                 {hovered?.id === inc.id && (
-                  <div className="timeline-slider-tooltip" role="tooltip" style={{transform: `translateX(-${clamp(pct,0,100)}%)`}}>
+                  <div
+                    className="timeline-slider-tooltip"
+                    role="tooltip"
+                    style={{ transform: `translateX(-${clamp(pct, 0, 100)}%)` }}
+                  >
                     <span className="timeline-slider-tooltip-date">
                       {formatDate(inc.date)}
                     </span>
@@ -365,14 +375,30 @@ export function TimelineRangeSlider({
           className="timeline-slider-handle timeline-slider-handle--start"
           style={{ left: `${clamp(startPct, 0, 100)}%` }}
           onPointerDown={(event) => onHandleDown("start", event)}
-          aria-label={`Start of date range, ${formatDate(rangeStart)}`}
+          role="slider"
+          aria-label="Start date"
+          aria-valuemin={0}
+          aria-valuemax={endDay}
+          aria-valuenow={startDay}
+          aria-valuetext={formatDate(rangeStart)}
+          onKeyDown={rangeKeys(startDay, 0, endDay, (v) =>
+            onRangeChange(dayToIso(v), rangeEnd),
+          )}
         />
         <button
           type="button"
           className="timeline-slider-handle timeline-slider-handle--end"
           style={{ left: `${clamp(endPct, 0, 100)}%` }}
           onPointerDown={(event) => onHandleDown("end", event)}
-          aria-label={`End of date range, ${formatDate(rangeEnd)}`}
+          role="slider"
+          aria-label="End date"
+          aria-valuemin={startDay}
+          aria-valuemax={lastDay}
+          aria-valuenow={endDay}
+          aria-valuetext={formatDate(rangeEnd)}
+          onKeyDown={rangeKeys(endDay, startDay, lastDay, (v) =>
+            onRangeChange(rangeStart, dayToIso(v)),
+          )}
         />
       </div>
 

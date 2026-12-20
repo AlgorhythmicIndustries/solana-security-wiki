@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { getIncidentById, incidents } from "../data/incidents";
 import { getInvestigationDraft } from "../data/investigationDrafts";
 import { categoryLabel, formatDate, formatUsd } from "../lib/format";
@@ -41,14 +41,17 @@ function Sources({ inc }: { inc: Incident }) {
 export function CompareIncidents({
   inc,
   suggested,
+  timeline,
 }: {
   inc: Incident;
   suggested?: Incident;
+  timeline?: boolean;
 }) {
   return (
     <Compare
       label="Compare incidents"
       current={inc}
+      pin={timeline ? "incident" : undefined}
       entries={incidents}
       suggested={suggested}
       fields={[
@@ -87,6 +90,7 @@ export function IncidentArticle({
   preview?: boolean;
 }) {
   const wide = useWideScreen();
+  const { search } = useLocation();
   const related = (inc.relatedIds ?? [])
     .map(getIncidentById)
     .filter((r) => r !== undefined);
@@ -109,6 +113,9 @@ export function IncidentArticle({
       {!preview && (
         <nav className="incident-nav" aria-label="Incident sections">
           <Link to="/">← Timeline</Link>
+          {!wide && new URLSearchParams(search).has("compare") && (
+            <CompareIncidents inc={inc} />
+          )}
           {wide && (
             <div>
               <h2 className="reader-label">On this page</h2>
@@ -125,9 +132,14 @@ export function IncidentArticle({
       <article className="article">
         <Title className="incident-heading">{inc.title}</Title>
         <p className="muted">
-          {formatDate(inc.date)}
-          {inc.endDate ? ` – ${formatDate(inc.endDate)}` : ""} ·{" "}
-          {categoryLabel(inc.category)} · Severity: {inc.severity}
+          <time dateTime={inc.date}>{formatDate(inc.date)}</time>
+          {inc.endDate && (
+            <>
+              {" "}
+              – <time dateTime={inc.endDate}>{formatDate(inc.endDate)}</time>
+            </>
+          )}{" "}
+          · {categoryLabel(inc.category)} · Severity: {inc.severity}
         </p>
         {(inc.estimatedLossUsd !== null || inc.lossDescription) &&
           (preview ? (
@@ -170,7 +182,7 @@ export function IncidentArticle({
       </article>
       <aside className="article incident-context">
         {inc.tags.length > 0 && (
-          <section className="article-section">
+          <section className="article-section" id="tags">
             <h2>Tags</h2>
             <div className="incident-meta">
               {inc.tags.map((t) => (
@@ -182,7 +194,7 @@ export function IncidentArticle({
           </section>
         )}
         {related.length > 0 && (
-          <section className="article-section">
+          <section className="article-section" id="related">
             <h2>Related incidents</h2>
             <ul className="related-list">
               {related.map((r) => (
@@ -193,7 +205,7 @@ export function IncidentArticle({
             </ul>
           </section>
         )}
-        <section className="article-section">
+        <section className="article-section" id="references">
           <h2>References</h2>
           <Sources inc={inc} />
         </section>

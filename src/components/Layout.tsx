@@ -1,25 +1,30 @@
 import { useEffect, useRef } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { ExportTools } from "./ExportTools";
+import { metadata, markdownPath } from "../lib/publication";
 import { ThemeToggle } from "./ThemeToggle";
-
-const primary = [
-  ["/", "Timeline"],
-  ["/investigations", "Investigations"],
-  ["/trends", "Trends"],
-  ["/checklist", "Checklist"],
-];
-
-const resources = [
-  ["/simds", "Security SIMDs"],
-  ["/quantum-migration", "Quantum migration"],
-  ["/videos", "Video resources"],
-  ["/resources", "Tools & audit reports"],
-  ["/resources#references", "References & surveys"],
-];
+import { primary, resources } from "../data/navigation";
 
 export function Layout() {
   const { pathname, hash } = useLocation();
+  const path = pathname.replace(/\/$/, "") || "/";
   const menu = useRef<HTMLDetailsElement>(null);
+
+  useEffect(() => {
+    const info = metadata(path);
+    document.title = info.name + " · Solana Security Wiki";
+    document
+      .querySelector('meta[name="description"]')
+      ?.setAttribute("content", info.description);
+    document
+      .querySelector('link[rel="canonical"]')
+      ?.setAttribute("href", info.url);
+    document
+      .querySelector('link[type="text/markdown"]')
+      ?.setAttribute("href", markdownPath(path));
+    const schema = document.querySelector('script[type="application/ld+json"]');
+    if (schema) schema.textContent = JSON.stringify(info);
+  }, [path]);
 
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
@@ -125,6 +130,7 @@ export function Layout() {
       </header>
       <main id="main-content" className="main" tabIndex={-1}>
         <Outlet />
+        <ExportTools key={path} path={path} />
       </main>
     </>
   );

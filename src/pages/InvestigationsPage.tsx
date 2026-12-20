@@ -10,7 +10,7 @@ export function InvestigationsPage() {
 
   return (
     <>
-      <h2 className="page-title">Investigations</h2>
+      <h1 className="page-title">Investigations</h1>
       <p className="page-lede">
         On-chain IR notes for wiki incidents. These pages are AI generated and
         are not a substitute for the live incident articles. Every drain claim
@@ -29,9 +29,9 @@ export function InvestigationsPage() {
                 <div className="incident-meta">
                   <span className="pill">{formatDate(d.date)}</span>
                 </div>
-                <h3>
+                <h2>
                   <a href={d.href}>{d.title}</a>
-                </h3>
+                </h2>
                 <p className="incident-summary">
                   Wiki id <code>{d.incidentId}</code>
                   {inc ? (
