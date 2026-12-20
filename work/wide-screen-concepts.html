@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solana Security Wiki · Wide screen concepts</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.5 var(--font-sans,system-ui,sans-serif);color:var(--foreground,CanvasText)}
+#pitch{max-width:1760px;margin:auto;--edge:var(--border,color-mix(in srgb,currentColor 20%,transparent));--quiet:var(--muted-foreground,color-mix(in srgb,currentColor 70%,transparent));--curve:var(--radius,10px)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:none;padding:0;text-align:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.controls,.controls>div,.between,.brand,.menu,.line,.facts,.buttons,.tagset{display:flex;align-items:center}
+.controls,.between{justify-content:space-between;gap:10px}
+.controls{flex-wrap:wrap;margin:0 0 12px}
+.controls>div{gap:3px}
+.controls button{font-size:13px;padding:8px 10px;border:1px solid transparent;border-radius:8px;font-weight:550;color:var(--quiet)}
+.controls button:is(:hover,[aria-pressed=true]){background:var(--secondary,color-mix(in srgb,currentColor 8%,transparent));color:var(--foreground,CanvasText)}
+.controls button[aria-pressed=true]{border-color:var(--edge)}
+#note{margin:12px 0 4px;min-height:3.1em;line-height:1.55}
+#stage{overflow:auto;border-radius:var(--curve);scrollbar-width:thin}
+#screen{--ink:#eefffa;--low:#a1b8b4;--line:#293b3a;--paper:#0c1516;--card:#111d1e;--mint:#69f7c6;--blue:#9acaff;--tint:#16312b;--hot:#ffb47b;--mono:'IBM Plex Mono',ui-monospace,monospace;--heading:Manrope,Inter,system-ui,sans-serif;color:var(--ink);background:var(--paper);padding:0 58px 40px;font:17px/1.6 Inter,system-ui,sans-serif;width:1500px;height:850px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line) transparent;color-scheme:dark}
+#screen.light{--ink:#112626;--low:#486461;--line:#ccdedb;--paper:#f6fbfa;--card:#eef6f4;--mint:#006c56;--tint:#dff4ed;--hot:#964512;--blue:#315798;color-scheme:light}
+#screen>*{flex-shrink:0}
+header{height:76px;border-bottom:1px solid var(--line)}
+.brand,h1,h2,h3{font:700 24px/1.17 var(--heading);margin:0;letter-spacing:-.04em}
+.brand{gap:12px;font-size:22px}
+.menu{gap:34px;font-size:16px;color:var(--low)}
+.mint,.brand svg,.menu b,#screen button:hover,.refs a{color:var(--mint)}
+#theme{font-size:27px;line-height:1;width:36px;text-align:center}
+h1{font-size:47px;letter-spacing:-.05em;text-wrap:balance}
+h2{font-size:26px}
+h3{font-size:21px}
+p{margin:10px 0 0}
+.kicker,.head,.eyebrow{font:500 14px/1.4 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--low)}
+.eyebrow{color:var(--mint);margin-bottom:12px}
+.eyebrow:before,.level:before{content:"";display:inline-block;height:8px;width:8px;border-radius:50%;background:currentColor;margin:0 10px 2px 0}
+.eyebrow:before{box-shadow:0 0 12px var(--mint)}
+.hero{position:relative;isolation:isolate;padding:36px 0}
+.hero svg{position:absolute;right:0;top:0;height:100%;width:56%;z-index:-1;mask-image:linear-gradient(90deg,transparent,#000 38% 84%,transparent)}
+.hero h1{font-size:57px}
+.hero .facts{margin:20px 0 0}
+.facts{gap:22px;color:var(--low);font-size:16px}
+.facts span+span{border-left:1px solid var(--line);padding-left:22px}
+.facts b,.num,.date,.level,.amount{font:500 16px var(--mono);color:var(--ink)}
+.facts b{margin-right:6px;font-size:18px}
+.level{text-transform:capitalize;color:var(--hot)}
+.medium{color:var(--blue)}
+.critical{color:#ff929a}
+.light .critical{color:#b01b36}
+.date,.sub{color:var(--low)}
+.layout{display:grid;gap:42px;align-items:start}
+.triple{grid-template-columns:225px minmax(0,1fr) 289px}
+.read{grid-template-columns:230px minmax(0,1fr) 324px;gap:65px;padding-top:46px}
+.read article{max-width:68ch;margin:auto}
+.panel{border:1px solid var(--line);background:color-mix(in srgb,var(--card) 68%,transparent);border-radius:13px;padding:24px}
+.rail{position:sticky;top:24px}
+.rail .kicker{margin:0 0 16px}
+.rail .group+.group{margin-top:32px;padding-top:25px;border-top:1px solid var(--line)}
+.item{display:flex;align-items:center;justify-content:space-between;color:var(--low);padding:9px 12px;gap:8px;width:100%;border-radius:7px}
+.selected{background:var(--tint);color:var(--mint);box-shadow:inset 3px 0 var(--mint)}
+.item.selected .num{color:var(--mint)}
+.metric{font:700 37px var(--heading);letter-spacing:-.04em}
+.stat+.stat{border-top:1px solid var(--line);margin-top:19px;padding-top:19px}
+.stat .sub{font-size:16px}
+.line,.buttons,.tagset{gap:12px}
+.tagset{flex-wrap:wrap;gap:8px}
+.tag,code{font:15px/1.45 var(--mono);padding:4px 9px;background:var(--card);border-radius:5px;color:var(--mint)}
+input,select,.action{border:1px solid var(--line);border-radius:8px;background:var(--card);padding:10px 16px;min-width:0}
+input{flex:1}
+input::placeholder{color:var(--low)}
+.action{color:var(--mint);white-space:nowrap}
+#screen .action:hover{background:var(--tint)}
+.row{display:grid;grid-template-columns:112px 1fr 115px 108px;gap:14px;background-clip:padding-box;width:100%;align-items:center;border-bottom:1px solid var(--line);padding:16px 10px;line-height:1.45}
+.row.head{padding-block:24px 13px}
+button.row:hover,button.listing:hover{background:var(--card)}
+.row>:last-child{text-align:right}
+.expanded .row{grid-template-columns:145px 1fr 160px 138px 110px 115px 100px}
+.row input{width:19px;height:19px;accent-color:var(--mint)}
+.wideHero{display:grid;grid-template-columns:1fr 1fr;gap:65px;align-items:center;padding:30px 0}
+.bars{display:flex;height:85px;align-items:end;border-bottom:1px solid var(--line);gap:12px}
+.bars div{flex:1;background:linear-gradient(0deg,#36a98e,var(--mint));border-radius:4px 4px 0 0;position:relative}
+.bars span{position:absolute;top:-26px;width:100%;text-align:center;font:15px var(--mono)}
+.axis{display:flex;margin-top:8px;color:var(--low);font:14px var(--mono)}
+.axis span{flex:1;text-align:center}
+.chart{padding:18px 25px}
+.chart .kicker{margin-bottom:15px}
+article h1{font-size:43px}
+article .facts{margin:18px 0 25px;gap:16px}
+article .facts span+span{padding-left:16px}
+section{margin-top:28px;scroll-margin:25px}
+article p,.compare p{font-size:19px;line-height:1.68;color:color-mix(in srgb,var(--ink) 91%,var(--low))}
+.refs a{display:block;padding:12px 0;border-bottom:1px solid var(--line);text-decoration:none;font-size:16px;line-height:1.45}
+.refs a:hover{text-decoration:underline}
+.refs a:after{content:" ↗"}
+.refs .kicker{margin-bottom:6px}
+.callout{padding:18px 22px;border-left:3px solid var(--mint);background:color-mix(in srgb,var(--tint) 54%,transparent);border-radius:0 8px 8px 0}
+.callout .kicker{color:var(--mint)}
+.split{grid-template-columns:45% 1fr;gap:55px;margin:32px 0 0}
+.split aside{border-right:1px solid var(--line);padding-right:36px}
+.split .line{margin:20px 0}
+.split article{position:sticky;top:24px;max-height:760px;overflow:auto;scrollbar-width:thin;padding-right:24px}
+.listing{display:grid;grid-template-columns:1fr auto;column-gap:20px;row-gap:7px;width:100%;padding:16px 18px;border-bottom:1px solid var(--line)}
+.listing .line{margin:0;gap:18px}
+.listing .amount{align-self:center;grid-column:2;grid-row:1/3}
+.listing strong{font-size:18px;font-weight:500;line-height:1.4}
+.compare{display:grid;grid-template-columns:178px 1fr 1fr;column-gap:0}
+.compare>div{padding:21px 32px;border-top:1px solid var(--line)}
+.compare>div:nth-child(3n){border-left:1px solid var(--line)}
+.compare>div:nth-child(3n+1){padding-left:0}
+.compare p{margin:0;font-size:18px}
+.compare h2{font-size:28px;margin:14px 0 15px}
+.compare select{max-width:100%;width:100%}
+.compare .kicker{padding-top:26px}
+.compare .facts{gap:15px}
+.compare .facts span+span{padding-left:15px}
+.compare .metric{font-size:31px}
+.compare .kicker:first-child{color:var(--mint)}
+#screen .small{font-size:15px}
+@media(max-width:640px){.controls{gap:5px}.controls button{padding:7px 6px;font-size:12px}.controls>div:first-child{width:100%;justify-content:space-between}}
+</style>
+</head>
+<body>
+<div id="pitch">
+<div class="controls">
+<div id="concepts"><button>1 · Margins</button><button>2 · Split view</button><button>3 · Compare</button></div>
+<div><button id="timeline">Timeline</button><button id="incident">Incident</button><button id="zoom" aria-label="Toggle full size">1:1</button></div>
+</div>
+<div id="stage"><div id="screen"></div></div>
+<div id="note" aria-live="polite"></div>
+</div>
+<script>
+const records=[{"id":0,"date":"2022-12-16","title":"Raydium pool owner key compromise","category":"Application","severity":"high","loss":4400000,"tags":["amm","key-compromise","raydium"],"summary":"Malware/Trojan reportedly stole a privileged key; attacker called admin withdrawals on legacy pools.","details":"Community forensics tied activity to `withdrawPNL` and manipulation of fee accrual fields (`need_take_pc` / `need_take_coin`) on constant-product pools; concentrated liquidity and RAY staking were reportedly unaffected. Authority was rotated to hardware custody and risky admin knobs were removed via multisig upgrades.","lesson":"Hot upgrade authorities and admin pubkeys are single points of failure; key compromise on a privileged signer is indistinguishable from a smart-contract bug from the user's perspective.","mitigation":"Move all program upgrade and admin authorities to a hardware-backed multisig (Squads with HSM/Ledger signers).","sources":[["Raydium — initial disclosure (X)","https://x.com/RaydiumProtocol/status/1603762271028748289"],["Raydium — on-chain forensics repo","https://github.com/raydium-io/dec_16_exploit"],["Example exploit tx (Solscan)","https://solscan.io/tx/3iyVofF2PSaVFMzXaUbAwp3J19s43mRg8MuZHwFJs3bHhMCVciuSx5MWnztoXeJfjdTDu2JqWZa7p55LyEiqd8sw"],["Martin Obe — Raydium exploit (hackathon)","https://medium.com/@obemarton2004/raydium-exploit-1ecbf22cd682"],["Bartu Bozkurt — technical analysis","https://bartubozkurt35.medium.com/raydium-protocol-exploit-analysis-5-5-million-hacked-5e8b916ff1fa"],["Solana Compass — hack analysis","https://solana.compass.xyz/raydium-hack-analysis"],["CertiK — Raydium","https://www.certik.com/resources/blog/36QC53X75PfwlZhOSMkSFd-raydium-protocol-exploit-incident-analysis"],["The Block — coverage","https://www.theblock.co/post/196765/raydium-solana-defi-hack"],["Cointelegraph — compensation plan","https://cointelegraph.com/news/raydium-announces-details-of-hack-proposes-compensation-for-victims"],["Helius catalog","https://www.helius.dev/blog/solana-hacks"]]},{"id":1,"date":"2022-12-16","title":"Raydium DNS hijack (phishing frontend)","category":"Supply chain","severity":"high","loss":2200000,"tags":["dns","phishing","frontend","raydium"],"summary":"DNS records pointed users to a fake site that tricked wallet approvals; distinct from the on-chain pool key incident the same month.","lesson":"Web2 supply chain (registrar, DNS provider, hosting) is part of a Solana protocol's attack surface; smart-contract security is moot if users sign on a counterfeit frontend.","mitigation":"Enable registrar lock, DNSSEC, and hardware-2FA on all registrar and DNS provider accounts.","sources":[["Manuel Pena — Raydium DNS","https://medium.com/@manuelpz.dev/a-not-so-brief-historical-review-of-solanas-major-security-incidents-ef09867cb6bf"]]},{"id":2,"date":"2022-11-13","title":"Serum / FTX upgrade key compromise (emergency fork)","category":"Supply chain","severity":"high","loss":null,"mitigated":true,"tags":["serum","openbook","governance"],"summary":"After FTX collapse, Serum upgrade authority risk forced a community OpenBook fork; preventive response rather than a draining hack.","lesson":"Centralized upgrade authority on critical infrastructure is a counterparty-risk landmine; the FTX collapse showed how quickly an authority key becomes adversarial.","mitigation":"Always use multisig with independent signers for any program upgrade authority.","sources":[["CollinsDeFiPen — Serum section","https://collinsdefipen.medium.com/history-of-solana-security-incidents-a-deep-dive-2332d17e6375"]]},{"id":3,"date":"2022-11-02","title":"Save (Solend) isolated pool oracle manipulation","category":"Application","severity":"medium","loss":1260000,"mitigated":true,"tags":["lending","oracle","solend"],"summary":"Stale or manipulable prices in isolated pools created ~$1.26M bad debt absorbed by the protocol treasury.","lesson":"Isolated lending pools accept by definition niche collateral; their oracle and parameter assumptions need stress-testing under thin-liquidity conditions.","mitigation":"Use multi-source oracles with strict staleness checks (e.g., reject prices older than N slots).","sources":[["CoinDesk","https://www.coindesk.com/business/2022/11/02/defi-protocol-solend-struck-by-126m-oracle-exploit"]]},{"id":4,"date":"2022-10-12","title":"UXD Protocol exposure via Mango freeze","category":"Application","severity":"medium","loss":null,"mitigated":true,"tags":["stablecoin","contagion","mango"],"summary":"UXD had USDC in Mango lending pools that were caught in the exploit pause; insurance and recovery paths restored backing.","lesson":"Composability is contagion. Any treasury or backing position deposited into a third-party protocol inherits that protocol's full failure surface.","mitigation":"Diversify backing across multiple protocols and venue types; cap exposure to any single counterparty.","sources":[["TokenInsight","https://tokeninsight.com/en/news/uxd-protocol-affected-by-nearly-20-million-in-mango-attack"]]},{"id":5,"date":"2022-10-12","title":"Tulip Protocol Mango vault exposure","category":"Application","severity":"medium","loss":null,"mitigated":true,"tags":["yield","mango"],"summary":"Yield vaults using Mango lending were frozen during the Mango incident; funds returned after negotiations.","lesson":"Yield aggregators must explicitly model and disclose third-party risk; a vault is only as safe as its furthest hop.","mitigation":"Whitelist target venues and require new integrations to pass an internal security review.","sources":[["TokenInsight","https://tokeninsight.com/en/news/solana-ecosystem-projects-tulip-protocol-and-uxd-protocol-reopen-services"]]},{"id":6,"date":"2022-10-11","title":"Mango Markets oracle / spot manipulation","category":"Application","severity":"critical","loss":49000000,"tags":["perps","oracle","mango"],"summary":"MNGO spot was pumped with large perp/spots positions; inflated collateral let the attacker borrow tens of millions in other assets.","details":"U.S. prosecutors later charged and secured convictions against the trader behind the scheme for fraud/market manipulation—an important precedent for “economic” DeFi attacks.","lesson":"Thin-liquidity collateral combined with permissive cross-margin and capital-efficient borrowing is an oracle-manipulation invitation, even when the oracle itself works as designed.","mitigation":"Set per-asset borrow caps inversely proportional to spot DEX depth at acceptable slippage.","sources":[["CoinDesk — Mango manipulation","https://www.coindesk.com/markets/2022/10/12/how-market-manipulation-led-to-a-100m-exploit-on-solana-defi-exchange-mango"],["Blockworks — oracle manipulation angle","https://blockworks.co/news/mango-markets-mangled-by-oracle-manipulation-for-112m"],["Decrypt — CFTC action","https://decrypt.co/118732/cftc-charges-mango-markets-hacker"],["Chainalysis — oracle manipulation trend","https://www.chainalysis.com/blog/oracle-manipulation-attacks-rising/"],["Helius catalog","https://www.helius.dev/blog/solana-hacks"]]},{"id":7,"date":"2022-09-30","title":"Duplicate block / fork-choice stall","category":"Core protocol","severity":"high","loss":null,"tags":["fork","outage"],"summary":"Duplicate blocks from a leader combined with fork-choice issues halted finality until validator restart and patches.","lesson":"Fork-choice corner cases (especially around a validator's own last vote) need explicit modeling; a single faulty leader should not strand the cluster.","mitigation":"Improve fork-choice logic so validators can switch to a heavier fork even when it overlaps their last voted slot.","sources":[["Helius outages","https://www.helius.dev/blog/solana-outages-complete-history"]]},{"id":8,"date":"2022-08-29","title":"OptiFi accidental program close (funds locked)","category":"Application","severity":"medium","loss":661000,"tags":["operational","dex"],"summary":"A deployment mistake closed the main program, irreversibly locking USDC in PDAs until manual reimbursement.","lesson":"Solana program management is unforgiving: `solana program close` is irreversible and will strand all PDAs derived from that program. Treat all program-management commands like production rm -rf.","mitigation":"Place the upgrade authority on a multisig (Squads) requiring N-of-M approval before any deployment.","sources":[["OptiFi report","https://medium.com/@OptiFi/optifi-program-incident-report-08-29-22-d8fe6d229bad"],["CoinDesk","https://www.coindesk.com/business/2022/08/30/solana-based-defi-protocol-optifi-loses-661k-in-programming-blunder"]]},{"id":9,"date":"2022-08-02","title":"Slope wallet seed phrase logging incident","category":"Supply chain","severity":"critical","loss":8000000,"tags":["wallet","keys","slope"],"summary":"Mobile apps sent mnemonics to a logging server; thousands of wallets were drained. Not a Solana L1 consensus bug.","root":"Sensitive data captured by error/analytics tooling (e.g. Sentry) without scrubbing.","lesson":"Wallet client code must treat seed phrases as nuclear material; analytics and crash reporters must be configured to scrub aggressively, and ideally never even see secrets.","mitigation":"Architect wallets so seed material never leaves the secure enclave / OS keystore in any code path.","sources":[["Solana Foundation update","https://solana.com/news/8-2-2022-application-wallet-incident"],["SlowMist — large-scale theft analysis","https://slowmist.medium.com/analysis-of-large-scale-theft-of-solana-5782cc999df4"],["Manuel Pena — Slope section","https://medium.com/@manuelpz.dev/a-not-so-brief-historical-review-of-solanas-major-security-incidents-ef09867cb6bf"],["Pine Analytics — telemetry detail","https://pineanalytics.substack.com/p/the-history-of-solana-security-incidents"]]},{"id":10,"date":"2022-07-28","title":"Nirvana Finance flash loan / price manipulation","category":"Application","severity":"high","loss":3500000,"tags":["flash-loan","oracle","algorithmic-stablecoin"],"summary":"A flash loan pumped ANA spot; the protocol accepted inflated pricing for treasury swaps, draining stablecoin liquidity.","lesson":"Algorithmic stablecoins built on internal price curves are flash-loan magnets; collateral pricing must come from manipulation-resistant external feeds.","mitigation":"Use an external, multi-source oracle (Pyth/Switchboard) with confidence intervals, never instantaneous internal pool spot.","sources":[["CoinDesk","https://www.coindesk.com/tech/2022/07/28/solana-defi-protocol-nirvana-drained-of-liquidity-after-flash-loan-exploit"],["Manuel Pena — historical review","https://medium.com/@manuelpz.dev/a-not-so-brief-historical-review-of-solanas-major-security-incidents-ef09867cb6bf"]]},{"id":11,"date":"2022-07-23","title":"Audius governance proposal exploit","category":"Application","severity":"high","loss":6100000,"tags":["governance","dao"],"summary":"A governance program flaw allowed a malicious proposal to pass and move ~18.5M AUDIO from the treasury.","lesson":"DAO governance code is just as critical as the token logic it controls; proposal execution must be sandboxed and time-locked.","mitigation":"Strict allow-list of instructions a passed proposal can execute against the treasury.","sources":[["Lossless analysis","https://losslessdefi.medium.com/audius-hack-code-enabled-governance-attack-33ac9d8084c8"],["Helius catalog","https://www.helius.dev/blog/solana-hacks"]]},{"id":12,"date":"2022-07-02","title":"Crema Finance fake tick account + flash loan","category":"Application","severity":"high","loss":1600000,"mitigated":true,"tags":["amm","flash-loan","clmm"],"summary":"Concentrated liquidity tick accounts were not authenticated; a flash loan amplified fraudulent fee withdrawals.","lesson":"Concentrated-liquidity AMMs have many program-derived data accounts whose authenticity must be verified; a single missed check becomes a flash-loan-amplified drain.","mitigation":"Derive tick accounts from canonical PDAs and assert PDA derivation on every read.","sources":[["Halborn — Crema","https://www.halborn.com/blog/post/explained-the-crema-finance-hack-july-2022"],["CoinDesk","https://www.coindesk.com/tech/2022/07/04/solana-defi-protocol-crema-loses-88m-in-exploit"]]},{"id":13,"date":"2022-06-19","title":"Solend whale liquidation risk & emergency governance (SLND1–SLND3)","category":"Application","severity":"medium","loss":null,"tags":["lending","governance","solend","liquidation-risk"],"summary":"One borrower concentrated SOL deposits and stable borrows; as spot fell, the community feared a large on-chain liquidation would move thin markets. Solend passed—then repealed—an emergency proposal to seize and OTC-liquidate the position; parameters were tightened and the user later migrated debt to Mango.","details":"Not a smart-contract drain: a risk-management and governance crisis. Reporting highlighted vote concentration on the first proposal and backlash over “mutable” DeFi social contract norms.","lesson":"Concentration risk is a pre-failure mode that does not require any code bug; lending-market parameters must include hard caps and emergency response must respect 'mutability' norms users were sold.","mitigation":"Per-user borrow caps and per-asset deposit caps from launch, sized to DEX depth at expected slippage.","sources":[["Decrypt — Solend whale loan","https://decrypt.co/103489/solend-whale-108m-loan-nearly-crashed-solana"],["CoinDesk — vote to reverse powers","https://www.coindesk.com/business/2022/06/20/solends-whale-liquidation-crisis-prompts-second-vote-to-reverse-emergency-powers"],["Cointelegraph — debt moved to Mango","https://cointelegraph.com/news/solana-whale-moves-25m-of-usdc-debt-from-solend-to-mango-markets"],["Pine Analytics — write-up","https://pineanalytics.substack.com/p/the-history-of-solana-security-incidents"]]},{"id":14,"date":"2022-06-01","title":"Durable nonce double-processing outage","category":"Core protocol","severity":"high","loss":null,"tags":["nonce","outage"],"summary":"A runtime edge case allowed some durable-nonce transactions to be applied twice, breaking deterministic consensus until feature disable + restart.","lesson":"Niche but powerful runtime features need conservative defaults and broad differential testing across clients before mainnet exposure.","mitigation":"Differential-fuzz feature interactions (nonce x recent-blockhash x replay) across multiple validator clients.","sources":[["Solana outage report","https://solana.com/news/06-01-22-solana-mainnet-beta-outage-report-2"],["Helius catalog","https://www.helius.dev/blog/solana-hacks"]]},{"id":15,"date":"2022-04-30","title":"Candy Machine mint spam outage","category":"Network","severity":"high","loss":null,"tags":["nft","spam","outage","metaplex"],"summary":"NFT mint bots flooded the network with transactions; consensus stalled for many hours until restart and mitigations (e.g. bot tax).","lesson":"Hot-account write contention plus undifferentiated UDP ingest is a recipe for outages; mint mechanics need built-in spam disincentives.","mitigation":"Enable a 'bot tax' on failed mint instructions so brute-force attempts have economic cost.","sources":[["CoinDesk — Candy Machine","https://www.coindesk.com/tech/2022/05/01/solana-goes-dark-for-7-hours-as-bots-swarm-candy-machine-nft-minting-tool"],["Helius outages","https://www.helius.dev/blog/solana-outages-complete-history"]]},{"id":16,"date":"2022-03-23","title":"Cashio infinite mint / fake collateral","category":"Application","severity":"critical","loss":52800000,"tags":["stablecoin","mint","saber"],"summary":"Missing validation let an attacker mint ~2B CASH against worthless fake LP collateral, then swap out real stable liquidity.","details":"Post-mortems note rapid drainage through Saber and off-ramps (including CEX routes). Some secondary summaries claimed large sums briefly frozen on exchanges; treat venue-specific recovery as contested and check primary reporting.","lesson":"Collateral programs must verify both the token mint and the program that owns the deposited LP, and stablecoin issuers should bound how fast supply can grow regardless of inputs.","mitigation":"Whitelist exact mint addresses for accepted collateral and verify the LP token's program owner on every deposit.","sources":[["CertiK — Cashio","https://www.certik.com/resources/blog/3bHgCDnWaqUeQJn6695bea-cashio-app-incident-analysis"],["Halborn — Cashio explained","https://www.halborn.com/blog/post/explained-the-cashio-hack-march-2022"],["Helius catalog","https://www.helius.dev/blog/solana-hacks"],["Pine Analytics — narrative timeline","https://pineanalytics.substack.com/p/the-history-of-solana-security-incidents"]]},{"id":17,"date":"2022-02-02","title":"Wormhole bridge signature verification exploit","category":"Application","severity":"critical","loss":326000000,"mitigated":true,"tags":["bridge","wormhole","sysvar","cross-chain"],"summary":"An attacker spoofed the instructions sysvar used in guardian signature verification and minted 120k wETH on Solana without backing.","details":"Multiple independent write-ups emphasize patch-gap risk: a fix was visible in public version control before it was live on mainnet, which may have helped attackers time the exploit.","root":"Failure to verify the real Sysvar:Instructions account; deprecated helper trusted attacker-supplied accounts.","response":"Bridge paused, patched within hours; Jump Crypto replaced ETH backing.","lesson":"Solana sysvars and program IDs must be verified by address, not by structural shape. Patch-gap risk on public repos means deployment must follow disclosure within hours, not days.","mitigation":"Validate every sysvar account by hardcoded address (e.g. the canonical Instructions sysvar pubkey), not by passed-in input.","sources":[["Wormhole incident report","https://wormholecrypto.medium.com/wormhole-incident-report-02-02-22-ad9b8f21eec6"],["CertiK analysis","https://www.certik.com/resources/blog/1kDYgyBcisoD2EqiBpHE5l-wormhole-bridge-exploit-incident-analysis"],["Chainalysis — Wormhole hack","https://www.chainalysis.com/blog/wormhole-hack-february-2022/"],["The Verge — GitHub / timing","https://www.theverge.com/2022/2/3/22916111/wormhole-hack-github-error-325-million-theft-ethereum-solana"]]},{"id":18,"date":"2022-01-21","title":"Duplicate transaction flood partial outage","category":"Network","severity":"medium","loss":null,"tags":["spam","outage"],"summary":"Flood of duplicate txs stressed the network; contributed to early-2022 reliability narrative.","lesson":"Naive transaction ingest accepts duplicates as a free DoS amplifier; deduplication and admission control are part of consensus reliability.","mitigation":"Validator-side dedup of inbound transactions with bloom filters.","sources":[["CollinsDeFiPen","https://collinsdefipen.medium.com/history-of-solana-security-incidents-a-deep-dive-2332d17e6375"]]},{"id":19,"date":"2022-01-06","title":"January 2022 congestion / degraded performance","category":"Network","severity":"medium","loss":null,"tags":["congestion","nft"],"summary":"High NFT mint load caused sustained degradation; patches improved signature verification throughput.","lesson":"Sustained congestion (without a clean outage) erodes user trust and DeFi safety because oracles, liquidations, and refunds may silently miss SLAs.","mitigation":"Improve signature verification throughput in the validator client.","sources":[["CollinsDeFiPen — outages","https://collinsdefipen.medium.com/history-of-solana-security-incidents-a-deep-dive-2332d17e6375"],["Helius outages","https://www.helius.dev/blog/solana-outages-complete-history"]]}];
+const q=s=>document.querySelector(s);
+const screenEl=q('#screen'),stage=q('#stage');
+let mode=0,detail=true,zoom=false,current=0,other=1,filter='All categories',term='';
+const names=['All categories',...new Set(records.map(r=>r.category))];
+const notes=[
+['Keep filters and totals in view while the middle column scrolls. Pick a row to open the article.','Use the left margin to jump between sections and the right to check sources.'],
+['Select any incident to read it alongside the filtered list. Your place in the timeline stays visible.','Pick another incident on the left. Your search and position in the list stay put.'],
+['Pin one title, then select a second incident using the circles on the right.','Two incidents, one date. Align the same fields to see how the causes, losses and lessons differ.']
+];
+const escapeText=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const copy=s=>escapeText(s).replace(/`([^`]+)`/g,'<code>$1</code>');
+const money=n=>n==null?'—':n>=1e6?'$'+(n/1e6).toFixed(2)+'M':'$'+Math.round(n/1000)+'k';
+const date=r=>new Date(r.date+'T12:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+const severity=r=>'<span class="level '+r.severity+'">'+r.severity+'</span>';
+const header=`<header class="between"><div class="brand"><svg width="30" height="30" viewBox="0 0 32 32"><path fill="currentColor" fill-rule="evenodd" d="M1 3 16 13 31 3V29L16 19 1 29ZM13 16a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg>Solana Security Wiki</div><div class="menu"><button data-home><b>Timeline</b></button><span>Investigations</span><span>Trends</span><span>Checklist</span><span>Resources ﹀</span><button id="theme" aria-label="Switch theme">☼</button></div></header>`;
+const wave=`<svg viewBox="0 0 630 200" preserveAspectRatio="none"><defs><linearGradient id="ink"><stop stop-color="var(--mint)"/><stop offset="1" stop-color="var(--blue)"/></linearGradient></defs><g fill="none" stroke="url(#ink)">${Array.from({length:40},(_,i)=>`<path opacity="${.85-i/70}" d="M0 140 Q100 ${170-i*2} 190 ${110+i} T${340+i*3} ${45+i*3} T670 90"/>`).join('')}</g></svg>`;
+const pick=()=>records.filter(r=>(filter===names[0]||r.category===filter)&&[r.title,...r.tags].join(' ').toLowerCase().includes(term.toLowerCase()));
+const total=a=>money(a.reduce((s,r)=>s+(r.loss||0),0));
+function hero(title,stats=false){return `<div class="hero">${stats?'':wave}<div class="eyebrow">Solana / Security archive</div><h1>${title}</h1>${stats?`<div class="facts"><span><b>${records.length}</b> Incidents</span><span><b>${total(records)}</b> Est. losses</span><span><b>2022</b> Archive</span></div>`:''}</div>`}
+function chart(a){const count=[0,0,0,0];a.forEach(r=>count[Math.floor((Number(r.date.slice(5,7))-1)/3)]++);return `<div class="panel chart"><div class="kicker">Incidents by quarter · 2022</div><div class="bars">${count.map(n=>`<div style="height:${n/Math.max(1,...count)*63}%"><span>${n}</span></div>`).join('')}</div><div class="axis">${count.map((_,i)=>`<span>Q${i+1}</span>`).join('')}</div></div>`}
+const tags=r=>`<div class="tagset">${r.tags.map(s=>`<span class="tag">${escapeText(s)}</span>`).join('')}</div>`;
+const refs=r=>`<div class="refs">${r.sources.map(([label,url])=>`<a href="${escapeText(url)}" target="_blank" rel="noreferrer">${escapeText(label)}</a>`).join('')}</div>`;
+const sections=r=>[['Summary',r.summary],['Details',r.details],['Root cause',r.root],['Response',r.response],['Lessons learned',r.lesson],['Mitigations',r.mitigation]].filter(x=>x[1]);
+function article(r,split=false){return `<article><div class="eyebrow">${r.category} / Incident</div><h1>${escapeText(r.title)}</h1><div class="facts"><span>${date(r)}, 2022</span>${severity(r)}<span><b>${money(r.loss)}</b> Est. loss</span></div>${sections(r).map(([label,s],i)=>`<section id="s${i}" class="${label==='Lessons learned'?'callout':''}"><h2>${label}</h2><p>${copy(s)}</p></section>`).join('')}${split?`<section><h2>References</h2>${refs(r)}</section>`:''}</article>`}
+function reader(r){return `<div class="layout read"><aside class="rail"><div class="group"><button class="mint" data-home>← Timeline</button></div><div class="group"><div class="kicker">On this page</div>${sections(r).map(([label],i)=>`<button data-go="${i}" class="item ${i?'':'selected'}">${label}</button>`).join('')}</div></aside>${article(r)}<aside class="rail"><div class="group"><div class="kicker">Tags</div>${tags(r)}</div><div class="group"><div class="kicker">References · ${r.sources.length}</div>${refs(r)}</div></aside></div>`}
+const search=withFilter=>`<div class="line"><input type="search" aria-label="Search incidents" placeholder="Search incidents" value="${escapeText(term)}">${withFilter?`<select aria-label="Category" id="category">${names.map(n=>`<option ${filter===n?'selected':''}>${n}</option>`).join('')}</select>`:''}</div>`;
+function rows(a,wide=false){return `<div class="row head"><span>Date</span><span>Incident</span>${wide?'<span>Category</span>':''}<span>Severity</span>${wide?'<span>Sources</span>':''}<span>Est. loss</span>${wide?'<span>Pair with</span>':''}</div>`+a.map(r=>`<div class="row ${wide&&r.id===current?'selected':''}"><span class="date">${date(r)}${wide?', 2022':''}</span><button data-id="${r.id}">${escapeText(r.title)}</button>${wide?`<span class="sub">${r.category}</span>`:''}${severity(r)}${wide?`<span class="num">${r.sources.length}</span>`:''}<span class="amount">${money(r.loss)}</span>${wide?`<span>${r.id===current?'<span class="mint small">Pinned</span>':`<input type="radio" aria-label="Pair with ${escapeText(r.title)}" name="pair" value="${r.id}" ${r.id===other?'checked':''}>`}</span>`:''}</div>`).join('')+(a.length?'':'<p>No incidents match your search.</p>')}
+function archive(a){return hero('Incident timeline')+`<div class="layout triple"><aside class="rail"><div class="group"><div class="kicker">Category</div>${names.map((n,i)=>`<button class="item ${filter===n?'selected':''}" data-filter="${i}">${n}<span class="num">${i?records.filter(r=>r.category===n).length:records.length}</span></button>`).join('')}</div><div class="group"><div class="kicker">Period</div><span class="date">Jan – Dec 2022</span></div></aside><div>${search(false)}${rows(a)}</div><aside class="rail"><div class="panel"><div class="kicker">Current selection</div>${[[a.length,'Incidents'],[total(a),'Est. losses'],[a.filter(r=>r.mitigated).length,'Mitigated']].map(([n,label])=>`<div class="stat"><div class="metric">${n}</div><div class="sub">${label}</div></div>`).join('')}</div><br>${chart(a)}</aside></div>`}
+function split(a,r){return `<div class="layout split"><aside><div class="eyebrow">Timeline / 2022</div><div class="between"><h2>Incident timeline</h2><span class="date">${a.length} results</span></div>${search(true)}${a.map(s=>`<button class="listing ${s===r?'selected':''}" data-id="${s.id}"><span class="line"><span class="date">${date(s)}</span>${severity(s)}</span><strong>${escapeText(s.title)}</strong><span class="amount">${money(s.loss)}</span></button>`).join('')||'<p>No incidents match your search.</p>'}</aside>${article(r,true)}</div>`}
+function ledger(a){return `<div class="wideHero">${hero('Incident timeline',true)}${chart(records)}</div><div class="between">${search(true)}<div class="buttons"><span class="sub small">Choose a title to pin it</span><button class="action" data-compare>Compare selected →</button></div></div><div class="expanded">${rows(a,true)}</div>`}
+function comparison(r,s){const field=(label,f)=>`<div class="kicker">${label}</div><div>${f(r)}</div><div>${f(s)}</div>`;return `<div class="between" style="padding:32px 0"><div><div class="eyebrow">Timeline / 2022</div><h1>Compare incidents</h1></div><button class="action" data-home>← Change selection</button></div><div class="compare">${field('Incident',x=>`<div class="facts"><span>${date(x)}, 2022</span>${severity(x)}<span>${x.category}</span></div><h2>${escapeText(x.title)}</h2>${tags(x)}`)}${field('Est. loss',x=>`<div class="metric">${money(x.loss)}</div>`)}${field('Summary',x=>`<p>${copy(x.summary)}</p>`)}${field('Lesson',x=>`<p>${copy(x.lesson||'No lesson recorded.')}</p>`)}${field('Mitigation',x=>`<p>${copy(x.mitigation||'No mitigation recorded.')}</p>`)}${field('References',refs)}</div>`}
+function size(){screenEl.style.zoom=zoom?1:stage.clientWidth/1500;stage.style.maxHeight=zoom?Math.max(330,stage.clientWidth*850/1500)+'px':'';q('#zoom').textContent=zoom?'Fit':'1:1'}
+function paint(keep=false){
+const top=screenEl.scrollTop;
+const a=pick(),r=records[current];
+screenEl.innerHTML=header+(mode===0?(detail?reader(r):archive(a)):mode===1?split(a,r):(detail?comparison(r,records[other]):ledger(a)));
+screenEl.scrollTop=keep?top:0;
+q('#note').textContent=mode===2&&detail&&(current!==0||other!==1)?'Scan matching fields side by side. Change the selection to try another pair.':notes[mode][+detail];
+q('#incident').textContent=mode===2?'Pair':mode===1?'Reader':'Incident';
+q('#timeline').textContent=mode===1?'List':'Timeline';
+q('#timeline').setAttribute('aria-pressed',!detail);q('#incident').setAttribute('aria-pressed',detail);
+q('#concepts').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',mode===i));
+if(mode===1&&!detail){q('.split article').outerHTML='<article>'+hero('2022 overview')+chart(a)+'<section><h2>'+a.length+' incidents · '+total(a)+' estimated losses</h2><p class="sub">Choose an incident to read it here.</p></section></article>'}
+}
+q('#concepts').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{mode=i;paint()});
+q('#timeline').onclick=()=>{detail=false;paint()};
+q('#incident').onclick=()=>{detail=true;paint()};
+q('#zoom').onclick=()=>{zoom=!zoom;size()};
+screenEl.onclick=e=>{
+const b=e.target.closest('button');if(!b)return;
+const d=b.dataset;
+if(b.id==='theme')screenEl.classList.toggle('light');
+if('home' in d){detail=false;paint()}
+if('compare' in d){detail=true;paint()}
+if('go' in d){
+const target=q('#s'+d.go);
+screenEl.scrollTop+= (target.getBoundingClientRect().top-screenEl.getBoundingClientRect().top)/Number(screenEl.style.zoom)-24;
+target.animate([{opacity:.35},{opacity:1}],{duration:460});
+screenEl.querySelectorAll('[data-go]').forEach(el=>el.classList.toggle('selected',el===b))
+}
+if('filter' in d){filter=names[d.filter];paint(true)}
+if('id' in d){if(other===+d.id)other=current;current=+d.id;detail=mode!==2;paint(mode!==0)}
+};
+screenEl.oninput=e=>{if(e.target.type==='search'){term=e.target.value;const cursor=e.target.selectionStart;paint(true);const box=q('input[type=search]');box.focus({preventScroll:true});box.setSelectionRange(cursor,cursor)}};
+screenEl.onchange=e=>{if(e.target.id==='category')filter=e.target.value;else if(e.target.name==='pair')other=+e.target.value;else return;paint(true)};
+screenEl.onscroll=()=>{if(mode===0&&detail){if(screenEl.scrollTop+screenEl.clientHeight>=screenEl.scrollHeight-2)return;let index=0;screenEl.querySelectorAll('section').forEach((s,i)=>{if(s.getBoundingClientRect().top-screenEl.getBoundingClientRect().top<45*Number(screenEl.style.zoom))index=i});screenEl.querySelectorAll('[data-go]').forEach((b,i)=>b.classList.toggle('selected',i===index))}};
+paint();size();new ResizeObserver(size).observe(stage);
+</script>
+</body></html>

@@ -90,7 +90,7 @@ html[data-theme="light"] {
 }
 .header-inner,
 .main {
-  width: min(100%, 76rem);
+  width: min(100%, 100rem);
   margin-inline: auto;
   --gutter: clamp(1rem, 4vw, 3rem);
   padding-left: calc(var(--gutter) + var(--safe-left));

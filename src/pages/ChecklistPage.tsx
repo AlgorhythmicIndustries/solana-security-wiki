@@ -580,172 +580,173 @@ export function ChecklistPage() {
   }, []);
 
   return (
-    <article className="article">
-      <p className="muted">
-        <Link to="/">← Timeline</Link>
-      </p>
-      <h1>Solana defender checklist</h1>
-      <p className="muted">
-        A priority-ordered list of configuration, engineering, and operational
-        controls for teams building or operating on Solana — calibrated against{" "}
-        {stats.total} non-informational incidents ({stats.firstYear} through{" "}
-        {stats.latestDate ? formatDate(stats.latestDate) : stats.latestYear},
-        including {stats.h2LatestCount} in H2 {stats.latestYear}). Sections are
-        ordered by current loss impact and active exploitation frequency.
-      </p>
-
-      <div className="callout">
-        <p>
-          <strong>How to use this:</strong> walk each section with your team and
-          produce a short written justification for any item you do not adopt.
-          Start with the <strong>Rising priority</strong> sections (1–6) if your
-          team is small — deprioritization should be deliberate, not accidental.
+    <article className="article guide">
+      <div>
+        <p className="muted">
+          <Link to="/">← Timeline</Link>
         </p>
-      </div>
+        <h1>Solana defender checklist</h1>
+        <p className="muted">
+          A priority-ordered list of configuration, engineering, and operational
+          controls for teams building or operating on Solana — calibrated against{" "}
+          {stats.total} non-informational incidents ({stats.firstYear} through{" "}
+          {stats.latestDate ? formatDate(stats.latestDate) : stats.latestYear},
+          including {stats.h2LatestCount} in H2 {stats.latestYear}). Sections are
+          ordered by current loss impact and active exploitation frequency.
+        </p>
 
-      <section id="what-changed" className="article-section">
-        <h2>How defender priorities have shifted</h2>
-        <div className="checklist-shifts-grid">
-          <div className="checklist-shifts-panel">
-            <h3>Risen in priority (2025–{stats.latestYear})</h3>
-            <ul className="checklist-shifts-list">
-              <li>
-                <strong>Multisig ceremonies &amp; endpoint isolation:</strong>{" "}
-                five operational compromises drove ~{stats.topOpsSharePct}% of
-                stated 2025–{stats.latestYear} USD losses (led by{" "}
-                <Link to="/incident/drift-protocol-apr-2026">Drift</Link> and{" "}
-                <Link to="/incident/binance-hot-wallet-drain-oct-2026">
-                  Binance
-                </Link>
-                ).
-              </li>
-              <li>
-                <strong>
-                  Signer-enforced policy &amp; custodial containment:
-                </strong>{" "}
-                hot-wallet pipeline bypasses and a late-{stats.latestYear} wave
-                of trading-bot and managed-wallet drains (
-                <Link to="/incident/bloom-trading-bot-drain-oct-2026">
-                  Bloom
-                </Link>
-                ,{" "}
-                <Link to="/incident/proxima-wallet-log-exposure-nov-2026">
-                  Proxima
-                </Link>
-                ,{" "}
-                <Link to="/incident/tradewiz-key-export-sep-2026">
-                  TradeWiz
-                </Link>
-                ,{" "}
-                <Link to="/incident/candy-digital-custodial-oct-2026">
-                  Candy Digital
-                </Link>
-                ).
-              </li>
-              <li>
-                <strong>Bridge verifiers &amp; relayers:</strong> single-DVN,
-                single-key, and failed-tx event-spoofing drains (
-                <Link to="/incident/gala-bridge-exploit-dec-2026">Gala</Link>,{" "}
-                <Link to="/incident/cyber-layerzero-bridge-nov-2026">Cyber</Link>
-                ,{" "}
-                <Link to="/incident/wax-multi-chain-bridge-oct-2026">WAX</Link>,{" "}
-                <Link to="/incident/across-protocol-solana-relayer-jul-2026">
-                  Across
-                </Link>
-                ).
-              </li>
-              <li>
-                <strong>
-                  Validator ops, observability &amp; legacy sunsetting:
-                </strong>{" "}
-                {stats.infraRecentCount} off-chain infrastructure compromises
-                emerged in Q4 {stats.latestYear} alongside retired-vault drains
-                (
-                <Link to="/incident/solana-validator-key-compromise-oct-2026">
-                  Blockdaemon
-                </Link>
-                ,{" "}
-                <Link to="/incident/latitude-sol-prime-validator-drain-dec-2026">
-                  SOL Prime
-                </Link>
-                ,{" "}
-                <Link to="/incident/drift-v1-refund-vault-dec-2026">
-                  Drift V1
-                </Link>
-                ,{" "}
-                <Link to="/incident/bullpen-beta-account-drain-nov-2026">
-                  Bullpen
-                </Link>
-                ).
-              </li>
-              <li>
-                <strong>Up-stack DeFi invariants:</strong> CPI program pinning,
-                decimal/mint early-return bugs, live-vs-stored exchange-rate
-                divergence, and order-timing races surged in H2{" "}
-                {stats.latestYear} (
-                <Link to="/incident/aquifer-amm-aug-2026">Aquifer</Link>,{" "}
-                <Link to="/incident/loopscale-genesis-vault-nov-2026">
-                  Loopscale
-                </Link>
-                ,{" "}
-                <Link to="/incident/hylo-earn-pool-exploit-dec-2026">Hylo</Link>
-                ,{" "}
-                <Link to="/incident/omnipair-v1-pool-exploit-dec-2026">
-                  Omnipair
-                </Link>
-                ,{" "}
-                <Link to="/incident/gmx-solana-order-timing-dec-2026">GMX</Link>
-                ).
-              </li>
-            </ul>
-          </div>
-
-          <div className="checklist-shifts-panel">
-            <h3>Receded in relative priority (baseline hygiene)</h3>
-            <ul className="checklist-shifts-list">
-              <li>
-                <strong>L1 outage &amp; spam-mitigation firefighting:</strong>{" "}
-                {stats.coreNetRecentCount} logged non-informational
-                core-protocol or network incidents in 2025–{stats.latestYear}{" "}
-                versus {stats.coreNetEarlyCount} in 2020–2024. Keep feature-flag
-                testing as quiet baseline hygiene.
-              </li>
-              <li>
-                <strong>DAO &amp; token-voting governance exploits:</strong>{" "}
-                {stats.govRecentCount} governance/DAO-tagged incidents in 2025–
-                {stats.latestYear} versus {stats.govEarlyCount} in 2022–2024
-                (such as{" "}
-                <Link to="/incident/audius-governance-jul-2022">Audius</Link>,{" "}
-                <Link to="/incident/synthetify-dao-oct-2023">Synthetify</Link>,
-                and{" "}
-                <Link to="/incident/solend-whale-governance-jun-2022">
-                  Solend
-                </Link>
-                ) as protocols moved execution to security-council multisigs —
-                shifting attacker effort to signing ceremonies instead.
-              </li>
-              <li>
-                <strong>Naive single-instruction program bugs:</strong>{" "}
-                deprecated sysvar loaders and raw missing-signer checks have
-                largely given way to subtler entry-point gaps, precompile
-                binding errors, and cross-module pricing flaws.
-              </li>
-              <li>
-                <strong>Standalone website DDoS &amp; pure DNS hijacks:</strong>{" "}
-                still require registrar-lock, DNSSEC, and hardware-2FA, but
-                attacker ROI has moved toward key/custody compromise and
-                impersonation drainers spun up during active exploits.
-              </li>
-            </ul>
-            <p className="muted checklist-shifts-note">
-              Receded does not mean obsolete — keep these as baseline checks
-              while weighting engineering time toward sections 1–10. See{" "}
-              <Link to="/trends">Trends</Link> for the full breakdown.
-            </p>
-          </div>
+        <div className="callout">
+          <p>
+            <strong>How to use this:</strong> walk each section with your team and
+            produce a short written justification for any item you do not adopt.
+            Start with the <strong>Rising priority</strong> sections (1–6) if your
+            team is small — deprioritization should be deliberate, not accidental.
+          </p>
         </div>
-      </section>
 
+        <section id="what-changed" className="article-section">
+          <h2>How defender priorities have shifted</h2>
+          <div className="checklist-shifts-grid">
+            <div className="checklist-shifts-panel">
+              <h3>Risen in priority (2025–{stats.latestYear})</h3>
+              <ul className="checklist-shifts-list">
+                <li>
+                  <strong>Multisig ceremonies &amp; endpoint isolation:</strong>{" "}
+                  five operational compromises drove ~{stats.topOpsSharePct}% of
+                  stated 2025–{stats.latestYear} USD losses (led by{" "}
+                  <Link to="/incident/drift-protocol-apr-2026">Drift</Link> and{" "}
+                  <Link to="/incident/binance-hot-wallet-drain-oct-2026">
+                    Binance
+                  </Link>
+                  ).
+                </li>
+                <li>
+                  <strong>
+                    Signer-enforced policy &amp; custodial containment:
+                  </strong>{" "}
+                  hot-wallet pipeline bypasses and a late-{stats.latestYear} wave
+                  of trading-bot and managed-wallet drains (
+                  <Link to="/incident/bloom-trading-bot-drain-oct-2026">
+                    Bloom
+                  </Link>
+                  ,{" "}
+                  <Link to="/incident/proxima-wallet-log-exposure-nov-2026">
+                    Proxima
+                  </Link>
+                  ,{" "}
+                  <Link to="/incident/tradewiz-key-export-sep-2026">
+                    TradeWiz
+                  </Link>
+                  ,{" "}
+                  <Link to="/incident/candy-digital-custodial-oct-2026">
+                    Candy Digital
+                  </Link>
+                  ).
+                </li>
+                <li>
+                  <strong>Bridge verifiers &amp; relayers:</strong> single-DVN,
+                  single-key, and failed-tx event-spoofing drains (
+                  <Link to="/incident/gala-bridge-exploit-dec-2026">Gala</Link>,{" "}
+                  <Link to="/incident/cyber-layerzero-bridge-nov-2026">Cyber</Link>
+                  ,{" "}
+                  <Link to="/incident/wax-multi-chain-bridge-oct-2026">WAX</Link>,{" "}
+                  <Link to="/incident/across-protocol-solana-relayer-jul-2026">
+                    Across
+                  </Link>
+                  ).
+                </li>
+                <li>
+                  <strong>
+                    Validator ops, observability &amp; legacy sunsetting:
+                  </strong>{" "}
+                  {stats.infraRecentCount} off-chain infrastructure compromises
+                  emerged in Q4 {stats.latestYear} alongside retired-vault drains
+                  (
+                  <Link to="/incident/solana-validator-key-compromise-oct-2026">
+                    Blockdaemon
+                  </Link>
+                  ,{" "}
+                  <Link to="/incident/latitude-sol-prime-validator-drain-dec-2026">
+                    SOL Prime
+                  </Link>
+                  ,{" "}
+                  <Link to="/incident/drift-v1-refund-vault-dec-2026">
+                    Drift V1
+                  </Link>
+                  ,{" "}
+                  <Link to="/incident/bullpen-beta-account-drain-nov-2026">
+                    Bullpen
+                  </Link>
+                  ).
+                </li>
+                <li>
+                  <strong>Up-stack DeFi invariants:</strong> CPI program pinning,
+                  decimal/mint early-return bugs, live-vs-stored exchange-rate
+                  divergence, and order-timing races surged in H2{" "}
+                  {stats.latestYear} (
+                  <Link to="/incident/aquifer-amm-aug-2026">Aquifer</Link>,{" "}
+                  <Link to="/incident/loopscale-genesis-vault-nov-2026">
+                    Loopscale
+                  </Link>
+                  ,{" "}
+                  <Link to="/incident/hylo-earn-pool-exploit-dec-2026">Hylo</Link>
+                  ,{" "}
+                  <Link to="/incident/omnipair-v1-pool-exploit-dec-2026">
+                    Omnipair
+                  </Link>
+                  ,{" "}
+                  <Link to="/incident/gmx-solana-order-timing-dec-2026">GMX</Link>
+                  ).
+                </li>
+              </ul>
+            </div>
+
+            <div className="checklist-shifts-panel">
+              <h3>Receded in relative priority (baseline hygiene)</h3>
+              <ul className="checklist-shifts-list">
+                <li>
+                  <strong>L1 outage &amp; spam-mitigation firefighting:</strong>{" "}
+                  {stats.coreNetRecentCount} logged non-informational
+                  core-protocol or network incidents in 2025–{stats.latestYear}{" "}
+                  versus {stats.coreNetEarlyCount} in 2020–2024. Keep feature-flag
+                  testing as quiet baseline hygiene.
+                </li>
+                <li>
+                  <strong>DAO &amp; token-voting governance exploits:</strong>{" "}
+                  {stats.govRecentCount} governance/DAO-tagged incidents in 2025–
+                  {stats.latestYear} versus {stats.govEarlyCount} in 2022–2024
+                  (such as{" "}
+                  <Link to="/incident/audius-governance-jul-2022">Audius</Link>,{" "}
+                  <Link to="/incident/synthetify-dao-oct-2023">Synthetify</Link>,
+                  and{" "}
+                  <Link to="/incident/solend-whale-governance-jun-2022">
+                    Solend
+                  </Link>
+                  ) as protocols moved execution to security-council multisigs —
+                  shifting attacker effort to signing ceremonies instead.
+                </li>
+                <li>
+                  <strong>Naive single-instruction program bugs:</strong>{" "}
+                  deprecated sysvar loaders and raw missing-signer checks have
+                  largely given way to subtler entry-point gaps, precompile
+                  binding errors, and cross-module pricing flaws.
+                </li>
+                <li>
+                  <strong>Standalone website DDoS &amp; pure DNS hijacks:</strong>{" "}
+                  still require registrar-lock, DNSSEC, and hardware-2FA, but
+                  attacker ROI has moved toward key/custody compromise and
+                  impersonation drainers spun up during active exploits.
+                </li>
+              </ul>
+              <p className="muted checklist-shifts-note">
+                Receded does not mean obsolete — keep these as baseline checks
+                while weighting engineering time toward sections 1–10. See{" "}
+                <Link to="/trends">Trends</Link> for the full breakdown.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
       <aside className="toc">
         <h3>Sections (ordered by current priority)</h3>
         <ol>
@@ -757,58 +758,59 @@ export function ChecklistPage() {
           ))}
         </ol>
       </aside>
+      <div>
+        {sections.map((s) => (
+          <section key={s.id} id={s.id} className="article-section">
+            <div className="checklist-section-head">
+              <h2>{s.title}</h2>
+              <span className={`pill priority-${s.priority}`}>
+                {s.priorityLabel}
+              </span>
+            </div>
+            {s.intro && <p>{s.intro}</p>}
+            <ul className="checklist">
+              {s.items.map((item, i) => (
+                <li key={i}>{item}</li>
+              ))}
+            </ul>
+          </section>
+        ))}
 
-      {sections.map((s) => (
-        <section key={s.id} id={s.id} className="article-section">
-          <div className="checklist-section-head">
-            <h2>{s.title}</h2>
-            <span className={`pill priority-${s.priority}`}>
-              {s.priorityLabel}
-            </span>
-          </div>
-          {s.intro && <p>{s.intro}</p>}
-          <ul className="checklist">
-            {s.items.map((item, i) => (
-              <li key={i}>{item}</li>
-            ))}
+        <section className="article-section">
+          <h2>Further reading inside this wiki</h2>
+          <ul>
+            <li>
+              <Link to="/trends">Trends in Solana exploitation activity</Link> —
+              full archive breakdown and what defenders should focus on right now.
+            </li>
+            <li>
+              <Link to="/?category=application">
+                All application-layer incidents
+              </Link>
+            </li>
+            <li>
+              <Link to="/?category=infrastructure">
+                All infrastructure incidents
+              </Link>
+            </li>
+            <li>
+              <Link to="/?category=supply-chain">
+                All supply-chain incidents
+              </Link>
+            </li>
+            <li>
+              <Link to="/?category=core-protocol">
+                All core-protocol incidents
+              </Link>
+            </li>
+            <li>
+              <Link to="/?category=network">
+                All network / infrastructure-outage incidents
+              </Link>
+            </li>
           </ul>
         </section>
-      ))}
-
-      <section className="article-section">
-        <h2>Further reading inside this wiki</h2>
-        <ul>
-          <li>
-            <Link to="/trends">Trends in Solana exploitation activity</Link> —
-            full archive breakdown and what defenders should focus on right now.
-          </li>
-          <li>
-            <Link to="/?category=application">
-              All application-layer incidents
-            </Link>
-          </li>
-          <li>
-            <Link to="/?category=infrastructure">
-              All infrastructure incidents
-            </Link>
-          </li>
-          <li>
-            <Link to="/?category=supply-chain">
-              All supply-chain incidents
-            </Link>
-          </li>
-          <li>
-            <Link to="/?category=core-protocol">
-              All core-protocol incidents
-            </Link>
-          </li>
-          <li>
-            <Link to="/?category=network">
-              All network / infrastructure-outage incidents
-            </Link>
-          </li>
-        </ul>
-      </section>
+      </div>
     </article>
   );
 }

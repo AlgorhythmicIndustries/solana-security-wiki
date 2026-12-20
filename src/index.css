@@ -829,11 +829,24 @@ html[data-theme="light"] .video-resource-kind {
   outline-offset: 2px;
 }
 
+.misc-resource-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
 .misc-resource-title {
   font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 600;
   color: var(--accent);
+}
+
+.misc-resource-tag {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .misc-resource-desc {

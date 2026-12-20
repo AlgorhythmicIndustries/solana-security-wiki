@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>References &amp; surveys · Solana Security Wiki</title>
+<style>
+:root { color-scheme: light dark; }
+body { margin:0 }
+#refs {
+  --ink:var(--foreground,light-dark(#112626,#eefffa));
+  --quiet:color-mix(in srgb,var(--ink) 71%,transparent);
+  --edge:color-mix(in srgb,var(--ink) 16%,transparent);
+  --mint:light-dark(#006c56,#69f7c6);
+  --surface:light-dark(#f4f9f8,#101c1d);
+  --mono:var(--font-mono,"IBM Plex Mono",ui-monospace,monospace);
+  color:var(--ink); font:14px/1.48 var(--font-sans,Inter,system-ui,sans-serif);
+  max-width:980px; margin:auto; overflow-wrap:anywhere
+}
+#refs * { box-sizing:border-box }
+#refs :is(h1,h2,h3,p) { margin:0 }
+#refs h1 { font-size:clamp(27px,5vw,36px); font-weight:700; letter-spacing:-.05em; line-height:1.14 }
+#refs h2 { font-size:19px; letter-spacing:-.035em; line-height:1.25 }
+#refs button,#refs a { border:none; background:none; color:inherit; padding:0; text-align:left; font:inherit; cursor:pointer; text-decoration:none }
+#refs :is(button,a,summary):focus-visible { outline:3px solid var(--mint); outline-offset:3px }
+#refs svg { display:block; flex-shrink:0 }
+#refs .row,#refs .between { display:flex; align-items:center; gap:8px }
+#refs .between { justify-content:space-between; flex-wrap:wrap }
+#refs .mast { border-bottom:1px solid var(--edge); padding:5px 0 12px; margin-bottom:24px }
+#refs .brand { font-size:16px; font-weight:670; letter-spacing:-.035em }
+#refs .brand svg,#refs .accent { color:var(--mint) }
+#refs .pill { display:inline-flex; align-items:center; justify-content:center; gap:6px; font-size:12px; font-weight:550; line-height:1.35; padding:7px 11px; border:1px solid var(--edge); border-radius:8px }
+#refs .pill:hover,#refs .pill[aria-pressed=true] { color:var(--mint); background:color-mix(in srgb,var(--mint) 9%,transparent); border-color:var(--mint) }
+#refs .caption { color:var(--quiet); font-size:13.5px; margin-top:7px; text-wrap:pretty }
+#refs nav { display:flex; align-items:center; gap:22px; margin:14px 0 17px; border-bottom:1px solid var(--edge) }
+#refs nav button { color:var(--quiet); font-size:13px; font-weight:550; padding:10px 0; border-bottom:2px solid transparent; margin-bottom:-1px }
+#refs nav button[aria-pressed=true] { color:var(--mint); border-color:var(--mint) }
+#refs nav button:hover { color:var(--mint) }
+#refs .num { font:12px/1.3 var(--mono); margin-left:3px }
+#refs .shelf { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:21px 14px }
+#refs .book { min-width:0; align-self:start; display:block; width:100%; border-radius:9px }
+#refs .print { position:relative; overflow:hidden; border-radius:9px; background:var(--paper); color:var(--dye); isolation:isolate }
+#refs .print:before { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(90deg,#0002,transparent 2%,#fff3 3%,#0002 3.6%,transparent 5%),radial-gradient(#1112 .65px, transparent .9px); background-size:100% 100%,3px 3px; pointer-events:none }
+#refs .print:after { content:""; position:absolute; inset:0; border-radius:inherit; box-shadow:inset 0 0 0 1px #0001; pointer-events:none }
+#refs .print svg { width:100%; height:auto; aspect-ratio:2.26; transition:transform .3s ease }
+#refs .serial { position:absolute; top:10%; left:8%; font:600 11px/1 var(--mono); letter-spacing:.01em; border-bottom:1px solid currentColor; padding:0 0 4px }
+#refs .book:hover .print svg { transform:scale(1.04) }
+#refs .book:hover .title,#refs .pick:hover,#refs .back:hover,#refs .compare:hover { color:var(--mint); text-decoration:underline; text-underline-offset:3px }
+#refs .title { display:flex; align-items:start; justify-content:space-between; gap:3px; font-size:15px; font-weight:650; line-height:1.25; letter-spacing:-.027em; margin:10px 0 4px }
+#refs .title svg { margin-top:2px }
+#refs .meta { font-size:12px; color:var(--quiet); display:flex; align-items:center; flex-wrap:wrap; gap:1px 7px; line-height:1.5 }
+#refs .meta span { display:inline-flex; align-items:center; gap:4px; white-space:nowrap }
+#refs .meta span:before { content:"·"; margin-right:2px }
+#refs footer { margin-top:20px; padding:12px 0; border-top:1px solid var(--edge); color:var(--quiet); font-size:12px }
+#refs .feature { display:grid; grid-template-columns:38% 1fr; gap:20px; align-items:center; margin:16px 0 24px }
+#refs .feature .print svg { aspect-ratio:1.55 }
+#refs .feature .serial { background:var(--paper); padding:4px }
+#refs .kicker { color:var(--quiet); font:11px/1.55 var(--mono); text-transform:uppercase; letter-spacing:.06em }
+#refs .feature h1 { margin-top:5px; font-size:clamp(24px,4.2vw,32px) }
+#refs .feature .pill { background:var(--mint); color:light-dark(#fff,#0c1516); margin-top:13px; border:0 }
+#refs .feature .pill:hover { text-decoration:underline }
+#refs .back { color:var(--mint); font-size:13px; font-weight:550; display:flex; align-items:center; gap:7px }
+#refs .case { margin-top:18px; padding-top:15px; border-top:1px solid var(--edge) }
+#refs .case:first-child { margin-top:0; padding-top:0; border:0 }
+#refs .case h2 { margin:4px 0 11px; font-size:17px }
+#refs .pair { display:grid; grid-template-columns:1fr auto 1fr; gap:10px; align-items:center }
+#refs .pick { display:flex; align-items:center; gap:10px; text-align:left; font-size:14px; font-weight:590; letter-spacing:-.02em }
+#refs .pick .print { width:32%; max-width:98px; flex-shrink:0; border-radius:5px }
+#refs .pick small { font-size:12px; font-weight:400; display:block; color:var(--quiet); letter-spacing:0 }
+#refs .pick .serial { display:none }
+#refs .incident { display:flex; align-items:baseline; gap:12px; padding:12px 0; border-bottom:1px solid var(--edge) }
+#refs .incident time { flex-shrink:0; color:var(--quiet); font:12px var(--mono) }
+#refs .incident summary { cursor:pointer; font-weight:550; letter-spacing:-.01em }
+#refs .incident summary::marker { color:var(--mint) }
+#refs .incident p { font-size:13px; color:var(--quiet); margin-top:6px }
+#refs .compare { display:inline-flex; align-items:center; gap:5px; color:var(--mint); font-size:12px; margin-top:5px }
+#refs pre { font:12px/1.55 var(--mono); background:var(--surface); white-space:pre-wrap; overflow-wrap:anywhere; padding:16px; border-radius:10px; margin-top:16px }
+#refs .sourceJson { margin:15px 0 0 }
+#refs .sourceJson summary { cursor:pointer; color:var(--quiet); font-size:13px }
+@media(max-width:640px){
+  #refs .shelf { grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px 12px }
+  #refs .feature { grid-template-columns:1fr; gap:15px }
+  #refs .feature .print svg { aspect-ratio:2.65 }
+  #refs .pair { gap:6px }
+  #refs .pick { flex-direction:column; align-items:start; gap:6px; font-size:13px }
+  #refs .pick .print { width:100%; max-width:none }
+  #refs .incident { flex-direction:column; gap:4px }
+  #refs .brand { font-size:15px }
+  #refs .title { font-size:14px }
+  #refs .meta { font-size:11.5px }
+  #refs .serial { font-size:10px; background:var(--paper); padding:2px }
+  #refs .mast { margin-bottom:18px }
+}
+@media(max-width:420px){
+  #refs nav { gap:14px; justify-content:space-between }
+  #refs nav button { font-size:12px }
+  #refs .num { margin-left:0; font-size:11px }
+  #refs .meta { flex-direction:column; align-items:start }
+  #refs .meta span:before { display:none }
+  #refs .print svg { aspect-ratio:1.85 }
+}
+@media(pointer:coarse){
+  #refs :is(.pill,.back,.compare,nav button,summary){min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){
+  #refs .book .print svg { transition:none; transform:none }
+}
+</style>
+</head>
+<body>
+<div id="refs">
+  <header class="mast between">
+    <div class="brand row">
+      <svg width="22" height="22" viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M1 3 16 13 31 3V29L16 19 1 29ZM13 16a3 3 0 1 0 6 0 3 3 0 1 0-6 0"/></svg>
+      Solana Security Wiki
+    </div>
+    <button class="pill" id="mode" aria-pressed="false">{ } JSON</button>
+  </header>
+  <main id="library"></main>
+  <footer>Counts reflect exact URL matches in the wiki’s incident records. A source may discuss more incidents than the wiki cites it for.</footer>
+</div>
+<script id="reference-data" type="application/json">
+{
+  "sources": [
+    {
+      "id": "helius",
+      "title": "Solana hacks",
+      "author": "Helius",
+      "publisher": "Helius",
+      "collection": "core",
+      "purpose": "Browse an incident catalog, then compare individual entries with the wiki’s account of the same event.",
+      "url": "https://www.helius.dev/blog/solana-hacks"
+    },
+    {
+      "id": "slowmist",
+      "title": "Incident database",
+      "author": "SlowMist",
+      "publisher": "SlowMist",
+      "collection": "core",
+      "purpose": "Look up Solana in the SlowMist database and follow individual incident reports.",
+      "url": "https://hacked.slowmist.io/?c=Solana"
+    },
+    {
+      "id": "pine",
+      "title": "A history of incidents",
+      "author": "Pine Analytics",
+      "publisher": "Substack",
+      "collection": "surveys",
+      "purpose": "Read a historical survey alongside the wiki’s records for Slope, Cashio and Solend.",
+      "url": "https://pineanalytics.substack.com/p/the-history-of-solana-security-incidents"
+    },
+    {
+      "id": "collins",
+      "title": "Security deep dive",
+      "author": "CollinsDeFiPen",
+      "publisher": "Medium",
+      "collection": "core",
+      "purpose": "Explore the early history of Solana security, including incidents the wiki traces back to 2020.",
+      "url": "https://collinsdefipen.medium.com/history-of-solana-security-incidents-a-deep-dive-2332d17e6375"
+    },
+    {
+      "id": "pena",
+      "title": "Historical review",
+      "author": "Manuel Pena",
+      "publisher": "Medium",
+      "collection": "core",
+      "purpose": "Put major incidents in context, from wallet failures to pricing and DNS incidents.",
+      "url": "https://medium.com/@manuelpz.dev/a-not-so-brief-historical-review-of-solanas-major-security-incidents-ef09867cb6bf"
+    },
+    {
+      "id": "obe",
+      "title": "Raydium exploit",
+      "author": "Martin Obe",
+      "publisher": "Medium",
+      "collection": "surveys",
+      "purpose": "Focus on the December 2022 pool owner key compromise. The wiki also cites Helius for this incident.",
+      "url": "https://medium.com/@obemarton2004/raydium-exploit-1ecbf22cd682"
+    },
+    {
+      "id": "zackmendel",
+      "title": "Incident data, 2020–25",
+      "author": "Zackmendel",
+      "publisher": "Medium",
+      "collection": "surveys",
+      "purpose": "Explore a survey covering March 2020 through April 2025 with data from Flipside.",
+      "url": "https://medium.com/@samuelisaac1995/solana-security-incidents-mar-2020-apr-2025-2741069145f4"
+    },
+    {
+      "id": "abdulrashid",
+      "title": "Hacks, halts & lessons",
+      "author": "Abdulmalik Abdulrashid",
+      "publisher": "Medium",
+      "collection": "surveys",
+      "purpose": "Read a survey that brings security incidents and network interruptions into the same history.",
+      "url": "https://medium.com/@i2032084/history-of-solana-security-incidents-hacks-halts-and-hard-lessons-13d3052297c9"
+    },
+    {
+      "id": "nitin",
+      "title": "Incident survey",
+      "author": "Nitin132",
+      "publisher": "Medium",
+      "collection": "surveys",
+      "purpose": "Use this broad survey as a starting point for finding additional sources.",
+      "url": "https://medium.com/@nitin132/the-history-of-solana-security-incidents-a-comprehensive-analysis-8f217c6971e6"
+    }
+  ],
+  "incidents": [
+    {
+      "id": "step-finance-treasury-jan-2026",
+      "title": "Step Finance treasury drain (exec device compromise)",
+      "date": "2026-01-31",
+      "summary": "Stake authority moved to attacker-controlled accounts after operational compromise of executive devices; not a public smart-contract bug. STEP crashed; Step, SolanaFloor, and Remora later wound down with partial recovery reported.",
+      "references": [
+        "slowmist"
+      ]
+    },
+    {
+      "id": "solar-solana-zh-x-jan-2026",
+      "title": "Solar / Solana Mandarin community X compromise",
+      "date": "2026-01-27",
+      "summary": "Community X account takeover (SlowMist listing).",
+      "references": [
+        "slowmist"
+      ]
+    },
+    {
+      "id": "aqua-rug-sep-2025",
+      "title": "Aqua (reported rug pull)",
+      "date": "2025-09-08",
+      "summary": "On-chain analysts traced ~21.8k SOL outflows from the project; funds split and sent through instant exchanges. Promotional ties to several Solana ecosystem names drew attention.",
+      "references": [
+        "slowmist"
+      ]
+    },
+    {
+      "id": "credix-rug-aug-2025",
+      "title": "Credix (alleged rug / admin drain)",
+      "date": "2025-08-04",
+      "summary": "Lending protocol reported an admin-wallet compromise and pool drain; subsequent behavior widely characterized as a rug pull.",
+      "references": [
+        "slowmist"
+      ]
+    },
+    {
+      "id": "texture-lending-jul-2025",
+      "title": "Texture lending vault exploit",
+      "date": "2025-07-09",
+      "summary": "Solana lending protocol Texture lost funds from a vault via a smart-contract bug; team negotiated partial return with a 10% bounty offer.",
+      "references": [
+        "slowmist"
+      ]
+    },
+    {
+      "id": "loopscale-oracle-apr-2025",
+      "title": "Loopscale RateX PT oracle manipulation",
+      "date": "2025-04-26",
+      "summary": "Attacker inflated collateral marks for RateX principal tokens, borrowed against vaults, then returned funds after bounty talks.",
+      "references": [
+        "slowmist"
+      ]
+    },
+    {
+      "id": "timefun-backend-signing-mar-2025",
+      "title": "Time.fun backend co-signer validation flaw (disclosed)",
+      "date": "2025-03-01",
+      "summary": "Researchers showed a shared co-signer could be tricked into approving metadata/fees theft; fixed before malicious use.",
+      "references": [
+        "collins"
+      ]
+    },
+    {
+      "id": "npm-malware-jan-2025",
+      "title": "Solana-related npm malware wave (reported)",
+      "date": "2025-01-15",
+      "summary": "Collins’ survey documents additional typosquatting/malicious package incidents targeting Solana developers in early 2025; verify package names and publishers.",
+      "references": [
+        "collins"
+      ]
+    },
+    {
+      "id": "parcl-dns-aug-2024",
+      "title": "Parcl front-end DNS / phishing compromise",
+      "date": "2024-08-20",
+      "summary": "Domain/DNS compromise steered users to a malicious UI draining approvals.",
+      "references": [
+        "helius"
+      ]
+    },
+    {
+      "id": "aurory-syncspace-dec-2023",
+      "title": "Aurory SyncSpace race condition",
+      "date": "2023-12-17",
+      "summary": "Concurrent API buys corrupted hybrid inventory accounting; attacker bridged and sold AURY.",
+      "references": [
+        "pine"
+      ]
+    },
+    {
+      "id": "jito-website-ddos-dec-2023",
+      "title": "Jito claim site DDoS during JTO airdrop",
+      "date": "2023-12-07",
+      "summary": "Web infrastructure flooded during high-profile claim; on-chain programs unaffected.",
+      "references": [
+        "helius"
+      ]
+    },
+    {
+      "id": "svt-flash-loan-aug-2023",
+      "title": "Solvent / SVT flash-loan economic exploit",
+      "date": "2023-08-26",
+      "summary": "Flash loans amplified a flawed economic loop in SVT-related logic (~$400k).",
+      "references": [
+        "slowmist"
+      ]
+    },
+    {
+      "id": "marginfi-oracle-mar-2023",
+      "title": "MarginFi oracle squeeze (reported bad debt)",
+      "date": "2023-03-01",
+      "summary": "Thin-liquidity collateral and oracle latency reportedly enabled over-borrowing and bad debt; representative of oracle integration risk class on Solana.",
+      "references": [
+        "pena"
+      ]
+    },
+    {
+      "id": "raydium-pool-owner-key-dec-2022",
+      "title": "Raydium pool owner key compromise",
+      "date": "2022-12-16",
+      "summary": "Malware/Trojan reportedly stole a privileged key; attacker called admin withdrawals on legacy pools.",
+      "references": [
+        "helius",
+        "obe"
+      ]
+    },
+    {
+      "id": "raydium-dns-dec-2022",
+      "title": "Raydium DNS hijack (phishing frontend)",
+      "date": "2022-12-16",
+      "summary": "DNS records pointed users to a fake site that tricked wallet approvals; distinct from the on-chain pool key incident the same month.",
+      "references": [
+        "pena"
+      ]
+    },
+    {
+      "id": "serum-ftx-averted-nov-2022",
+      "title": "Serum / FTX upgrade key compromise (emergency fork)",
+      "date": "2022-11-13",
+      "summary": "After FTX collapse, Serum upgrade authority risk forced a community OpenBook fork; preventive response rather than a draining hack.",
+      "references": [
+        "collins"
+      ]
+    },
+    {
+      "id": "mango-markets-oracle-oct-2022",
+      "title": "Mango Markets oracle / spot manipulation",
+      "date": "2022-10-11",
+      "summary": "MNGO spot was pumped with large perp/spots positions; inflated collateral let the attacker borrow tens of millions in other assets.",
+      "references": [
+        "helius"
+      ]
+    },
+    {
+      "id": "slope-wallet-aug-2022",
+      "title": "Slope wallet seed phrase logging incident",
+      "date": "2022-08-02",
+      "summary": "Mobile apps sent mnemonics to a logging server; thousands of wallets were drained. Not a Solana L1 consensus bug.",
+      "references": [
+        "pine",
+        "pena"
+      ]
+    },
+    {
+      "id": "nirvana-flash-loan-jul-2022",
+      "title": "Nirvana Finance flash loan / price manipulation",
+      "date": "2022-07-28",
+      "summary": "A flash loan pumped ANA spot; the protocol accepted inflated pricing for treasury swaps, draining stablecoin liquidity.",
+      "references": [
+        "pena"
+      ]
+    },
+    {
+      "id": "audius-governance-jul-2022",
+      "title": "Audius governance proposal exploit",
+      "date": "2022-07-23",
+      "summary": "A governance program flaw allowed a malicious proposal to pass and move ~18.5M AUDIO from the treasury.",
+      "references": [
+        "helius"
+      ]
+    },
+    {
+      "id": "solend-whale-governance-jun-2022",
+      "title": "Solend whale liquidation risk & emergency governance (SLND1–SLND3)",
+      "date": "2022-06-19",
+      "summary": "One borrower concentrated SOL deposits and stable borrows; as spot fell, the community feared a large on-chain liquidation would move thin markets. Solend passed—then repealed—an emergency proposal to seize and OTC-liquidate the position; parameters were tightened and the user later migrated debt to Mango.",
+      "references": [
+        "pine"
+      ]
+    },
+    {
+      "id": "durable-nonce-outage-jun-2022",
+      "title": "Durable nonce double-processing outage",
+      "date": "2022-06-01",
+      "summary": "A runtime edge case allowed some durable-nonce transactions to be applied twice, breaking deterministic consensus until feature disable + restart.",
+      "references": [
+        "helius"
+      ]
+    },
+    {
+      "id": "cashio-infinite-mint-mar-2022",
+      "title": "Cashio infinite mint / fake collateral",
+      "date": "2022-03-23",
+      "summary": "Missing validation let an attacker mint ~2B CASH against worthless fake LP collateral, then swap out real stable liquidity.",
+      "references": [
+        "helius",
+        "pine"
+      ]
+    },
+    {
+      "id": "jan-2022-duplicate-tx",
+      "title": "Duplicate transaction flood partial outage",
+      "date": "2022-01-21",
+      "summary": "Flood of duplicate txs stressed the network; contributed to early-2022 reliability narrative.",
+      "references": [
+        "collins"
+      ]
+    },
+    {
+      "id": "jan-2022-congestion",
+      "title": "January 2022 congestion / degraded performance",
+      "date": "2022-01-06",
+      "summary": "High NFT mint load caused sustained degradation; patches improved signature verification throughput.",
+      "references": [
+        "collins"
+      ]
+    },
+    {
+      "id": "jet-protocol-c-ratio-dec-2021",
+      "title": "Jet Protocol collateral-ratio bug (disclosed, patched pre-exploit)",
+      "date": "2021-12-21",
+      "summary": "A code review found flawed collateral-ratio logic that could have enabled unsafe borrows; the team patched on mainnet and published a technical disclosure afterward.",
+      "references": [
+        "nitin"
+      ]
+    },
+    {
+      "id": "spl-token-lending-rounding-2021",
+      "title": "SPL token-lending rounding vulnerability (coordinated disclosure)",
+      "date": "2021-12-02",
+      "summary": "Neodyme found a rounding issue in SPL lending logic that could drain pools via repeated deposit/withdraw; forks used by major Solana lenders were patched privately.",
+      "references": [
+        "collins"
+      ]
+    },
+    {
+      "id": "grape-protocol-ido-sep-2021",
+      "title": "Grape Protocol IDO / Raydium bot overload outage",
+      "date": "2021-09-14",
+      "summary": "Bot traffic during an IDO overwhelmed validators; the network halted for about 17 hours before a coordinated restart.",
+      "references": [
+        "helius"
+      ]
+    },
+    {
+      "id": "solend-auth-bypass-aug-2021",
+      "title": "Solend UpdateReserveConfig authentication bypass attempt",
+      "date": "2021-08-19",
+      "summary": "An attacker created their own lending market to pass authorization checks and maliciously tuned risk parameters; the team detected and patched within hours.",
+      "references": [
+        "collins",
+        "nitin"
+      ]
+    },
+    {
+      "id": "mainnet-stall-dec-2020",
+      "title": "Early mainnet beta stall (Dec 2020)",
+      "date": "2020-12-04",
+      "summary": "Early mainnet-beta incident class (resource exhaustion / consensus instability) cited in long-form timelines; see Helius for consolidated outage taxonomy.",
+      "references": [
+        "collins"
+      ]
+    }
+  ]
+}
+</script>
+<script>
+(() => {
+const root = document.getElementById('refs')
+const main = root.querySelector('#library')
+const mode = root.querySelector('#mode')
+const {sources, incidents} = JSON.parse(document.getElementById('reference-data').textContent)
+const shared = incidents.filter(item => item.references.length > 1)
+const lookup = id => sources.find(item => item.id === id)
+const cites = id => incidents.filter(item => item.references.includes(id))
+const escape = text => String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const icon = (path,size=16) => '<svg aria-hidden="true" width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
+const arrow = icon('m9 5 7 7-7 7',14)
+const chain = icon('m9 15 6-6m-5 0 4-4a4 4 0 1 1 5 5l-4 4m-1 1-4 4a4 4 0 1 1-5-5l4-4',18)
+const series = (n,draw) => Array.from({length:n},(_,i)=>draw(i)).join('')
+const path = d => '<path d="'+d+'"/>'
+const ellipse = (x,y,rx,ry,extra='') => '<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" '+extra+'/>'
+const rect = (x,y,w,h,extra='') => '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" '+extra+'/>'
+const turn = (degrees,art,x=130,y=60) => '<g transform="rotate('+degrees+' '+x+' '+y+')">'+art+'</g>'
+const fill = art => '<g fill="currentColor" stroke="none">'+art+'</g>'
+// Each print is a geometric motif, independent of citation counts.
+const prints = [
+  ['#ff965f','#492116',
+    fill(ellipse(142,61,27,27))+series(50,i=>turn(i*7.2,path('M142 30V'+(i%2?-44:-14)),142,61))],
+  ['#acedd5','#075553',
+    series(21,i=>turn(-24+i*2.1,ellipse(151,63,91-i*2.4,29+i*.55),150,63))],
+  ['#c9baff','#39237d',
+    series(12,i=>path('M'+(4+i*10)+' 135l80 -120 80 120'))+
+    fill(ellipse(229,25,14,14))],
+  ['#9ccafb','#163669',
+    series(22,i=>path('M-10 '+(37+i*5)+' Q42 '+(15+i*5)+' 80 '+(62+i*3)+' T165 '+(55+i*2)+' T285 '+(21+i*5)))+
+    fill(ellipse(133,27,20,20))],
+  ['#f8cf67','#462d19',
+    turn(-26,series(11,i=>rect(46+i*6,6+i*3,119,91)),131,65)],
+  ['#f6a5ac','#742440',
+    series(23,i=>turn(180*i/23,ellipse(142,60,72,22),142,60))+fill(ellipse(142,60,15,15))],
+  ['#9ce1e6','#104753',
+    series(14,i=>path('M0 '+(128-i*5)+'L86 '+(79-i*4)+'L166 '+(110-i*6)+'L260 '+(58-i*5)))+
+    series(13,i=>path('M'+(15+i*20)+' 155l40 -96'))],
+  ['#fcb685','#672934',
+    fill(series(12,i=>turn(i*30,rect(135,2,12,45,'rx="6"'),141,60)))+
+    ellipse(141,60,63,63)+ellipse(141,60,70,70)+ellipse(141,60,77,77)],
+  ['#cee887','#214c36',
+    fill(series(15,i=>series(9,j=>{const r=1.4+5.6*(1+Math.cos(i*.6+j*.58))/2;return i<3&&j<3?'':ellipse(8+17*i,2+15*j,r,r)})))]
+]
+function cover(source) {
+  const index = sources.indexOf(source)
+  const [paper,dye,art] = prints[index]
+  return '<div aria-hidden="true" class="print" style="--paper:'+paper+';--dye:'+dye+'"><svg viewBox="0 0 260 120" preserveAspectRatio="xMidYMid slice" fill="none" stroke="currentColor" stroke-width="1.65">'+art+'</svg><span class="serial">'+String(index+1).padStart(2,'0')+'</span></div>'
+}
+let group = 'all', selected = null, json = false
+const groups = [
+  ['all','All',sources.length],
+  ['core','Core',sources.filter(s=>s.collection==='core').length],
+  ['surveys','Surveys',sources.filter(s=>s.collection==='surveys').length],
+  ['shared','Shared citations',shared.length]
+]
+const openSource = source => '<a class="pill" target="_blank" rel="noopener noreferrer" href="'+escape(source.url)+'">Open '+escape(source.publisher)+icon('M6 18 18 6M6 6h12v12')+'</a>'
+const countLabel = n => n===1?'1 citation':n+' citations'
+const book = source => '<button class="book" data-source="'+source.id+'">'+cover(source)+
+   '<span class="title">'+escape(source.title)+arrow+'</span><span class="meta">'+escape(source.author)+'<span>'+countLabel(cites(source.id).length)+'</span></span></button>'
+const pick = source => '<button class="pick" data-source="'+source.id+'">'+cover(source)+'<span>'+escape(source.author)+'<small>'+escape(source.title)+'</small></span></button>'
+function pair(incident){
+  return '<article class="case"><time class="kicker">'+incident.date+'</time><h2>'+escape(incident.title)+'</h2><div class="pair">'+incident.references.map(id=>pick(lookup(id))).join(chain)+'</div></article>'
+}
+function incidentRow(item) {
+  const other = item.references.filter(id => id !== selected).map(id => '<button class="compare" data-source="'+id+'">'+chain+'Also cited here · '+escape(lookup(id).author)+arrow+'</button>').join('')
+  return '<article class="incident"><time>'+item.date+'</time><div><details><summary>'+escape(item.title)+'</summary><p>'+escape(item.summary)+'</p></details>'+other+'</div></article>'
+}
+function detail(source){
+  const matches = cites(source.id)
+  return '<div class="feature">'+cover(source)+'<div><div class="kicker">'+(source.collection==='core'?'Core reference':'Hackathon survey')+' · '+escape(source.author)+'</div><h1>'+escape(source.title)+'</h1><p class="caption">'+escape(source.purpose)+'</p>'+openSource(source)+'</div></div>'+
+    '<h2>Wiki incidents citing this source <span class="num">'+matches.length+'</span></h2>'+
+    (matches.length?matches.map(incidentRow).join(''):'<p class="caption">This reading is on the survey list. No incident currently cites this URL directly.</p>')
+}
+function currentData(){
+  const entries = selected ? cites(selected) : group==='shared' ? shared : incidents.filter(item=>item.references.some(id=>group==='all'||lookup(id).collection===group))
+  const linked = sources.filter(s=>selected ? s.id===selected : group==='shared'?shared.some(item=>item.references.includes(s.id)):group==='all'||s.collection===group)
+  return {selection:selected||group,match:'Exact source URL in wiki incident records',sources:linked.map(s=>({...s,incidentIds:cites(s.id).map(i=>i.id)})),incidents:entries.map(i=>({...i,path:'/incident/'+i.id}))}
+}
+function render(){
+  mode.textContent = json ? 'Reader' : '{ } JSON'
+  mode.setAttribute('aria-pressed',String(json))
+  const heading = selected ? '<button class="back" data-back>'+icon('M19 12H5m6-6-6 6 6 6')+'Back to '+(group==='shared'?'shared citations':'library')+'</button>' :
+    '<h1>References &amp; surveys</h1><p class="caption">Explore '+sources.length+' sources and see how they connect to '+incidents.length+' incidents in the wiki.</p>'+
+    '<nav aria-label="Browse sources">'+groups.map(([id,label,total])=>'<button data-group="'+id+'" aria-pressed="'+(group===id)+'">'+label+' <span class="num">'+total+'</span></button>').join('')+'</nav>'
+  let body
+  if(json){
+    const data = currentData()
+    body = '<div class="between sourceJson"><h2>'+(selected?escape(lookup(selected).author):groups.find(g=>g[0]===group)[1]+' sources')+'</h2><button class="pill" data-copy>Copy JSON</button></div><pre>'+escape(JSON.stringify(data,null,2))+'</pre>'
+  }else if(selected){
+    body = detail(lookup(selected))
+  }else if(group==='shared'){
+    body = '<section aria-label="Incidents that cite two sources">'+shared.map(pair).join('')+'</section>'
+  }else{
+    body = '<div class="shelf">'+sources.filter(s=>group==='all'||s.collection===group).map(book).join('')+'</div>'
+  }
+  main.innerHTML = heading+body
+}
+let origin
+root.addEventListener('click',async event=>{
+  const button = event.target.closest('button')
+  if(!button)return
+  const {source,group:tab,copy,back}=button.dataset
+  if(copy!==undefined){
+    const pre=main.querySelector('pre')
+    try {
+      await navigator.clipboard.writeText(pre.textContent)
+      button.textContent='Copied'
+    }catch{
+      const range=document.createRange()
+      range.selectNodeContents(pre)
+      const selection=window.getSelection()
+      selection.removeAllRanges()
+      selection.addRange(range)
+      button.textContent='Selected for copying'
+    }
+    return
+  }
+  if(button===mode){json=!json;render();return}
+  if(tab){
+    group=tab
+    render()
+    main.querySelector('[data-group="'+tab+'"]').focus({preventScroll:true})
+  }else if(source){
+    if(!selected)origin=[...main.querySelectorAll('[data-source]')].indexOf(button)
+    selected=source
+    render()
+    main.querySelector('[data-back]').focus()
+  }else if(back!==undefined){
+    selected=null
+    json=false
+    render()
+    main.querySelectorAll('[data-source]')[origin]?.focus()
+  }
+})
+render()
+})()
+</script>
+</body>
+</html>

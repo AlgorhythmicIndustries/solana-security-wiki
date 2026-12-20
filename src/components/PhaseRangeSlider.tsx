@@ -29,6 +29,7 @@ interface PhaseRangeSliderProps {
   rangeEndPhase: number;
   onRangeChange: (startPhase: number, endPhase: number) => void;
   dotSimds: Simd[];
+  onSelect?: (id: string) => void;
 }
 
 function phaseCenterPct(phaseIdx: number) {
@@ -40,6 +41,7 @@ export function PhaseRangeSlider({
   rangeEndPhase,
   onRangeChange,
   dotSimds,
+  onSelect,
 }: PhaseRangeSliderProps) {
   const trackRef = useRef<HTMLDivElement>(null);
   const draggingRef = useRef<Handle | null>(null);
@@ -243,7 +245,13 @@ export function PhaseRangeSlider({
                   href={`#${simd.id}`}
                   className={`timeline-slider-dot timeline-slider-dot--medium${active ? "" : " timeline-slider-dot--dim"}`}
                   title={simd.title}
-                  onClick={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (onSelect && !e.metaKey && !e.ctrlKey && !e.shiftKey) {
+                      e.preventDefault();
+                      onSelect(simd.id);
+                    }
+                  }}
                   onPointerDown={(e) => e.stopPropagation()}
                   onMouseEnter={() => setHovered(simd)}
                   onMouseLeave={() => setHovered(null)}

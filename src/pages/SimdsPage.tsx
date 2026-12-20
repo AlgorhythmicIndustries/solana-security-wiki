@@ -1,5 +1,8 @@
 import { useCallback, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { useWideScreen } from "../lib/useWideScreen";
+import { SplitReader } from "../components/SplitReader";
+import { Compare } from "../components/Compare";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { PhaseRangeSlider } from "../components/PhaseRangeSlider";
 import { simds, type Simd } from "../data/simds";
 import { incidents } from "../data/incidents";
@@ -12,7 +15,6 @@ import {
 } from "../lib/simdPhases";
 
 const incidentIdSet = new Set(incidents.map((i) => i.id));
-const simdIdSet = new Set(simds.map((s) => s.id));
 const simdById = new Map(simds.map((s) => [s.id, s]));
 
 function simdHeading(simd: Simd): string {
@@ -30,7 +32,10 @@ function phasePillClass(phase: string): string {
 }
 
 function simdSearchText(s: Simd): string {
-  const numStr = s.number != null ? `${s.number} simd-${s.number} simd-${String(s.number).padStart(4, "0")}` : "";
+  const numStr =
+    s.number != null
+      ? `${s.number} simd-${s.number} simd-${String(s.number).padStart(4, "0")}`
+      : "";
   return `${s.id} ${numStr} ${s.title} ${s.shortDescription} ${s.securityImplications} ${s.phaseDetail}`.toLowerCase();
 }
 
@@ -51,7 +56,11 @@ function filterSimds(
   });
 }
 
-function filterSimdsPrePhase(list: Simd[], query: string, category: string): Simd[] {
+function filterSimdsPrePhase(
+  list: Simd[],
+  query: string,
+  category: string,
+): Simd[] {
   const q = query.trim().toLowerCase();
   return list.filter((s) => {
     if (category !== "all" && s.category !== category) return false;
@@ -61,10 +70,15 @@ function filterSimdsPrePhase(list: Simd[], query: string, category: string): Sim
 }
 
 export function SimdsPage() {
+  const wide = useWideScreen();
+  const { hash } = useLocation();
+  const navigate = useNavigate();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
   const [rangeStartPhase, setRangeStartPhase] = useState(0);
-  const [rangeEndPhase, setRangeEndPhase] = useState(SIMD_PIPELINE_PHASES.length - 1);
+  const [rangeEndPhase, setRangeEndPhase] = useState(
+    SIMD_PIPELINE_PHASES.length - 1,
+  );
 
   const categories = useMemo(() => {
     const u = new Set(simds.map((s) => s.category));
@@ -97,198 +111,277 @@ export function SimdsPage() {
     [filtered],
   );
 
-  return (
-    <article className="article">
-      <p className="muted">
-        <Link to="/">← Timeline</Link>
-      </p>
-      <h1>Solana Improvement Documents (security)</h1>
-      <p className="muted">
-        SIMDs with meaningful security, cryptographic, or validator-accountability
-        impact across their lifecycle—from early drafts and active reviews through
-        scheduled feature gates and{" "}
-        <strong>recently activated mainnet milestones</strong> whose follow-on work
-        or security tradeoffs are still unfolding. Each entry includes a short
-        summary, lifecycle phase, and our analysis of the security tradeoffs. For
-        deep-dive post-quantum coverage (ML-DSA-44, Falcon-512, PQ Key Registry,
-        Quantumglow), see the{" "}
-        <Link to="/quantum-migration">Post-Quantum Migration Guide</Link>. Primary
-        sources are linked; verify live feature-gate status against the official
-        SIMD repo. <strong>Last updated: December 2026.</strong>
-      </p>
-      <ul className="muted simd-inline-list">
-        <li>
-          <a
-            href="https://github.com/solana-foundation/solana-improvement-documents"
-            target="_blank"
-            rel="noreferrer"
-          >
-            solana-improvement-documents
-          </a>
-        </li>
-        <li>
-          <a href="https://simd.mixy.one" target="_blank" rel="noreferrer">
-            SIMD Mirror (status tracker)
-          </a>
-        </li>
-      </ul>
+  const current =
+    sortedFiltered.find((s) => s.id === hash.slice(1)) ?? sortedFiltered[0];
 
-      <div className="filters simd-filters">
-        <div className="field">
-          <label htmlFor="simd-q">Search</label>
-          <input
-            id="simd-q"
-            type="search"
-            placeholder="slashing, post-quantum, Alpenglow, passkeys…"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            autoComplete="off"
-          />
+  function selectSimd(id: string) {
+    if (!sortedFiltered.some((item) => item.id === id)) {
+      setCategory("all");
+      setQuery("");
+      onPhaseRangeChange(0, SIMD_PIPELINE_PHASES.length - 1);
+    }
+    navigate(`#${id}`);
+  }
+
+  function proposalLinks(title: string, ids: string[]) {
+    if (!ids.length) return null;
+    return (
+      <section className="simd-section">
+        <h3 className="simd-section-title">{title}</h3>
+        <ul className="simd-inline-list">
+          {ids.map((id) => {
+            const item = simdById.get(id);
+            return (
+              <li key={id}>
+                {item ? (
+                  <a
+                    href={`#${id}`}
+                    onClick={(event) => {
+                      if (
+                        !wide ||
+                        event.metaKey ||
+                        event.ctrlKey ||
+                        event.shiftKey ||
+                        event.altKey
+                      )
+                        return;
+                      event.preventDefault();
+                      selectSimd(id);
+                    }}
+                  >
+                    {item.title}
+                  </a>
+                ) : (
+                  <code className="simd-code">{id}</code>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    );
+  }
+
+  const card = (simd: Simd) => (
+    <article className="incident-card simd-card" id={simd.id}>
+      <div className="incident-meta simd-card-meta">
+        <span className={phasePillClass(simd.phase)}>
+          {simdPhaseLabel(simd.phase)}
+        </span>
+        <span className="pill">{formatSimdCategory(simd.category)}</span>
+        <span className="pill simd-num-pill">{simdHeading(simd)}</span>
+      </div>
+      <h2 className="simd-card-title">{simd.title}</h2>
+      <p className="simd-phase-detail muted">{simd.phaseDetail}</p>
+      <section className="simd-section">
+        <h3 className="simd-section-title">Summary</h3>
+        <p className="simd-section-body">{simd.shortDescription}</p>
+      </section>
+      <section className="simd-section">
+        <h3 className="simd-section-title">Security analysis</h3>
+        <div className="simd-analysis">
+          {simd.securityImplications.split(/\n\n+/).map((para, i) => (
+            <p key={i} className="simd-section-body">
+              {para}
+            </p>
+          ))}
         </div>
-        <div className="field">
-          <label htmlFor="simd-cat">Category</label>
-          <select
-            id="simd-cat"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-          >
-            <option value="all">All categories</option>
-            {categories.map((c) => (
-              <option key={c} value={c}>
-                {formatSimdCategory(c)}
-              </option>
+      </section>
+      {proposalLinks("Supersedes", simd.supersedes)}
+      {proposalLinks("Dependencies", simd.dependencies)}
+      {simd.relatedIncidents.length > 0 && (
+        <section className="simd-section">
+          <h3 className="simd-section-title">Related incidents</h3>
+          <ul className="simd-inline-list">
+            {simd.relatedIncidents.map((rid) =>
+              incidentIdSet.has(rid) ? (
+                <li key={rid}>
+                  <Link to={`/incident/${rid}`}>{rid.replace(/-/g, " ")}</Link>
+                </li>
+              ) : (
+                <li key={rid}>
+                  <code className="simd-code">{rid}</code>{" "}
+                  <span className="muted">
+                    (not in this wiki&apos;s timeline)
+                  </span>
+                </li>
+              ),
+            )}
+          </ul>
+        </section>
+      )}
+      {simd.sources.length > 0 && (
+        <section className="simd-section">
+          <h3 className="simd-section-title">Sources</h3>
+          <ul className="sources-list simd-sources">
+            {simd.sources.map((src) => (
+              <li key={src.url}>
+                <a href={src.url} target="_blank" rel="noreferrer">
+                  {src.label}
+                </a>
+              </li>
             ))}
-          </select>
+          </ul>
+        </section>
+      )}
+    </article>
+  );
+
+  return (
+    <article className="article simd-page">
+      <div className="simd-intro">
+        <div>
+          <p className="muted">
+            <Link to="/">← Timeline</Link>
+          </p>
+          <h1>Solana Improvement Documents (security)</h1>
+          <p className="muted">
+            SIMDs with meaningful security, cryptographic, or
+            validator-accountability impact across their lifecycle—from early
+            drafts and active reviews through scheduled feature gates and{" "}
+            <strong>recently activated mainnet milestones</strong> whose
+            follow-on work or security tradeoffs are still unfolding. Each entry
+            includes a short summary, lifecycle phase, and our analysis of the
+            security tradeoffs. For deep-dive post-quantum coverage (ML-DSA-44,
+            Falcon-512, PQ Key Registry, Quantumglow), see the{" "}
+            <Link to="/quantum-migration">Post-Quantum Migration Guide</Link>.
+            Primary sources are linked; verify live feature-gate status against
+            the official SIMD repo.{" "}
+            <strong>Last updated: December 2026.</strong>
+          </p>
+          <ul className="muted simd-inline-list">
+            <li>
+              <a
+                href="https://github.com/solana-foundation/solana-improvement-documents"
+                target="_blank"
+                rel="noreferrer"
+              >
+                solana-improvement-documents
+              </a>
+            </li>
+            <li>
+              <a href="https://simd.mixy.one" target="_blank" rel="noreferrer">
+                SIMD Mirror (status tracker)
+              </a>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <div className="filters simd-filters">
+            <div className="field">
+              <label htmlFor="simd-q">Search</label>
+              <input
+                id="simd-q"
+                type="search"
+                placeholder="slashing, post-quantum, Alpenglow, passkeys…"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                autoComplete="off"
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="simd-cat">Category</label>
+              <select
+                id="simd-cat"
+                value={category}
+                onChange={(e) => setCategory(e.target.value)}
+              >
+                <option value="all">All categories</option>
+                {categories.map((c) => (
+                  <option key={c} value={c}>
+                    {formatSimdCategory(c)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <PhaseRangeSlider
+            rangeStartPhase={rangeStartPhase}
+            rangeEndPhase={rangeEndPhase}
+            onRangeChange={onPhaseRangeChange}
+            dotSimds={prePhaseFiltered}
+            onSelect={wide ? selectSimd : undefined}
+          />
+
+          <p className="muted">
+            Showing <strong>{filtered.length}</strong> of{" "}
+            {prePhaseFiltered.length} in view (of {simds.length} total), ordered
+            by phase then title: activated first, then scheduled, then in
+            review, then draft. Use <strong>Upcoming only</strong> above to
+            focus strictly on unshipped work.
+          </p>
         </div>
       </div>
-
-      <PhaseRangeSlider
-        rangeStartPhase={rangeStartPhase}
-        rangeEndPhase={rangeEndPhase}
-        onRangeChange={onPhaseRangeChange}
-        dotSimds={prePhaseFiltered}
-      />
-
-      <p className="muted">
-        Showing <strong>{filtered.length}</strong> of {prePhaseFiltered.length} in
-        view (of {simds.length} total), ordered by phase then title: activated
-        first, then scheduled, then in review, then draft. Use{" "}
-        <strong>Upcoming only</strong> above to focus strictly on unshipped work.
-      </p>
-
-      <ul className="timeline simd-timeline">
-        {sortedFiltered.map((simd) => (
-          <li key={simd.id}>
-            <article className="incident-card simd-card" id={simd.id}>
-              <div className="incident-meta simd-card-meta">
-                <span className={phasePillClass(simd.phase)}>
-                  {simdPhaseLabel(simd.phase)}
+      {wide && current ? (
+        <SplitReader
+          entries={sortedFiltered}
+          current={current}
+          label={sortedFiltered.length === 1 ? "proposal" : "proposals"}
+          href={(s) => `#${s.id}`}
+          select={(s) => selectSimd(s.id)}
+          row={(s) => (
+            <>
+              <span className="reader-meta">
+                {simdHeading(s)}
+                <span className={phasePillClass(s.phase)}>
+                  {simdPhaseLabel(s.phase)}
                 </span>
-                <span className="pill">{formatSimdCategory(simd.category)}</span>
-                <span className="pill simd-num-pill">{simdHeading(simd)}</span>
-              </div>
-              <h2 className="simd-card-title">{simd.title}</h2>
-              <p className="simd-phase-detail muted">{simd.phaseDetail}</p>
-              <section className="simd-section">
-                <h3 className="simd-section-title">Summary</h3>
-                <p className="simd-section-body">{simd.shortDescription}</p>
-              </section>
-              <section className="simd-section">
-                <h3 className="simd-section-title">Security analysis</h3>
-                <div className="simd-analysis">
-                  {simd.securityImplications.split(/\n\n+/).map((para, i) => (
-                    <p key={i} className="simd-section-body">
-                      {para}
-                    </p>
-                  ))}
-                </div>
-              </section>
-              {simd.supersedes.length > 0 && (
-                <section className="simd-section">
-                  <h3 className="simd-section-title">Supersedes</h3>
-                  <ul className="simd-inline-list">
-                    {simd.supersedes.map((sid) => {
-                      const t = simdById.get(sid);
-                      return simdIdSet.has(sid) && t ? (
-                        <li key={sid}>
-                          <a href={`#${sid}`}>{t.title}</a>
-                        </li>
-                      ) : (
-                        <li key={sid}>
-                          <code className="simd-code">{sid}</code>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
-              )}
-              {simd.dependencies.length > 0 && (
-                <section className="simd-section">
-                  <h3 className="simd-section-title">Dependencies</h3>
-                  <ul className="simd-inline-list">
-                    {simd.dependencies.map((dep) => {
-                      const t = simdById.get(dep);
-                      return simdIdSet.has(dep) && t ? (
-                        <li key={dep}>
-                          <a href={`#${dep}`}>{t.title}</a>
-                        </li>
-                      ) : (
-                        <li key={dep}>
-                          <code className="simd-code">{dep}</code>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
-              )}
-              {simd.relatedIncidents.length > 0 && (
-                <section className="simd-section">
-                  <h3 className="simd-section-title">Related incidents</h3>
-                  <ul className="simd-inline-list">
-                    {simd.relatedIncidents.map((rid) =>
-                      incidentIdSet.has(rid) ? (
-                        <li key={rid}>
-                          <Link to={`/incident/${rid}`}>{rid.replace(/-/g, " ")}</Link>
-                        </li>
-                      ) : (
-                        <li key={rid}>
-                          <code className="simd-code">{rid}</code>{" "}
-                          <span className="muted">(not in this wiki&apos;s timeline)</span>
-                        </li>
-                      ),
-                    )}
-                  </ul>
-                </section>
-              )}
-              {simd.sources.length > 0 && (
-                <section className="simd-section">
-                  <h3 className="simd-section-title">Sources</h3>
-                  <ul className="sources-list simd-sources">
-                    {simd.sources.map((src) => (
-                      <li key={src.url}>
-                        <a href={src.url} target="_blank" rel="noreferrer">
-                          {src.label}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-            </article>
-          </li>
-        ))}
-      </ul>
-
+              </span>
+              <span>{s.title}</span>
+            </>
+          )}
+          actions={
+            <>
+              <span className="reader-label">Security proposal</span>
+              <Compare
+                current={current}
+                entries={simds}
+                suggested={sortedFiltered.find((s) => s.id !== current.id)}
+                label="Compare proposals"
+                fields={[
+                  ["Proposal", simdHeading],
+                  ["Phase", (s) => simdPhaseLabel(s.phase)],
+                  ["Category", (s) => formatSimdCategory(s.category)],
+                  ["Status", (s) => s.phaseDetail],
+                  ["Summary", (s) => s.shortDescription],
+                  ["Security analysis", (s) => s.securityImplications],
+                  [
+                    "Sources",
+                    (s) =>
+                      s.sources.map((src) => (
+                        <p key={src.url}>
+                          <a href={src.url} target="_blank" rel="noreferrer">
+                            {src.label}
+                          </a>
+                        </p>
+                      )),
+                  ],
+                ]}
+              />
+            </>
+          }
+        >
+          {card(current)}
+        </SplitReader>
+      ) : (
+        <ul className="timeline simd-timeline">
+          {sortedFiltered.map((simd) => (
+            <li key={simd.id}>{card(simd)}</li>
+          ))}
+        </ul>
+      )}
       {filtered.length === 0 && (
         <p className="muted">No SIMDs match these filters.</p>
       )}
 
       <footer className="footer-note">
-        Phase labels reflect editorial tracking as of December 2026: &quot;activated&quot;
-        covers major recently shipped security SIMDs (including phased upgrades with
-        deferred follow-ons such as Alpenglow&apos;s Rotor), while &quot;scheduled&quot;
-        includes accepted work waiting on feature gates or coordinated rollout.
-        Always confirm live status in{" "}
+        Phase labels reflect editorial tracking as of December 2026:
+        &quot;activated&quot; covers major recently shipped security SIMDs
+        (including phased upgrades with deferred follow-ons such as
+        Alpenglow&apos;s Rotor), while &quot;scheduled&quot; includes accepted
+        work waiting on feature gates or coordinated rollout. Always confirm
+        live status in{" "}
         <a
           href="https://github.com/solana-foundation/solana-improvement-documents"
           target="_blank"

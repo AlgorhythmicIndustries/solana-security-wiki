@@ -156,3 +156,29 @@
     });
   });
 })();
+
+// Reports span several templates, some with collapsible sections.
+(function () {
+  const article = document.querySelector(".main > .article");
+  if (!article) return;
+  const nav = document.createElement("nav");
+  nav.className = "report-nav";
+  nav.setAttribute("aria-label", "Report sections");
+  const title = document.createElement("h2");
+  title.textContent = "On this page";
+  nav.append(title);
+  article.querySelectorAll(":scope > .article-section").forEach((section, index) => {
+    const heading = section.querySelector("h2");
+    if (!heading) return;
+    if (!section.id) section.id = "report-section-" + (index + 1);
+    const link = document.createElement("a");
+    link.href = "#" + section.id;
+    link.textContent = heading.textContent;
+    link.addEventListener("click", () => {
+      const fold = section.querySelector(":scope > details.section-fold");
+      if (fold) fold.open = true;
+    });
+    nav.append(link);
+  });
+  if (nav.childElementCount > 1) article.before(nav);
+})();

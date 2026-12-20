@@ -1,5 +1,14 @@
 import { Link } from "react-router-dom";
-import { publicAuditReports, toolsAndTechniques } from "../data/miscResources";
+import {
+  academicSurveys,
+  handbooksAndStandards,
+  historicalSurveys,
+  incidentTrackers,
+  type MiscResourceLink,
+  publicAuditReports,
+  securityReportsAndSurveys,
+  toolsAndTechniques,
+} from "../data/miscResources";
 
 function ResourceSection({
   id,
@@ -10,7 +19,7 @@ function ResourceSection({
   id: string;
   heading: string;
   lede: string;
-  items: { url: string; title: string; description: string }[];
+  items: MiscResourceLink[];
 }) {
   return (
     <section id={id} className="article-section">
@@ -25,7 +34,12 @@ function ResourceSection({
               target="_blank"
               rel="noreferrer"
             >
-              <span className="misc-resource-title">{item.title}</span>
+              <span className="misc-resource-header">
+                <span className="misc-resource-title">{item.title}</span>
+                {item.tag && (
+                  <span className="pill misc-resource-tag">{item.tag}</span>
+                )}
+              </span>
               <span className="misc-resource-desc">{item.description}</span>
               <span className="misc-resource-url">{item.url}</span>
             </a>
@@ -38,16 +52,18 @@ function ResourceSection({
 
 export function MiscResourcesPage() {
   return (
-    <article className="article">
-      <p className="muted">
-        <Link to="/">← Timeline</Link>
-      </p>
-      <h1>Miscellaneous resources</h1>
-      <p className="muted">
-        External repos and sites—curated lists and tooling first, then public
-        audit archives. All links open in a new tab.
-      </p>
-
+    <article className="article guide">
+      <div>
+        <p className="muted">
+          <Link to="/">← Timeline</Link>
+        </p>
+        <h1>Miscellaneous resources</h1>
+        <p className="muted">
+          External repos, audit archives, live incident databases, 2025–2026
+          security reports, vulnerability handbooks, and academic/community
+          surveys. All links open in a new tab.
+        </p>
+      </div>
       <aside className="toc">
         <h3>On this page</h3>
         <ol>
@@ -58,118 +74,80 @@ export function MiscResourcesPage() {
             <a href="#audits">Public audit reports</a>
           </li>
           <li>
-            <a href="#references">Incident references and surveys</a>
+            <a href="#references">Incident databases &amp; live trackers</a>
+          </li>
+          <li>
+            <a href="#reports">
+              2025–2026 security reports &amp; ecosystem surveys
+            </a>
+          </li>
+          <li>
+            <a href="#guides">
+              Handbooks, standards &amp; vulnerability references
+            </a>
+          </li>
+          <li>
+            <a href="#academic">Academic surveys &amp; empirical papers</a>
+          </li>
+          <li>
+            <a href="#historical-surveys">
+              Historical catalogs &amp; hackathon surveys
+            </a>
           </li>
         </ol>
       </aside>
+      <div>
+        <ResourceSection
+          id="tools"
+          heading="Tools, skills & curated lists"
+          lede="Awesome lists, review kits, and builder-oriented repos—useful even when they mix Claude skills, scripts, and conventions."
+          items={toolsAndTechniques}
+        />
 
-      <ResourceSection
-        id="tools"
-        heading="Tools, skills &amp; curated lists"
-        lede="Awesome lists, review kits, and builder-oriented repos—useful even when they mix Claude skills, scripts, and conventions."
-        items={toolsAndTechniques}
-      />
+        <ResourceSection
+          id="audits"
+          heading="Public audit reports"
+          lede="GitHub folders and vendor pages that publish or index audit PDFs and summaries."
+          items={publicAuditReports}
+        />
 
-      <ResourceSection
-        id="audits"
-        heading="Public audit reports"
-        lede="GitHub folders and vendor pages that publish or index audit PDFs and summaries."
-        items={publicAuditReports}
-      />
-      <section className="article-section" id="references">
-        <h2>Core references</h2>
-        <ul className="sources-list">
-          <li>
-            <a
-              href="https://collinsdefipen.medium.com/history-of-solana-security-incidents-a-deep-dive-2332d17e6375"
-              target="_blank"
-              rel="noreferrer"
-            >
-              CollinsDeFiPen (Medium)
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://medium.com/@manuelpz.dev/a-not-so-brief-historical-review-of-solanas-major-security-incidents-ef09867cb6bf"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Manuel Pena (Medium)
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://www.helius.dev/blog/solana-hacks"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Helius incident catalog
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://hacked.slowmist.io/?c=Solana"
-              target="_blank"
-              rel="noreferrer"
-            >
-              SlowMist hacked DB (Solana)
-            </a>
-          </li>
-        </ul>
+        <div id="references">
+          <ResourceSection
+            id="trackers"
+            heading="Incident databases & live trackers"
+            lede="Continuously updated exploit trackers and audit-finding search engines covering Solana and the wider Web3 ecosystem."
+            items={incidentTrackers}
+          />
 
-        <h2>Hackathon surveys</h2>
-        <p className="muted">
-          These surveys cover some of the same incidents and offer additional
-          sources.
-        </p>
-        <ul className="sources-list">
-          <li>
-            <a
-              href="https://pineanalytics.substack.com/p/the-history-of-solana-security-incidents"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Pine Analytics (Substack)
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://medium.com/@i2032084/history-of-solana-security-incidents-hacks-halts-and-hard-lessons-13d3052297c9"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Abdulmalik Abdulrashid (Medium)
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://medium.com/@nitin132/the-history-of-solana-security-incidents-a-comprehensive-analysis-8f217c6971e6"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Nitin132 — wide source list
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://medium.com/@obemarton2004/raydium-exploit-1ecbf22cd682"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Martin Obe — Raydium deep dive
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://medium.com/@samuelisaac1995/solana-security-incidents-mar-2020-apr-2025-2741069145f4"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Zackmendel — data + Flipside
-            </a>
-          </li>
-        </ul>
-      </section>
+          <ResourceSection
+            id="reports"
+            heading="2025–2026 security reports & ecosystem surveys"
+            lede="Annual and mid-year threat intelligence reports, Solana audit datasets, and cryptographic security advisories."
+            items={securityReportsAndSurveys}
+          />
+
+          <ResourceSection
+            id="guides"
+            heading="Handbooks, standards & vulnerability references"
+            lede="Canonical Sealevel vulnerability taxonomies, official Solana and Anza security docs, OpSec frameworks, and hands-on workshops."
+            items={handbooksAndStandards}
+          />
+
+          <ResourceSection
+            id="academic"
+            heading="Academic surveys & empirical papers"
+            lede="Peer-reviewed and arXiv studies analyzing Solana smart contract vulnerabilities, developer practices, symbolic execution, and LLM-based detection."
+            items={academicSurveys}
+          />
+
+          <ResourceSection
+            id="historical-surveys"
+            heading="Historical catalogs & hackathon surveys"
+            lede="Multi-year retrospectives and community hackathon surveys documenting Solana’s 2020–2025 security history with additional primary sources."
+            items={historicalSurveys}
+          />
+        </div>
+      </div>
     </article>
   );
 }

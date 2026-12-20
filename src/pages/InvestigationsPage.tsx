@@ -20,7 +20,7 @@ export function InvestigationsPage() {
       <p className="muted">
         {sorted.length} investigations (Gala Bridge cross-chain exploit (Solana leg) through OptiFi).
       </p>
-      <ul className="timeline">
+      <ul className="timeline investigation-list">
         {sorted.map((d) => {
           const inc = getIncidentById(d.incidentId);
           return (
