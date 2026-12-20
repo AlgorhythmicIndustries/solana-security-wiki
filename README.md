@@ -4,6 +4,7 @@ Run `npm run dev` for local editing. Use **`npm run build`** for Cloudflare Page
 
 ## Public data and citations
 
+- The Cloudflare Pages Function in `functions/index.js` adds discovery links to homepage responses. `public/_routes.json` limits Worker invocations to `/`. After building, run `npx wrangler pages dev dist` and check the headers with `node scripts/check-discovery.mjs http://127.0.0.1:8788`. Use the production URL to check a deployment.
 - `/robots.txt` points to `/sitemap.xml`. The production origin is set in `src/data/navigation.ts`.
 - [The API catalog](https://solanasecuritywiki.xyz/.well-known/api-catalog) lists the four JSON exports and Cloudflare search. [OpenAPI](https://solanasecuritywiki.xyz/openapi.json) and [usage examples](https://solanasecuritywiki.xyz/api.md) come from the same definitions in `scripts/apiCatalog.ts`. Search runs on the custom domain. Local builds serve the catalog and static data.
 - `/llms.txt` lists the datasets and Markdown pages. `/llms-full.txt` combines the page text.

@@ -13,7 +13,8 @@ import {
   referenceRecord,
 } from "../src/lib/publication";
 import { asMarkdown } from "./markdown.mjs";
-import { apiOrigin, catalogPath } from "./apiCatalog";
+import { apiOrigin } from "./apiCatalog";
+import { catalogPath } from "./discovery";
 
 const incidentPath = (id) => "/incident/" + encodeURIComponent(id);
 const reportPath = (d) => d.href.replace(/\.html$/, "");

@@ -1,5 +1,11 @@
 import type { Connect, Plugin } from "vite";
-import { apiFiles, catalogLink, catalogPath, catalogType } from "./apiCatalog";
+import { apiFiles } from "./apiCatalog";
+import {
+  catalogLink,
+  catalogPath,
+  catalogType,
+  homepageLinks,
+} from "./discovery";
 import { incidents } from "../src/data/incidents";
 import { investigationDrafts } from "../src/data/investigationDrafts";
 import { origin, pages } from "../src/data/navigation";
@@ -25,8 +31,11 @@ ${urls.join("\n")}
 
 const discoveryHeaders: Connect.NextHandleFunction = (req, res, next) => {
   const path = req.url?.split("?")[0];
-  if (path === "/" || path === catalogPath) res.setHeader("Link", catalogLink);
-  if (path === catalogPath) res.setHeader("Content-Type", catalogType);
+  if (path === "/") res.setHeader("Link", homepageLinks);
+  if (path === catalogPath) {
+    res.setHeader("Link", catalogLink);
+    res.setHeader("Content-Type", catalogType);
+  }
   next();
 };
 

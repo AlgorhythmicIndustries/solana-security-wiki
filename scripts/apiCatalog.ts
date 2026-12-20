@@ -1,8 +1,7 @@
+import { catalogPath, catalogType } from "./discovery";
+
 // Use the custom domain where Cloudflare serves Search for Agents.
 export const apiOrigin = "https://solanasecuritywiki.xyz";
-export const catalogPath = "/.well-known/api-catalog";
-export const catalogType = "application/linkset+json";
-export const catalogLink = `<${catalogPath}>; rel="api-catalog"; type="${catalogType}"`;
 
 const string = { type: "string" };
 const uri = { type: "string", format: "uri" };
