@@ -1,4 +1,5 @@
-import type { Plugin } from "vite";
+import type { Connect, Plugin } from "vite";
+import { apiFiles, catalogLink, catalogPath, catalogType } from "./apiCatalog";
 import { incidents } from "../src/data/incidents";
 import { investigationDrafts } from "../src/data/investigationDrafts";
 import { origin, pages } from "../src/data/navigation";
@@ -22,8 +23,16 @@ ${urls.join("\n")}
 `;
 }
 
+const discoveryHeaders: Connect.NextHandleFunction = (req, res, next) => {
+  const path = req.url?.split("?")[0];
+  if (path === "/" || path === catalogPath) res.setHeader("Link", catalogLink);
+  if (path === catalogPath) res.setHeader("Content-Type", catalogType);
+  next();
+};
+
 export function crawlerFiles(): Plugin {
   const files = [
+    ...apiFiles,
     {
       fileName: "robots.txt",
       type: "text/plain",
@@ -39,7 +48,11 @@ export function crawlerFiles(): Plugin {
         this.emitFile({ type: "asset", fileName, source });
       }
     },
+    configurePreviewServer(server) {
+      server.middlewares.use(discoveryHeaders);
+    },
     configureServer(server) {
+      server.middlewares.use(discoveryHeaders);
       let generated: Map<string, string> | undefined;
       server.watcher.on("change", () => {
         generated = undefined;
@@ -77,7 +90,8 @@ export function crawlerFiles(): Plugin {
         const path = req.url?.split("?")[0];
         const file = files.find(({ fileName }) => path === "/" + fileName);
         if (!file) return next();
-        res.setHeader("Content-Type", file.type + "; charset=utf-8");
+        if (!res.hasHeader("Content-Type"))
+          res.setHeader("Content-Type", file.type + "; charset=utf-8");
         res.end(file.source);
       });
     },

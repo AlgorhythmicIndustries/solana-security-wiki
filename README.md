@@ -5,6 +5,7 @@ Run `npm run dev` for local editing. Use **`npm run build`** for Cloudflare Page
 ## Public data and citations
 
 - `/robots.txt` points to `/sitemap.xml`. The production origin is set in `src/data/navigation.ts`.
+- [The API catalog](https://solanasecuritywiki.xyz/.well-known/api-catalog) lists the four JSON exports and Cloudflare search. [OpenAPI](https://solanasecuritywiki.xyz/openapi.json) and [usage examples](https://solanasecuritywiki.xyz/api.md) come from the same definitions in `scripts/apiCatalog.ts`. Search runs on the custom domain. Local builds serve the catalog and static data.
 - `/llms.txt` lists the datasets and Markdown pages. `/llms-full.txt` combines the page text.
 - Each public page links to Markdown at its extensionless path plus `.md`. The timeline uses `/index.md`. The page footer copies the canonical page, independent of interactive filters.
 - `/data/incidents.json`, `/data/simds.json` and `/data/investigations.json` contain arrays with stable links. Investigations are AI-generated drafts. The investigation index links to available evidence CSVs.

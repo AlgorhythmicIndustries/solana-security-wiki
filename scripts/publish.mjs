@@ -13,6 +13,7 @@ import {
   referenceRecord,
 } from "../src/lib/publication";
 import { asMarkdown } from "./markdown.mjs";
+import { apiOrigin, catalogPath } from "./apiCatalog";
 
 const incidentPath = (id) => "/incident/" + encodeURIComponent(id);
 const reportPath = (d) => d.href.replace(/\.html$/, "");
@@ -242,6 +243,7 @@ export function publications(template) {
 
 ## Data
 
+- [API catalog](${apiOrigin}${catalogPath}) — [OpenAPI](${apiOrigin}/openapi.json) and [usage examples](${apiOrigin}/api.md) for search and public datasets
 - [Incidents](${origin}/data/incidents.json) — dates, loss estimates, sources, mitigations and related proposals
 - [References and surveys](${origin}/data/references.json) — sourceUrl links to the original publication. incidentUrls and referenceUrls connect exact URL citations in both directions.
 - [Security proposals](${origin}/data/simds.json) — phase, analysis, dependencies and references

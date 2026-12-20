@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { createDocument } from "@mixmark-io/domino";
 
 const read = (path) => readFileSync("dist" + path, "utf8");
@@ -15,6 +15,49 @@ const incidents = records("incidents");
 const library = records("references");
 const proposals = records("simds");
 const reports = records("investigations");
+
+const apiOrigin = "https://solanasecuritywiki.xyz";
+const catalogPath = "/.well-known/api-catalog";
+const { linkset } = JSON.parse(read(catalogPath));
+const spec = JSON.parse(read("/openapi.json"));
+const docs = read("/api.md");
+const endpoints = [
+  "/.well-known/search",
+  ...readdirSync("dist/data")
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => "/data/" + file),
+];
+assert.ok(guide.includes(apiOrigin + catalogPath));
+assert.ok(
+  read("/_headers").includes(
+    catalogPath + "\n  Content-Type: application/linkset+json",
+  ),
+);
+assert.equal(spec.openapi, "3.1.0");
+assert.equal(spec.servers[0].url, apiOrigin);
+assert.deepEqual(
+  linkset.map(({ anchor }) => anchor).sort(),
+  endpoints.map((path) => apiOrigin + path).sort(),
+);
+for (const entry of linkset) {
+  const path = new URL(entry.anchor).pathname;
+  assert.equal(entry["service-desc"][0].href, apiOrigin + "/openapi.json");
+  assert.equal(entry["service-doc"][0].href, apiOrigin + "/api.md");
+  assert.ok(docs.includes(entry.anchor), path);
+  const content = spec.paths[path].get.responses[200].content;
+  if (path === "/.well-known/search") {
+    assert.ok(content["text/markdown"]);
+    continue;
+  }
+  const { items } = content["application/json"].schema;
+  for (const record of JSON.parse(read(path))) {
+    for (const key of items.required)
+      assert.ok(key in record, path + " " + key);
+    for (const key of Object.keys(record))
+      assert.ok(key in items.properties, path + " " + key);
+  }
+}
+
 assert.equal(incidents.length, archive.length);
 assert.equal(
   proposals.length,
@@ -118,7 +161,7 @@ const tracker = createDocument(read("/simds.html"));
 for (const proposal of proposals)
   assert.ok(tracker.getElementById(proposal.id), proposal.id);
 console.log(
-  "Verified HTML, metadata, Markdown and data exports for",
+  "Verified API catalog, HTML, metadata, Markdown and data exports for",
   urls.length,
   "pages",
 );
