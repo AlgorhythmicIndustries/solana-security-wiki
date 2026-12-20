@@ -1,3 +1,7 @@
 /.well-known/api-catalog
   Content-Type: application/linkset+json
   Link: </.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"
+
+/.well-known/agent-skills/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=0, must-revalidate

@@ -1,5 +1,7 @@
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync } from "node:fs";
 import type { Connect, Plugin } from "vite";
-import { apiFiles } from "./apiCatalog";
+import { apiFiles, apiOrigin } from "./apiCatalog";
 import {
   catalogLink,
   catalogPath,
@@ -9,6 +11,33 @@ import {
 import { incidents } from "../src/data/incidents";
 import { investigationDrafts } from "../src/data/investigationDrafts";
 import { origin, pages } from "../src/data/navigation";
+
+const skillsRoot = "/.well-known/agent-skills/";
+const skillPaths = readdirSync("public" + skillsRoot, { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map(({ name }) => skillsRoot + name + "/SKILL.md")
+  .sort();
+
+function skillsIndex() {
+  const skills = skillPaths.map((path) => {
+    const bytes = readFileSync("public" + path);
+    // Published skills use two plain, single-line frontmatter fields.
+    const meta = /^---\r?\nname: (.+)\r?\ndescription: (.+)\r?\n---\r?\n/.exec(
+      bytes.toString("utf8"),
+    );
+    if (!meta) throw new Error("Invalid skill frontmatter in " + path);
+    const [, name, description] = meta;
+    return {
+      name,
+      type: "skill-md",
+      description,
+      url: apiOrigin + path,
+      digest: "sha256:" + createHash("sha256").update(bytes).digest("hex"),
+    };
+  });
+  const $schema = "https://schemas.agentskills.io/discovery/0.2.0/schema.json";
+  return JSON.stringify({ $schema, skills }, null, 2) + "\n";
+}
 
 function sitemap() {
   const paths = new Set([
@@ -31,6 +60,14 @@ ${urls.join("\n")}
 
 const discoveryHeaders: Connect.NextHandleFunction = (req, res, next) => {
   const path = req.url?.split("?")[0];
+  if (
+    path?.startsWith(skillsRoot) &&
+    path !== skillsRoot + "index.json" &&
+    !skillPaths.includes(path)
+  ) {
+    res.writeHead(404).end();
+    return;
+  }
   if (path === "/") res.setHeader("Link", homepageLinks);
   if (path === catalogPath) {
     res.setHeader("Link", catalogLink);
@@ -42,6 +79,13 @@ const discoveryHeaders: Connect.NextHandleFunction = (req, res, next) => {
 export function crawlerFiles(): Plugin {
   const files = [
     ...apiFiles,
+    {
+      fileName: skillsRoot.slice(1) + "index.json",
+      type: "application/json",
+      get source() {
+        return skillsIndex();
+      },
+    },
     {
       fileName: "robots.txt",
       type: "text/plain",
@@ -70,6 +114,7 @@ export function crawlerFiles(): Plugin {
         const path = req.url?.split("?")[0];
         if (
           !path ||
+          path.startsWith(skillsRoot) ||
           !/^\/(?:llms(?:-full)?\.txt|data\/[^/]+\.json|investigations\/[^/]+\.html|.+\.md)$/.test(
             path,
           )

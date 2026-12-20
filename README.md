@@ -4,6 +4,7 @@ Run `npm run dev` for local editing. Use **`npm run build`** for Cloudflare Page
 
 ## Public data and citations
 
+- The [skills index](https://solanasecuritywiki.xyz/.well-known/agent-skills/index.json) is generated from `public/.well-known/agent-skills/<name>/SKILL.md`. Keep the frontmatter fields `name` and `description` in that order as single lines of plain text. Builds hash the exact file bytes. The discovery check verifies the downloaded files against those hashes.
 - The Cloudflare Pages Function in `functions/index.js` adds discovery links to homepage responses. `public/_routes.json` limits Worker invocations to `/` and `/a2a`. After building, run `npx wrangler pages dev dist` and check the headers with `node scripts/check-discovery.mjs http://127.0.0.1:8788`. Use the production URL to check a deployment.
 - The [A2A Agent Card](https://solanasecuritywiki.xyz/.well-known/agent-card.json) advertises stateless, read-only incident lookup via JSON-RPC. Run `node scripts/check-a2a.mjs http://127.0.0.1:8788` against Wrangler to exercise the published example and error handling. Vite alone serves the card without running Pages Functions.
 - `/robots.txt` points to `/sitemap.xml`. The production origin is set in `src/data/navigation.ts`.

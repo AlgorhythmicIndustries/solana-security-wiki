@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { createDocument } from "@mixmark-io/domino";
 
@@ -17,6 +18,32 @@ const proposals = records("simds");
 const reports = records("investigations");
 
 const apiOrigin = "https://solanasecuritywiki.xyz";
+const skillsRoot = "/.well-known/agent-skills/";
+const index = JSON.parse(read(skillsRoot + "index.json"));
+assert.equal(
+  index.$schema,
+  "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+);
+assert.ok(guide.includes(apiOrigin + skillsRoot + "index.json"));
+assert.ok(index.skills.length > 0);
+assert.equal(
+  new Set(index.skills.map((skill) => skill.name)).size,
+  index.skills.length,
+);
+for (const skill of index.skills) {
+  assert.match(skill.name, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+  assert.ok(skill.name.length <= 64);
+  assert.ok(skill.description.trim() && skill.description.length <= 1024);
+  assert.equal(skill.type, "skill-md");
+  const path = skillsRoot + skill.name + "/SKILL.md";
+  assert.equal(skill.url, apiOrigin + path);
+  const bytes = readFileSync("dist" + path);
+  assert.equal(
+    skill.digest,
+    "sha256:" + createHash("sha256").update(bytes).digest("hex"),
+  );
+}
+
 const catalogPath = "/.well-known/api-catalog";
 const { linkset } = JSON.parse(read(catalogPath));
 const spec = JSON.parse(read("/openapi.json"));
