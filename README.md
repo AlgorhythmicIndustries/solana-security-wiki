@@ -4,9 +4,10 @@ Run `npm run dev` for local editing. Use **`npm run build`** for Cloudflare Page
 
 ## Public data and citations
 
-- The Cloudflare Pages Function in `functions/index.js` adds discovery links to homepage responses. `public/_routes.json` limits Worker invocations to `/`. After building, run `npx wrangler pages dev dist` and check the headers with `node scripts/check-discovery.mjs http://127.0.0.1:8788`. Use the production URL to check a deployment.
+- The Cloudflare Pages Function in `functions/index.js` adds discovery links to homepage responses. `public/_routes.json` limits Worker invocations to `/` and `/a2a`. After building, run `npx wrangler pages dev dist` and check the headers with `node scripts/check-discovery.mjs http://127.0.0.1:8788`. Use the production URL to check a deployment.
+- The [A2A Agent Card](https://solanasecuritywiki.xyz/.well-known/agent-card.json) advertises stateless, read-only incident lookup via JSON-RPC. Run `node scripts/check-a2a.mjs http://127.0.0.1:8788` against Wrangler to exercise the published example and error handling. Vite alone serves the card without running Pages Functions.
 - `/robots.txt` points to `/sitemap.xml`. The production origin is set in `src/data/navigation.ts`.
-- [The API catalog](https://solanasecuritywiki.xyz/.well-known/api-catalog) lists the four JSON exports and Cloudflare search. [OpenAPI](https://solanasecuritywiki.xyz/openapi.json) and [usage examples](https://solanasecuritywiki.xyz/api.md) come from the same definitions in `scripts/apiCatalog.ts`. Search runs on the custom domain. Local builds serve the catalog and static data.
+- [The API catalog](https://solanasecuritywiki.xyz/.well-known/api-catalog) lists the four JSON exports, Cloudflare search and the A2A service. [OpenAPI](https://solanasecuritywiki.xyz/openapi.json) and [usage examples](https://solanasecuritywiki.xyz/api.md) come from the same definitions in `scripts/apiCatalog.ts`. Search runs on the custom domain. Local builds serve the catalog and static data.
 - `/llms.txt` lists the datasets and Markdown pages. `/llms-full.txt` combines the page text.
 - Each public page links to Markdown at its extensionless path plus `.md`. The timeline uses `/index.md`. The page footer copies the canonical page, independent of interactive filters.
 - `/data/incidents.json`, `/data/simds.json` and `/data/investigations.json` contain arrays with stable links. Investigations are AI-generated drafts. The investigation index links to available evidence CSVs.

@@ -21,7 +21,23 @@ const catalogPath = "/.well-known/api-catalog";
 const { linkset } = JSON.parse(read(catalogPath));
 const spec = JSON.parse(read("/openapi.json"));
 const docs = read("/api.md");
+const cardPath = "/.well-known/agent-card.json";
+const card = JSON.parse(read(cardPath));
+assert.ok(card.name && card.description && card.version);
+assert.ok(card.capabilities && card.skills.length > 0);
+for (const skill of card.skills)
+  assert.ok(skill.id && skill.name && skill.description && skill.tags.length);
+assert.deepEqual(card.supportedInterfaces[0], {
+  url: apiOrigin + "/a2a",
+  protocolBinding: "JSONRPC",
+  protocolVersion: "1.0",
+});
+assert.ok(JSON.parse(read("/_routes.json")).include.includes("/a2a"));
+assert.ok(
+  docs.includes(apiOrigin + cardPath) && guide.includes(apiOrigin + cardPath),
+);
 const endpoints = [
+  "/a2a",
   "/.well-known/search",
   ...readdirSync("dist/data")
     .filter((file) => file.endsWith(".json"))
@@ -44,6 +60,10 @@ for (const entry of linkset) {
   assert.equal(entry["service-desc"][0].href, apiOrigin + "/openapi.json");
   assert.equal(entry["service-doc"][0].href, apiOrigin + "/api.md");
   assert.ok(docs.includes(entry.anchor), path);
+  if (path === "/a2a") {
+    assert.equal(spec.paths[path].post.externalDocs.url, apiOrigin + cardPath);
+    continue;
+  }
   const content = spec.paths[path].get.responses[200].content;
   if (path === "/.well-known/search") {
     assert.ok(content["text/markdown"]);

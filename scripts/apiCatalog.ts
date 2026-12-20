@@ -182,15 +182,57 @@ const endpoints = [
   ),
 ];
 
+const cardPath = "/.well-known/agent-card.json";
+const example = {
+  jsonrpc: "2.0",
+  id: 1,
+  method: "SendMessage",
+  params: {
+    message: {
+      messageId: "lookup-1",
+      role: "ROLE_USER",
+      parts: [{ text: "Wormhole bridge" }],
+    },
+  },
+};
+const agent = {
+  operationId: "sendMessage",
+  summary: "Find security incidents using A2A",
+  externalDocs: { url: apiOrigin + cardPath },
+  parameters: [
+    {
+      name: "A2A-Version",
+      in: "header",
+      required: true,
+      schema: { type: "string", const: "1.0" },
+    },
+  ],
+  requestBody: {
+    required: true,
+    content: { "application/json": { schema: { type: "object" }, example } },
+  },
+  responses: {
+    200: {
+      description: "JSON-RPC response with an A2A message or an error",
+      content: { "application/json": { schema: { type: "object" } } },
+    },
+    413: { description: "Request exceeds 16 KiB" },
+    415: { description: "Expected application/json" },
+  },
+};
+
 const spec = {
   openapi: "3.1.0",
   info: { title: "Solana Security Wiki", version: "1.0.0" },
   servers: [{ url: apiOrigin }],
-  paths: Object.fromEntries(endpoints.map(({ path, get }) => [path, { get }])),
+  paths: {
+    ...Object.fromEntries(endpoints.map(({ path, get }) => [path, { get }])),
+    "/a2a": { post: agent },
+  },
 };
 
 const catalog = {
-  linkset: endpoints.map(({ path }) => ({
+  linkset: Object.keys(spec.paths).map((path) => ({
     anchor: apiOrigin + path,
     "service-desc": [
       { href: apiOrigin + "/openapi.json", type: "application/json" },
@@ -201,15 +243,22 @@ const catalog = {
 
 const guide = `# Solana Security Wiki API
 
-Use HTTP GET without authentication. The four JSON endpoints each return a complete array. Filter locally. A missing or null value means unknown. A zero is a recorded zero.
+All endpoints are public. Use GET for search and downloads. The four datasets each return a complete JSON array. Filter locally. A missing or null value means unknown. A zero is a recorded zero.
 
 [API catalog](${apiOrigin}${catalogPath}) · [OpenAPI 3.1](${apiOrigin}/openapi.json)
 
+## ${agent.summary}
+
+Read the [A2A Agent Card](${apiOrigin}${cardPath}) for supported skills. Send an ID or keywords from the title or tags in a plain text message (1–256 characters). Read up to five results in \`result.message.parts[0].text\`. Each request stands alone. Streaming and push notifications are disabled.
+
+    curl -fsS '${apiOrigin}/a2a' -H 'A2A-Version: 1.0' --json '${JSON.stringify(example)}'
+
 ${endpoints
   .map(({ path, get }) => {
-    const query = "parameters" in get
-      ? "?q=" + encodeURIComponent(get.parameters[0].example)
-      : "";
+    const query =
+      "parameters" in get
+        ? "?q=" + encodeURIComponent(get.parameters[0].example)
+        : "";
     return `## ${get.summary}
 
 ${get.description}

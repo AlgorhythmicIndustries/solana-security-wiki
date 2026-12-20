@@ -244,7 +244,7 @@ export function publications(template) {
 
 ## Data
 
-- [API catalog](${apiOrigin}${catalogPath}) — [OpenAPI](${apiOrigin}/openapi.json) and [usage examples](${apiOrigin}/api.md) for search and public datasets
+- [API catalog](${apiOrigin}${catalogPath}) — [OpenAPI](${apiOrigin}/openapi.json) and [usage examples](${apiOrigin}/api.md) for search, public datasets and [A2A lookup](${apiOrigin}/.well-known/agent-card.json)
 - [Incidents](${origin}/data/incidents.json) — dates, loss estimates, sources, mitigations and related proposals
 - [References and surveys](${origin}/data/references.json) — sourceUrl links to the original publication. incidentUrls and referenceUrls connect exact URL citations in both directions.
 - [Security proposals](${origin}/data/simds.json) — phase, analysis, dependencies and references

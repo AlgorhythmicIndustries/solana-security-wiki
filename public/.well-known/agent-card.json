@@ -1,0 +1,29 @@
+{
+  "name": "Solana Security Wiki",
+  "version": "1.0.0",
+  "description": "Find documented Solana security incidents and return dated summaries with links to the underlying wiki articles.",
+  "supportedInterfaces": [
+    {
+      "url": "https://solanasecuritywiki.xyz/a2a",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "documentationUrl": "https://solanasecuritywiki.xyz/api.md",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "extendedAgentCard": false
+  },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain"],
+  "skills": [
+    {
+      "id": "find-incidents",
+      "name": "Find security incidents",
+      "description": "Send an incident ID or keywords from a title or tag. All keywords must match. Returns up to five records with dates, summaries and wiki URLs.",
+      "tags": ["solana", "incidents", "search"],
+      "examples": ["wormhole-bridge-feb-2022", "Wormhole bridge", "wallet"]
+    }
+  ]
+}
