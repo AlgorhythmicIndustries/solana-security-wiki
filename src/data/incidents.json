@@ -6,7 +6,7 @@
     "category": "application",
     "severity": "medium",
     "estimatedLossUsd": null,
-    "lossDescription": "The amount lost, affected users and any recovery were not established in the sources reviewed. Zodial said it removed internal liquidity to limit exposure; that removal should not itself be counted as theft.",
+    "lossDescription": "Zodial estimated the external shortfall at under $10 and said it would be fully covered; it said other losses affected internal liquidity but did not quantify them. Total gross loss and completed recovery remain unverified. Removal of internal liquidity to limit exposure should not itself be counted as theft.",
     "summary": "On December 19, 2026, Solana lending protocol Zodial disclosed a security incident and paused deposits and borrowing. Some withdrawals may fail; the team advised users not to interact with the protocol pending repair.",
     "details": "Zodial said deposits and borrowing were paused at 08:43 UTC on December 19 and a fix was expected no earlier than December 21. A separate on-chain memo sent at 14:10:49 UTC by an address claiming to represent Zodial acknowledges an exploit and offers a 20% bounty for the return of 80% of the funds. The transaction and its memo were checked via Solana RPC, but the signer's authority, the exploit's precise time and the amount lost have not been independently verified.",
     "rootCause": "Zodial said the cause had been identified but did not disclose a technical root cause in its incident statement.",
@@ -14,6 +14,7 @@
     "tags": ["zodial", "lending", "security-incident", "solana"],
     "sources": [
       {"label": "Zodial — incident statement", "url": "https://x.com/zodial_xyz/status/2134336709450191096"},
+      {"label": "Zodial — external shortfall and coverage statement", "url": "https://x.com/zodial_xyz/status/2134336709722771664"},
       {"label": "The Weather Report — incident summary", "url": "https://theweatherreport.ai/incidents/2026-12-19-zodial/"},
       {"label": "Solscan — on-chain recovery offer, signer attribution unverified", "url": "https://solscan.io/tx/5AFC7TBLMSMg54EDrGfeWpJKeqdXTKBZxSvqf7fd6RdxAzLziogFH4AWErMfZ95CJANXd9nDDDwKkZdJzVdEaujw"},
       {"label": "Defimon Alerts — transcribed recovery offer", "url": "https://x.com/DefimonAlerts/status/2134299445353218178"}
