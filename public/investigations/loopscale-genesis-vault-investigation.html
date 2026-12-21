@@ -211,6 +211,13 @@
           <section class="article-section">
             <h2>Summary</h2>
             <p>
+              <strong>Nov. 1: 4,597 SOL left the vault before replenishment.</strong>
+              <a href="https://x.com/Loopscale/status/2118502123705159769">Loopscale valued the loan at approximately $412,000</a>.
+              That is the wiki's estimate for the Nov. 1 outflow, not a final
+              depositor loss or a total for both attacks.
+              <a href="https://x.com/Loopscale/status/2118285556123611378">Loopscale said no depositor lost funds</a>.
+            </p>
+            <p>
               Two distinct attacks hit Loopscale Genesis vaults on program
               <a href="https://solscan.io/account/1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78"><code>1oopBoJG58DgkUVKkEzKgyG9dvRmpgeEm1AVjoHkF78</code></a>
               on 1 Nov and 5 Nov 2026. They are not the April 2025 RateX
@@ -387,14 +394,19 @@
               subtracted; the vault-level net used here is 521,120 USDC.
             </p>
             <p>
-              This entry does not convert SOL to USD. An attached
-              reconstruction combined the two vectors at ~$950k (pointer).
-              Loopscale later cited ~$412k (SOL path) and ~$521k (USDC
-              path) — reported, not independently recomputed.
+              <a href="https://x.com/Loopscale/status/2118502123705159769">Loopscale's Nov. 6 update</a>
+              put the Nov. 1 loan at approximately <strong>$412,000</strong>.
+              We use that reported figure for the Nov. 1 outflow; we do not
+              independently convert SOL to USD. The update also said Loopscale
+              halted a separate roughly $521,000 USDC redemption. We have not
+              reconciled that statement with the Nov. 5 on-chain outflow above,
+              so the wiki's headline estimate excludes the USDC leg.
             </p>
             <p>
-              SOL make-whole of +4,598.434180621 wSOL is hashed on
-              3 Nov. No USDC make-whole was visible on
+              A <a href="https://solscan.io/tx/47zp5i14ERm2soQQGLs5LKRk4Xi2Yigh6iuJ68URKe4VfzC9u2GpgWYbLG73fT4a645GBnUibZ5gP69kfaD7DbAo">Nov. 3 liquidation</a>
+              credited the SOL vault with 4,598.434180621 wSOL. The credit
+              does not establish who ultimately bore the cost. No USDC
+              make-whole was visible on
               <a href="https://solscan.io/account/3GAu8zG1bLHEd2K5JUvysEjLSkfTw4aXYCFaUcQCYsA2"><code>3GAu8zG1bLHEd2K5JUvysEjLSkfTw4aXYCFaUcQCYsA2</code></a>
               at ~<code>23:00Z</code> Nov 5 (balance 1,638,608.740128 USDC;
               inbound delta 0 after the exploit).
@@ -882,7 +894,7 @@
               <li>Co-signer CyNKPf is on every attacker Loopscale tx here. Stolen-key and API-policy-bypass readings are not asserted; r0bre’s BS_AUTH / API-bypass reading is reported.</li>
               <li>No on-chain link to Binance Oct 29 wallets (AffzFD / Eze86) was found. This incident is not part of that entry.</li>
               <li>Lookalike-address dust is third-party address poisoning, not attacker flow.</li>
-              <li>USD combined ~$950k is an attached-reconstruction pointer. Loopscale ~$412k / ~$521k figures are reported. This entry does not convert SOL to USD.</li>
+              <li>We do not have a final loss-and-recovery accounting that reconciles the Nov. 5 USDC outflow with Loopscale's statement or shows who ultimately bore the cost of replenishment.</li>
             </ul>
           </section>
 
