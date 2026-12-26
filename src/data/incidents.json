@@ -1,46 +1,51 @@
 [
 {
-  "id": "umbra-privacy-v1-incident-dec-2026",
-  "title": "Umbra Privacy V1 pool security incident",
-  "date": "2026-12-25",
+  "id": "juris-protocol-bridge-exploit-dec-2026",
+  "title": "Juris Protocol cross-chain bridge exploit",
+  "date": "2026-12-23",
   "category": "application",
   "severity": "medium",
-  "estimatedLossUsd": 82450,
-  "lossDescription": "DefiLlama estimates $82,450 drained from V1; the amount and final user losses have not been independently reconciled. Umbra's co-founder estimated about $20,000 of V1 total value locked belonged to users, not necessarily the amount lost by users.",
-  "summary": "On December 25, 2026, Umbra Privacy detected suspicious activity involving its retired V1 Solana privacy pools and shut them down. DefiLlama reported a drain of approximately $82,450.",
-  "details": "DefiLlama reported that a wallet made small deposits and withdrew pool assets through regular withdrawal functionality; it said a second wallet withdrew remaining balances but did not establish a connection between the two. A sampled Solana transaction on December 25 at 00:56 UTC shows 26,699.687254 USDC moving from a token account to a reported recipient during an Umbra callback. The transaction alone does not establish whether the withdrawal was authorized or reconcile the total loss.",
+  "estimatedLossUsd": null,
+  "lossDescription": "Juris has not published a reconciled total loss. Stalkchain reports 3,924,142,616 JURIS were sold for 3,113.68 USDC and values five other assets sought for return at about $7,700 on December 25; those measures are not a verified final loss.",
+  "summary": "On December 23\u201324, 2026, Juris Protocol reported a cross-chain exploit involving Terra Classic, Ethereum and Solana. It took its Hyperlane validators offline and warned users of affected bridged assets, including the JURIS/USDC pool on Solana.",
+  "details": "Juris identified a Solana wallet and said the attacker extracted approximately 3.924 billion JURIS. Solana RPC shows 3,924,142,616.2183 units minted to that wallet on December 24 at 09:20:27 UTC and burned at 09:21:57 UTC. The transactions alone do not establish authorization, the Terra-side release, or the full loss. Stalkchain reports that the tokens returned to Terra Classic and were sold.",
   "rootCauseStatus": "unknown",
-  "rootCause": "The technical root cause and authorization of the reported withdrawals have not been confirmed. The role of the confidential-computing integration remains unestablished.",
-  "response": "Umbra's co-founder said the team shut down V1, invited affected users to contact the team to claim funds, and said V2 and V3 were unaffected. Completed reimbursements have not been verified.",
+  "rootCause": "Juris has not published a technical postmortem. Stalkchain proposed a bridge-message encoding error based on its cross-chain analysis; this remains an independent interpretation rather than a confirmed root cause.",
+  "response": "On December 24 Juris said it took its validators offline, removed liquidity and asked users to withdraw positions from specified pools and avoid affected bridged assets. It offered to let the attacker keep the JURIS and proceeds in exchange for five other assets. Its claim that an exchange froze an account is not independently confirmed; recovery has not been verified.",
   "tags": [
-    "umbra",
-    "privacy",
+    "juris",
+    "bridge",
     "solana",
-    "security-incident"
+    "terra-classic",
+    "ethereum"
   ],
   "sources": [
     {
-      "label": "Umbra co-founder \u2014 incident and response",
-      "url": "https://x.com/krumakes/status/2136741833409724913"
+      "label": "Juris \u2014 notice to liquidity providers",
+      "url": "https://x.com/JurisProtocol/status/2136115093230301649"
     },
     {
-      "label": "DefiLlama \u2014 Umbra Privacy incident record",
-      "url": "https://defillama.com/protocol/umbra-privacy"
+      "label": "Juris \u2014 incident and recovery offer",
+      "url": "https://x.com/JurisProtocol/status/2136226650446602389"
     },
     {
-      "label": "Solscan \u2014 sampled USDC withdrawal callback",
-      "url": "https://solscan.io/tx/iPXh5ZWpSVEPvYJQvGou3mJmDBZ8izCptBzVJeG6oy93iVp3QmGPqvde6SjcbubveEmxbqKHLEtwszafrZFPfPf"
+      "label": "Stalkchain \u2014 cross-chain analysis",
+      "url": "https://stalkchain.com/news/juris-protocol-terra-classic-exploit-kucoin-frozen"
     },
     {
-      "label": "TokenPost \u2014 Umbra V1 shutdown",
-      "url": "https://www.tokenpost.com/news/technology/82477"
+      "label": "Solscan \u2014 Solana mint",
+      "url": "https://solscan.io/tx/Tf82r6HJfFzVmrbrvVEatDuMDM2CwyG27Bh9RGUD2Cedzp65rdV7Ptm41iApfR3ZfkFSHmUkUQcLA3BrSFevUTy"
+    },
+    {
+      "label": "Solscan \u2014 Solana burn",
+      "url": "https://solscan.io/tx/2CtLLY4V91F5RBxzvJdAvEXRb5NcNEyFhgtdkfEjKMTRmefJdup6FXf91rqGAqqJLGv6CxchE4A74pB9mXsAxF65"
     }
   ],
-  "lesson": "Privacy pool operators need monitored withdrawal invariants, effective emergency controls and clear user recovery procedures.",
+  "lesson": "Cross-chain bridge messages need strict encoding validation, independent limits and rehearsed response procedures.",
   "mitigations": [
-    "Monitor pool balances and withdrawals for abnormal activity.",
-    "Test emergency controls and communicate the scope of affected versions.",
-    "Publish a postmortem and reconcile user losses and reimbursements."
+    "Validate cross-chain message fields and lengths at every boundary.",
+    "Monitor mint, burn and collateral flows across chains.",
+    "Communicate affected assets and reconcile recoveries and user impact."
   ]
 },
   {
