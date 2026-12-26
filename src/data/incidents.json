@@ -1,4 +1,48 @@
 [
+{
+  "id": "umbra-privacy-v1-incident-dec-2026",
+  "title": "Umbra Privacy V1 pool security incident",
+  "date": "2026-12-25",
+  "category": "application",
+  "severity": "medium",
+  "estimatedLossUsd": 82450,
+  "lossDescription": "DefiLlama estimates $82,450 drained from V1; the amount and final user losses have not been independently reconciled. Umbra's co-founder estimated about $20,000 of V1 total value locked belonged to users, not necessarily the amount lost by users.",
+  "summary": "On December 25, 2026, Umbra Privacy detected suspicious activity involving its retired V1 Solana privacy pools and shut them down. DefiLlama reported a drain of approximately $82,450.",
+  "details": "DefiLlama reported that a wallet made small deposits and withdrew pool assets through regular withdrawal functionality; it said a second wallet withdrew remaining balances but did not establish a connection between the two. A sampled Solana transaction on December 25 at 00:56 UTC shows 26,699.687254 USDC moving from a token account to a reported recipient during an Umbra callback. The transaction alone does not establish whether the withdrawal was authorized or reconcile the total loss.",
+  "rootCauseStatus": "unknown",
+  "rootCause": "The technical root cause and authorization of the reported withdrawals have not been confirmed. The role of the confidential-computing integration remains unestablished.",
+  "response": "Umbra's co-founder said the team shut down V1, invited affected users to contact the team to claim funds, and said V2 and V3 were unaffected. Completed reimbursements have not been verified.",
+  "tags": [
+    "umbra",
+    "privacy",
+    "solana",
+    "security-incident"
+  ],
+  "sources": [
+    {
+      "label": "Umbra co-founder \u2014 incident and response",
+      "url": "https://x.com/krumakes/status/2136741833409724913"
+    },
+    {
+      "label": "DefiLlama \u2014 Umbra Privacy incident record",
+      "url": "https://defillama.com/protocol/umbra-privacy"
+    },
+    {
+      "label": "Solscan \u2014 sampled USDC withdrawal callback",
+      "url": "https://solscan.io/tx/iPXh5ZWpSVEPvYJQvGou3mJmDBZ8izCptBzVJeG6oy93iVp3QmGPqvde6SjcbubveEmxbqKHLEtwszafrZFPfPf"
+    },
+    {
+      "label": "TokenPost \u2014 Umbra V1 shutdown",
+      "url": "https://www.tokenpost.com/news/technology/82477"
+    }
+  ],
+  "lesson": "Privacy pool operators need monitored withdrawal invariants, effective emergency controls and clear user recovery procedures.",
+  "mitigations": [
+    "Monitor pool balances and withdrawals for abnormal activity.",
+    "Test emergency controls and communicate the scope of affected versions.",
+    "Publish a postmortem and reconcile user losses and reimbursements."
+  ]
+},
   {
     "id": "zodial-security-incident-dec-2026",
     "title": "Zodial lending market security incident",
