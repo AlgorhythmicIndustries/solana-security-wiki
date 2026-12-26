@@ -1,4 +1,53 @@
 [
+{
+  "id": "juris-protocol-bridge-exploit-dec-2026",
+  "title": "Juris Protocol cross-chain bridge exploit",
+  "date": "2026-12-23",
+  "category": "application",
+  "severity": "medium",
+  "estimatedLossUsd": null,
+  "lossDescription": "Juris has not published a reconciled total loss. Stalkchain reports 3,924,142,616 JURIS were sold for 3,113.68 USDC and values five other assets sought for return at about $7,700 on December 25; those measures are not a verified final loss.",
+  "summary": "On December 23\u201324, 2026, Juris Protocol reported a cross-chain exploit involving Terra Classic, Ethereum and Solana. It took its Hyperlane validators offline and warned users of affected bridged assets, including the JURIS/USDC pool on Solana.",
+  "details": "Juris identified a Solana wallet and said the attacker extracted approximately 3.924 billion JURIS. Solana RPC shows 3,924,142,616.2183 units minted to that wallet on December 24 at 09:20:27 UTC and burned at 09:21:57 UTC. The transactions alone do not establish authorization, the Terra-side release, or the full loss. Stalkchain reports that the tokens returned to Terra Classic and were sold.",
+  "rootCauseStatus": "unknown",
+  "rootCause": "Juris has not published a technical postmortem. Stalkchain proposed a bridge-message encoding error based on its cross-chain analysis; this remains an independent interpretation rather than a confirmed root cause.",
+  "response": "On December 24 Juris said it took its validators offline, removed liquidity and asked users to withdraw positions from specified pools and avoid affected bridged assets. It offered to let the attacker keep the JURIS and proceeds in exchange for five other assets. Its claim that an exchange froze an account is not independently confirmed; recovery has not been verified.",
+  "tags": [
+    "juris",
+    "bridge",
+    "solana",
+    "terra-classic",
+    "ethereum"
+  ],
+  "sources": [
+    {
+      "label": "Juris \u2014 notice to liquidity providers",
+      "url": "https://x.com/JurisProtocol/status/2136115093230301649"
+    },
+    {
+      "label": "Juris \u2014 incident and recovery offer",
+      "url": "https://x.com/JurisProtocol/status/2136226650446602389"
+    },
+    {
+      "label": "Stalkchain \u2014 cross-chain analysis",
+      "url": "https://stalkchain.com/news/juris-protocol-terra-classic-exploit-kucoin-frozen"
+    },
+    {
+      "label": "Solscan \u2014 Solana mint",
+      "url": "https://solscan.io/tx/Tf82r6HJfFzVmrbrvVEatDuMDM2CwyG27Bh9RGUD2Cedzp65rdV7Ptm41iApfR3ZfkFSHmUkUQcLA3BrSFevUTy"
+    },
+    {
+      "label": "Solscan \u2014 Solana burn",
+      "url": "https://solscan.io/tx/2CtLLY4V91F5RBxzvJdAvEXRb5NcNEyFhgtdkfEjKMTRmefJdup6FXf91rqGAqqJLGv6CxchE4A74pB9mXsAxF65"
+    }
+  ],
+  "lesson": "Cross-chain bridge messages need strict encoding validation, independent limits and rehearsed response procedures.",
+  "mitigations": [
+    "Validate cross-chain message fields and lengths at every boundary.",
+    "Monitor mint, burn and collateral flows across chains.",
+    "Communicate affected assets and reconcile recoveries and user impact."
+  ]
+},
   {
     "id": "zodial-security-incident-dec-2026",
     "title": "Zodial lending market security incident",
