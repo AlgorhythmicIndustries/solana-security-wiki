@@ -1,4 +1,53 @@
 [
+  {
+    "id": "antarctic-wallet-hack-dec-2026",
+    "title": "Antarctic Wallet multi-chain security incident",
+    "date": "2026-12-26",
+    "category": "application",
+    "severity": "high",
+    "estimatedLossUsd": 101542,
+    "lossDescription": "Partial Solana estimate: Anceta values the attributed Solana outflows at $101,542 using incident-day prices. StalkChain reports approximately $102,000. These are third-party estimates based on address attribution; they exclude other chains and do not establish final user losses. Bitquery reportedly estimated at least $2.4 million across eight chains, not confirmed by the company.",
+    "summary": "On December 26, 2026, Antarctic Wallet reported that its internal systems were hacked, shut down its servers and promised to cover the incident's financial consequences. Independent investigators reported that assets on Solana and other chains were affected.",
+    "details": "StalkChain reports that a Solana address identified by AML Crypto received approximately 423.3 SOL, 44,661 USDT and 31,607 USDC. Sampled RPC transactions show 413.710774115 SOL, 31,607.457235 USDC and 44,660.82713 USDT arriving at that address between 05:11:34 and 05:11:39 UTC on December 26. These transaction facts do not establish wallet ownership, authorization or the total loss; the link to the incident depends on the investigators' attribution. Reported multi-chain estimates differ in scope and are not company-confirmed.",
+    "rootCauseStatus": "unknown",
+    "rootCause": "The company reported a hack of internal systems; the access path and precise technical root cause have not been disclosed.",
+    "response": "The company said it shut down servers to limit attacker access and would compensate the financial consequences from its reserve. Completed reimbursements and asset recoveries have not been independently verified.",
+    "tags": [
+      "antarctic-wallet",
+      "custody",
+      "multi-chain",
+      "solana",
+      "security-incident"
+    ],
+    "sources": [
+      {
+        "label": "StalkChain — incident report and Solana address attribution",
+        "url": "https://stalkchain.com/news/antarctic-wallet-hack-2m-multi-chain-custodial-drain"
+      },
+      {
+        "label": "Anceta — reported multi-chain and Solana estimates",
+        "url": "https://anceta.com/research/antarctic-wallet-hack-4032-customer-addresses-second-wave-traced"
+      },
+      {
+        "label": "Solscan — sampled SOL transfer",
+        "url": "https://solscan.io/tx/4JBy8XMXDUsYaStUFZaTDfEowo7pZ6wWZQhdPVB6cHRsmmkiydMwAjH5fq2DgT2ryLHtwsF4AgHAxcbDhnnwXEbC"
+      },
+      {
+        "label": "Solscan — sampled USDC transfer",
+        "url": "https://solscan.io/tx/5zCuAiCBZkSLfSHt1sJ9mAcLTs5uoSwQK1hGhPVjt41tUsdhqQ3hknMyS3unxn5sUmenNrz5zZtLS5BKRvivF2eU"
+      },
+      {
+        "label": "Solscan — sampled USDT transfer",
+        "url": "https://solscan.io/tx/3fgFz8fTt1HDZ6h41w29bAyHtYSxZiBi2tdSqxkhvtJ1chJLrZhWTLTznbizkA7ut2nVbQmtY6GR79SuxEe2kJJc"
+      }
+    ],
+    "lesson": "Custodial services need segregated signing controls, cross-chain withdrawal monitoring and independently verifiable incident communications.",
+    "mitigations": [
+      "Limit and monitor privileged signing and withdrawals across chains.",
+      "Practice containment and timely, precise customer communications.",
+      "Reconcile attributed outflows, recoveries and customer compensation."
+    ]
+  },
 {
   "id": "umbra-privacy-v1-incident-dec-2026",
   "title": "Umbra Privacy V1 pool security incident",
