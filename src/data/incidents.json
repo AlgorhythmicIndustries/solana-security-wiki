@@ -46,50 +46,97 @@
       "Limit and monitor privileged signing and withdrawals across chains.",
       "Practice containment and timely, precise customer communications.",
       "Reconcile attributed outflows, recoveries and customer compensation."
+    "id": "mooar-fsl-security-incident-dec-2026",
+    "title": "MOOAR infrastructure security incident",
+    "date": "2026-12-25",
+    "category": "application",
+    "severity": "medium",
+    "estimatedLossUsd": 14683,
+    "lossDescription": "Partial Solana amount only: PublicAML reports a withdrawal of about 14,683 USDC, and a sampled transaction shows 14,683.009011 USDC moving to the reported recipient. The attribution is reported and the transaction does not by itself establish authorization. Additional Solana movements, Polygon losses, NFTs, other chains and any recovery are excluded; total gross and final user losses are not reconciled.",
+    "summary": "Over December 25–26, 2026, FSL's MOOAR infrastructure was hit by a cyberattack. FSL said previously granted permissions enabled unauthorized token and NFT transfers from some user wallets and project treasuries. Independent reporting identifies a Solana leg.",
+    "details": "PublicAML reports that on December 25 an FSL-related Solana withdrawal transferred about 14,683 USDC and that smaller withdrawals went to the same recipient. RPC data for a December 25, 12:12 UTC transaction shows 14,683.009011 USDC transferred from a token account to a recipient associated with the signer reported by PublicAML. This supports the movement and amount, not that it was unauthorized or a complete loss accounting. PublicAML separately estimates approximately 1,166 Polygon wallets lost about $125,700 in tokens; those figures and their attribution have not been independently reconciled. FSL says STEPN and STEPN GO remain unaffected; the independent report describes wallets of STEPN GO users, not a confirmed compromise of the app itself.",
+    "rootCauseStatus": "unknown",
+    "rootCause": "FSL described the use of previously granted permissions but has not disclosed how the attacker accessed the affected infrastructure. PublicAML says its sampled withdrawals carried a service-associated signature; it did not establish whether a key was stolen or a signing service was misused.",
+    "response": "FSL says it disabled the affected signing service and isolated affected contracts. It says Marathon and FSL Box remain suspended and that verified user losses will be fully compensated beginning January 4, 2027, without a claim or wallet connection. Reimbursements and recovery are not verified.",
+    "tags": [
+      "mooar",
+      "fsl",
+      "permissions",
+      "security-incident",
+      "solana"
+    ],
+    "sources": [
+      {
+        "label": "FSL — security incident update",
+        "url": "https://x.com/fslweb3/status/2137087337792237890"
+      },
+      {
+        "label": "PublicAML — independent investigation",
+        "url": "https://publicaml.org/stepn-go-hack/"
+      },
+      {
+        "label": "Solscan — sampled 14,683.009011 USDC transfer",
+        "url": "https://solscan.io/tx/3CZShNF9miyXv3VbcYAhdcRMxa8iAY4zwLXhhrg1zs37tKDf3Sn7sNScmGaVXpmdshqC8gG7DiFD19LsjCqWHas8"
+      },
+      {
+        "label": "CyberSIXT — FSL response and independent reporting",
+        "url": "https://cybersixt.com/originals/stepn-fsl-mooar-hack"
+      }
+    ],
+    "lesson": "Previously granted permissions and centralized signing services need monitoring and a tested shutdown plan even after a marketplace is retired.",
+    "mitigations": [
+      "Inventory and limit standing permissions and privileged signing services.",
+      "Disable affected services and communicate the exact impact through authenticated channels.",
+      "Reconcile losses, recoveries and compensation, and publish an incident postmortem."
     ]
   },
 {
-  "id": "umbra-privacy-v1-incident-dec-2026",
-  "title": "Umbra Privacy V1 pool security incident",
-  "date": "2026-12-25",
+  "id": "juris-protocol-bridge-exploit-dec-2026",
+  "title": "Juris Protocol cross-chain bridge exploit",
+  "date": "2026-12-23",
   "category": "application",
   "severity": "medium",
-  "estimatedLossUsd": 82450,
-  "lossDescription": "DefiLlama estimates $82,450 drained from V1; the amount and final user losses have not been independently reconciled. Umbra's co-founder estimated about $20,000 of V1 total value locked belonged to users, not necessarily the amount lost by users.",
-  "summary": "On December 25, 2026, Umbra Privacy detected suspicious activity involving its retired V1 Solana privacy pools and shut them down. DefiLlama reported a drain of approximately $82,450.",
-  "details": "DefiLlama reported that a wallet made small deposits and withdrew pool assets through regular withdrawal functionality; it said a second wallet withdrew remaining balances but did not establish a connection between the two. A sampled Solana transaction on December 25 at 00:56 UTC shows 26,699.687254 USDC moving from a token account to a reported recipient during an Umbra callback. The transaction alone does not establish whether the withdrawal was authorized or reconcile the total loss.",
+  "estimatedLossUsd": null,
+  "lossDescription": "Juris has not published a reconciled total loss. Stalkchain reports 3,924,142,616 JURIS were sold for 3,113.68 USDC and values five other assets sought for return at about $7,700 on December 25; those measures are not a verified final loss.",
+  "summary": "On December 23\u201324, 2026, Juris Protocol reported a cross-chain exploit involving Terra Classic, Ethereum and Solana. It took its Hyperlane validators offline and warned users of affected bridged assets, including the JURIS/USDC pool on Solana.",
+  "details": "Juris identified a Solana wallet and said the attacker extracted approximately 3.924 billion JURIS. Solana RPC shows 3,924,142,616.2183 units minted to that wallet on December 24 at 09:20:27 UTC and burned at 09:21:57 UTC. The transactions alone do not establish authorization, the Terra-side release, or the full loss. Stalkchain reports that the tokens returned to Terra Classic and were sold.",
   "rootCauseStatus": "unknown",
-  "rootCause": "The technical root cause and authorization of the reported withdrawals have not been confirmed. The role of the confidential-computing integration remains unestablished.",
-  "response": "Umbra's co-founder said the team shut down V1, invited affected users to contact the team to claim funds, and said V2 and V3 were unaffected. Completed reimbursements have not been verified.",
+  "rootCause": "Juris has not published a technical postmortem. Stalkchain proposed a bridge-message encoding error based on its cross-chain analysis; this remains an independent interpretation rather than a confirmed root cause.",
+  "response": "On December 24 Juris said it took its validators offline, removed liquidity and asked users to withdraw positions from specified pools and avoid affected bridged assets. It offered to let the attacker keep the JURIS and proceeds in exchange for five other assets. Its claim that an exchange froze an account is not independently confirmed; recovery has not been verified.",
   "tags": [
-    "umbra",
-    "privacy",
+    "juris",
+    "bridge",
     "solana",
-    "security-incident"
+    "terra-classic",
+    "ethereum"
   ],
   "sources": [
     {
-      "label": "Umbra co-founder \u2014 incident and response",
-      "url": "https://x.com/krumakes/status/2136741833409724913"
+      "label": "Juris \u2014 notice to liquidity providers",
+      "url": "https://x.com/JurisProtocol/status/2136115093230301649"
     },
     {
-      "label": "DefiLlama \u2014 Umbra Privacy incident record",
-      "url": "https://defillama.com/protocol/umbra-privacy"
+      "label": "Juris \u2014 incident and recovery offer",
+      "url": "https://x.com/JurisProtocol/status/2136226650446602389"
     },
     {
-      "label": "Solscan \u2014 sampled USDC withdrawal callback",
-      "url": "https://solscan.io/tx/iPXh5ZWpSVEPvYJQvGou3mJmDBZ8izCptBzVJeG6oy93iVp3QmGPqvde6SjcbubveEmxbqKHLEtwszafrZFPfPf"
+      "label": "Stalkchain \u2014 cross-chain analysis",
+      "url": "https://stalkchain.com/news/juris-protocol-terra-classic-exploit-kucoin-frozen"
     },
     {
-      "label": "TokenPost \u2014 Umbra V1 shutdown",
-      "url": "https://www.tokenpost.com/news/technology/82477"
+      "label": "Solscan \u2014 Solana mint",
+      "url": "https://solscan.io/tx/Tf82r6HJfFzVmrbrvVEatDuMDM2CwyG27Bh9RGUD2Cedzp65rdV7Ptm41iApfR3ZfkFSHmUkUQcLA3BrSFevUTy"
+    },
+    {
+      "label": "Solscan \u2014 Solana burn",
+      "url": "https://solscan.io/tx/2CtLLY4V91F5RBxzvJdAvEXRb5NcNEyFhgtdkfEjKMTRmefJdup6FXf91rqGAqqJLGv6CxchE4A74pB9mXsAxF65"
     }
   ],
-  "lesson": "Privacy pool operators need monitored withdrawal invariants, effective emergency controls and clear user recovery procedures.",
+  "lesson": "Cross-chain bridge messages need strict encoding validation, independent limits and rehearsed response procedures.",
   "mitigations": [
-    "Monitor pool balances and withdrawals for abnormal activity.",
-    "Test emergency controls and communicate the scope of affected versions.",
-    "Publish a postmortem and reconcile user losses and reimbursements."
+    "Validate cross-chain message fields and lengths at every boundary.",
+    "Monitor mint, burn and collateral flows across chains.",
+    "Communicate affected assets and reconcile recoveries and user impact."
   ]
 },
   {
