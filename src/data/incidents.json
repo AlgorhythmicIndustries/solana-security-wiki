@@ -1,4 +1,49 @@
 [
+  {
+    "id": "mooar-fsl-security-incident-dec-2026",
+    "title": "MOOAR infrastructure security incident",
+    "date": "2026-12-25",
+    "category": "application",
+    "severity": "medium",
+    "estimatedLossUsd": 14683,
+    "lossDescription": "Partial Solana amount only: PublicAML reports a withdrawal of about 14,683 USDC, and a sampled transaction shows 14,683.009011 USDC moving to the reported recipient. The attribution is reported and the transaction does not by itself establish authorization. Additional Solana movements, Polygon losses, NFTs, other chains and any recovery are excluded; total gross and final user losses are not reconciled.",
+    "summary": "Over December 25–26, 2026, FSL's MOOAR infrastructure was hit by a cyberattack. FSL said previously granted permissions enabled unauthorized token and NFT transfers from some user wallets and project treasuries. Independent reporting identifies a Solana leg.",
+    "details": "PublicAML reports that on December 25 an FSL-related Solana withdrawal transferred about 14,683 USDC and that smaller withdrawals went to the same recipient. RPC data for a December 25, 12:12 UTC transaction shows 14,683.009011 USDC transferred from a token account to a recipient associated with the signer reported by PublicAML. This supports the movement and amount, not that it was unauthorized or a complete loss accounting. PublicAML separately estimates approximately 1,166 Polygon wallets lost about $125,700 in tokens; those figures and their attribution have not been independently reconciled. FSL says STEPN and STEPN GO remain unaffected; the independent report describes wallets of STEPN GO users, not a confirmed compromise of the app itself.",
+    "rootCauseStatus": "unknown",
+    "rootCause": "FSL described the use of previously granted permissions but has not disclosed how the attacker accessed the affected infrastructure. PublicAML says its sampled withdrawals carried a service-associated signature; it did not establish whether a key was stolen or a signing service was misused.",
+    "response": "FSL says it disabled the affected signing service and isolated affected contracts. It says Marathon and FSL Box remain suspended and that verified user losses will be fully compensated beginning January 4, 2027, without a claim or wallet connection. Reimbursements and recovery are not verified.",
+    "tags": [
+      "mooar",
+      "fsl",
+      "permissions",
+      "security-incident",
+      "solana"
+    ],
+    "sources": [
+      {
+        "label": "FSL — security incident update",
+        "url": "https://x.com/fslweb3/status/2137087337792237890"
+      },
+      {
+        "label": "PublicAML — independent investigation",
+        "url": "https://publicaml.org/stepn-go-hack/"
+      },
+      {
+        "label": "Solscan — sampled 14,683.009011 USDC transfer",
+        "url": "https://solscan.io/tx/3CZShNF9miyXv3VbcYAhdcRMxa8iAY4zwLXhhrg1zs37tKDf3Sn7sNScmGaVXpmdshqC8gG7DiFD19LsjCqWHas8"
+      },
+      {
+        "label": "CyberSIXT — FSL response and independent reporting",
+        "url": "https://cybersixt.com/originals/stepn-fsl-mooar-hack"
+      }
+    ],
+    "lesson": "Previously granted permissions and centralized signing services need monitoring and a tested shutdown plan even after a marketplace is retired.",
+    "mitigations": [
+      "Inventory and limit standing permissions and privileged signing services.",
+      "Disable affected services and communicate the exact impact through authenticated channels.",
+      "Reconcile losses, recoveries and compensation, and publish an incident postmortem."
+    ]
+  },
 {
   "id": "umbra-privacy-v1-incident-dec-2026",
   "title": "Umbra Privacy V1 pool security incident",
