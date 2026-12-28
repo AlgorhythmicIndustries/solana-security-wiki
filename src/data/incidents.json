@@ -1,5 +1,28 @@
 [
   {
+    "id": "revshare-vault-exploit-dec-2026",
+    "title": "RevShare vault fee-position exploit",
+    "date": "2026-12-27",
+    "category": "application",
+    "severity": "high",
+    "estimatedLossUsd": null,
+    "lossDescription": "No reconciled dollar loss has been published. Stolen fee-claim rights may expose affected projects to continuing losses; the value of affected positions is not equivalent to the amount taken.",
+    "summary": "On December 27, 2026, RevShare disclosed an exploit of its Solana vault program that transferred fee-earning positions to an attacker-controlled wallet. The project says an emergency upgrade patched the flaw.",
+    "details": "RevShare says it reviewed 599 exploit transactions, identified 104 transferred Meteora positions, and found accrued fees collected from 20 tokens. For affected projects using its 50/50 safety split, it says the stolen positions give the attacker rights to half of the project's claimable trading fees. Projects with tokens directly in affected vaults may also have lost balances. RevShare says permanently locked underlying liquidity cannot be withdrawn using the stolen positions, and that the affected Token-2022 withdrawal authorities remained unchanged. These aggregate claims are not independently reconciled. In the example transaction cited by RevShare, Solana RPC shows a successful ClaimRaydiumFees invocation and a transfer of one zero-decimal token to a token account owned by the project's identified recipient on December 27 at 14:14:50 UTC. The transaction alone does not establish the full loss or independently prove attribution.",
+    "rootCauseStatus": "reported",
+    "rootCause": "RevShare reports that arbitrary cross-program invocation in the Raydium fee-claim instruction allowed an external program to inherit vault PDA signing privileges and bypass its dual-signature withdrawal controls. It says it found no evidence that deployment keys or administrative credentials were compromised. The full mechanism has not been independently verified.",
+    "response": "RevShare reports an emergency mainnet upgrade and stronger program, ownership and fee destination checks. It says transferred positions cannot be recovered through the upgrade and recommends affected 50/50 projects evaluate migration. The effectiveness of the patch and recovery have not been independently verified.",
+    "tags": ["revshare", "vault", "fee-positions", "solana", "security-incident"],
+    "sources": [
+      {"label": "RevShare — incident disclosure and reported patch", "url": "https://x.com/revshare_app/status/2137288314184941700"},
+      {"label": "TokenPost — incident coverage", "url": "https://www.tokenpost.com/news/technology/82891"},
+      {"label": "Solscan — example transaction identified by RevShare", "url": "https://solscan.io/tx/25ZHfDvYystef8Fv4YeesYEzbqR9KxpHX34fbnVNuYb6kYiENjEseyUwAMFY2CCQfft1JMYfeCHh3vEkVePQqoak"},
+      {"label": "Solscan — upgrade transaction identified by RevShare", "url": "https://solscan.io/tx/2HryCFwwgHpdyFJaqrmSrZxjwPiqe1sLiaSVkuNjnu9zdmgRUXXbPRxbePsMBwx5mwcGZWbciHESPFtcgKAWPuba"}
+    ],
+    "lesson": "Vaults that call external programs must validate program identities and constrain delegated signing authority, especially when assets carry ongoing fee rights.",
+    "mitigations": ["Validate external program addresses before cross-program calls.", "Constrain PDA signer privileges and independently test authorization boundaries.", "Monitor fee-position custody and prepare incident-specific migration and loss reconciliation."]
+  },
+  {
     "id": "antarctic-wallet-hack-dec-2026",
     "title": "Antarctic Wallet multi-chain security incident",
     "date": "2026-12-26",
@@ -46,6 +69,9 @@
       "Limit and monitor privileged signing and withdrawals across chains.",
       "Practice containment and timely, precise customer communications.",
       "Reconcile attributed outflows, recoveries and customer compensation."
+    ]
+  },
+  {
     "id": "mooar-fsl-security-incident-dec-2026",
     "title": "MOOAR infrastructure security incident",
     "date": "2026-12-25",
