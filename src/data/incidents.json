@@ -1,4 +1,27 @@
 [
+{
+  "id": "save-lending-exploit-dec-2026",
+  "title": "Save lending pool exploit",
+  "date": "2026-12-28",
+  "category": "application",
+  "severity": "medium",
+  "estimatedLossUsd": 10000,
+  "lossDescription": "Save estimated approximately $10,000 lost across three pools. The final loss and who bears it have not been disclosed.",
+  "summary": "On December 28, 2026, Solana lending protocol Save, formerly Solend, suffered an exploit across its Main, Turbo SOL, and JLP/SOL/USDC pools. Save estimated the loss at about $10,000.",
+  "details": "OnchainBeat identified three transactions it attributes to the incident and reported approximately $10,165 in USDC and SOL extracted, using flash loans and a price update. The attribution and total have not been independently reconciled. A sampled transaction identified in that report succeeded and invoked the Save lending program and Pyth on December 28; this alone does not establish the incident attribution or root cause.",
+  "rootCauseStatus": "unknown",
+  "rootCause": "Save has not disclosed the precise vulnerability. An independent report describes flash-loan and price-update activity; this reconstruction is not a confirmed postmortem.",
+  "response": "Save says it mitigated the issue, paused deposits and borrowing, and left withdrawals and repayments open. On December 29 it announced an orderly wind-down: loans should be repaid before January 12, 2027 and users should withdraw through the frontend by March 1, 2027, when it goes offline. The shutdown announcement does not establish that the exploit caused the decision.",
+  "tags": ["save", "solend", "lending", "solana", "security-incident"],
+  "sources": [
+    {"label": "Save — incident disclosure", "url": "https://x.com/save_finance/status/2137895562443907186"},
+    {"label": "Save — wind-down announcement", "url": "https://x.com/save_finance/status/2137932517638594709"},
+    {"label": "OnchainBeat — transaction analysis", "url": "https://onchainbeat.com/news/2026/12/solana-lender-save-pauses-deposits-after-10-000-exploit"},
+    {"label": "Solscan — sampled transaction identified by OnchainBeat", "url": "https://solscan.io/tx/5hCbQhxh1u4EKfrimqod3YUVkVJFGGFb984S8g2iPBHhc1xb5YkXMa3HxCEtuGomKATcmK8QNGbBHSLpMNP4Pgc2"}
+  ],
+  "lesson": "Lending protocols need robust valuation and collateral controls, incident circuit breakers and tested withdrawal paths.",
+  "mitigations": ["Test lending and oracle interactions under flash-loan conditions.", "Monitor pool exposures and exercise emergency controls.", "Communicate withdrawal and repayment procedures during a wind-down."]
+},
   {
     "id": "revshare-vault-exploit-dec-2026",
     "title": "RevShare vault fee-position exploit",
