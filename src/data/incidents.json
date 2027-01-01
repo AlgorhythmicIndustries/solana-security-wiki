@@ -1,5 +1,27 @@
 [
 {
+  "id": "coinbase-solana-deposit-exploit-dec-2026",
+  "title": "Coinbase Solana deposit-crediting exploit",
+  "date": "2026-12-25",
+  "category": "infrastructure",
+  "severity": "critical",
+  "estimatedLossUsd": 87500000,
+  "lossDescription": "Coinbase estimates $87.5 million in corporate funds was withdrawn; it says customer funds were unaffected. This is the company's estimate, not an independently reconciled loss.",
+  "summary": "On December 25, 2026, an attacker exploited Coinbase's handling of Solana token deposits to obtain credits for tokens the exchange did not control and withdraw funds. Coinbase estimates an $87.5 million corporate loss.",
+  "details": "Coinbase says the attacker attempted 298 fake deposits across 54 accounts, and that it reversed some credits and blocked others. The company says its earliest identified test of the method on Solana occurred in May 2025, and the earliest involving Coinbase in June 2026. It says other exchanges were tested but that on-chain data alone does not establish whether they credited the transactions. In one transaction identified by Coinbase, RPC data shows a USDC token account's recorded owner changing between pre- and post-transaction balances while its balance increases by 385,091.29 USDC. This transaction alone does not show Coinbase's internal crediting or independently reconcile the overall loss.",
+  "rootCauseStatus": "reported",
+  "rootCause": "Coinbase says its deposit software matched balance changes by token account address without verifying that the exchange still owned the receiving account at transaction end. An attacker could close an empty account and reopen it at the same address under a different owner within the same transaction, then transfer tokens to it and retain control.",
+  "response": "Coinbase says it paused Solana processing, blocked the accounts involved, deployed a fix, added ownership checks and automated discrepancy-triggered pauses, and notified exchanges, the Solana Foundation and Crypto-ISAC. It says no customer funds were affected and there was no unauthorized access to its systems. Recovery and the precise final loss have not been independently verified.",
+  "tags": ["coinbase", "solana", "exchange", "deposit-verification", "security-incident"],
+  "sources": [
+    {"label": "Coinbase — incident disclosure and technical explanation", "url": "https://www.coinbase.com/blog/update-on-our-december-25-2026-incident"},
+    {"label": "CoinDesk — independent coverage", "url": "https://www.coindesk.com/business/2026/12/30/coinbase-says-solana-deposit-bug-behind-usd87-5-million-hack-of-corporate-funds"},
+    {"label": "Solscan — example false-deposit transaction identified by Coinbase", "url": "https://solscan.io/tx/2FmfvkhhCtjmf8roUrwn4cUhqyeV6tnvUqbUNzYrGDQp3tgr5efK3auarrKZLy4pij5fALbTLfpAAsNEpsHpVsCt"}
+  ],
+  "lesson": "Deposit processors must verify the final ownership and state of token accounts rather than inferring custody from an address and balance change alone.",
+  "mitigations": ["Verify receiving token-account ownership at transaction completion before crediting deposits.", "Test close-and-reinitialize sequences and ownership changes in a single transaction.", "Automatically pause processing when independent balance reconciliation detects a material discrepancy."]
+},
+{
   "id": "save-lending-exploit-dec-2026",
   "title": "Save lending pool exploit",
   "date": "2026-12-28",
